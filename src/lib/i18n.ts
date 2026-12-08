@@ -274,6 +274,8 @@ const ar = {
       answerFallback: (place: string) => `ما قدرت أصيغ رد دقيق، بس هذي أسباب اختيار ${place} من أرقام التوقعات:`,
       whyPicked: (place: string, night: string) => `اخترت ${place} ليلة ${night} لأن التوقعات فيها:`,
       answerNoPlan: "اختر مكان وليلة أول، وأجاوبك من بياناتها.",
+      sources: "المصدر الرسمي:",
+      page: (n: number) => `صفحة ${n}`,
     },
     helper: {
       name: "مساعد الطلعة",
@@ -841,6 +843,8 @@ const en: Dict = {
       answerFallback: (place: string) => `I couldn't word a precise answer, but here's why ${place} was picked, from the forecast:`,
       whyPicked: (place: string, night: string) => `I picked ${place} for ${night} because the forecast shows:`,
       answerNoPlan: "Pick a place and night first, and I'll answer from its data.",
+      sources: "Official source:",
+      page: (n: number) => `page ${n}`,
     },
     helper: {
       name: "Trip helper",

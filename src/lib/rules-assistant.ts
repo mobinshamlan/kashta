@@ -1,0 +1,48 @@
+import "server-only";
+import { extractJson, normaliseDigits } from "./ai-guards";
+import { chatLlama } from "./llm";
+import { retrieve } from "./rag";
+import { checkRulesReply, MAX_EXCERPTS, MIN_SIMILARITY, NOT_COVERED, rulesPrompt, sourceRefs, UNCHECKED, type SourceRef } from "./rag-answer";
+import type { Locale } from "./types";
+
+export interface RulesAnswer {
+  /** answered: checked answer with sources · not_covered: the documents don't say · unchecked: Llama's reply failed the checks. */
+  status: "answered" | "not_covered" | "unchecked";
+  answer: string;
+  /** What the answer cites (answered) or the closest pages to read (unchecked). */
+  sources: SourceRef[];
+  /** The search results behind the answer, best first, so a reply can be traced back. */
+  retrieved: { id: string; similarity: number }[];
+}
+
+/**
+ * Retrieval-augmented answer to a camping-rules question:
+ *  1. retrieve the excerpts closest in meaning to the question;
+ *  2. if even the best one is far off, say the documents don't cover it (no Llama call);
+ *  3. otherwise ask Llama to answer from those excerpts only, citing them;
+ *  4. check the reply (real citations, no numbers that aren't in the cited text) before showing it.
+ */
+export async function answerRulesQuestion(question: string, locale: Locale): Promise<RulesAnswer> {
+  const chunks = await retrieve(question, MAX_EXCERPTS);
+  const retrieved = chunks.map((c) => ({ id: c.id, similarity: Math.round(c.similarity * 1000) / 1000 }));
+  const excerpts = chunks.filter((c) => c.similarity >= MIN_SIMILARITY);
+  if (excerpts.length === 0) return { status: "not_covered", answer: NOT_COVERED[locale], sources: [], retrieved };
+
+  const reply = await chatLlama(
+    [
+      { role: "system", content: rulesPrompt(excerpts, locale) },
+      { role: "user", content: question },
+    ],
+    { maxTokens: 450, temperature: 0 },
+  );
+  let raw: unknown = null;
+  try {
+    raw = extractJson(normaliseDigits(reply.content));
+  } catch {
+    // Falls through to "unchecked" below.
+  }
+  const checked = checkRulesReply(raw, excerpts, question);
+  if (checked?.covered === false) return { status: "not_covered", answer: NOT_COVERED[locale], sources: [], retrieved };
+  if (!checked) return { status: "unchecked", answer: UNCHECKED[locale], sources: sourceRefs(excerpts.slice(0, 2)), retrieved };
+  return { status: "answered", answer: checked.answer, sources: sourceRefs(checked.cited), retrieved };
+}
