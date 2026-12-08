@@ -89,7 +89,7 @@ npm run dev                  # http://localhost:3000
 
 Without AI keys, everything works except the assistant, which says it is not set up.
 
-To turn on the rules assistant, add `DATABASE_URL` (a free [Neon](https://neon.com) connection string) to `.env.local`; without it the assistant still handles trips. To build the index (needs uv and the source PDFs from `rag/sources.json` in `rag/raw/`):
+To turn on the rules assistant, add `DATABASE_URL` (a free [Neon](https://neon.com) connection string) to `.env.local`; without it the assistant still handles trips. To build the index (needs uv):
 
 ```bash
 cd rag && uv run python chunk.py && uv run python embed.py && uv run python store.py
