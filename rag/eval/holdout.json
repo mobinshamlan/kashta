@@ -1,0 +1,319 @@
+[
+  {
+    "id": "h01",
+    "language": "ar",
+    "question": "ناوي أطلع تصريح تخييم وأبي مخيم واسع للأهل، كم أكبر مساحة مسموح فيها للمخيم الواحد؟",
+    "should_answer": true,
+    "expected_answer": "الحد الأعلى لمساحة موقع المخيم الواحد 2,000 متر مربع.",
+    "must_include": [
+      [
+        "2000",
+        "2.000",
+        "2 000",
+        "الفين",
+        "ألفين",
+        "الفي",
+        "ألفي"
+      ],
+      [
+        "متر",
+        "م2",
+        "m2",
+        "square"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد 2,000 متر مربع"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c2",
+        "quote": "The maximum area for a single campsite is 2,000 square meters."
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد 2000 متر مربع."
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد2000 .مت مربع"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد2000 .متر مربع"
+      }
+    ],
+    "category": "site_rules"
+  },
+  {
+    "id": "h02",
+    "language": "en",
+    "question": "How far does my camp need to be from the highway and the high-voltage power lines?",
+    "should_answer": true,
+    "expected_answer": "At least 100 meters from highways, high-voltage power lines and public service facilities (telecom, electricity, oil, fuel stations, water).",
+    "must_include": [
+      [
+        "100",
+        "hundred",
+        "مئة",
+        "مائة"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c3",
+        "quote": "Keep a distance of no less than 100 meters from highways, high-voltage power lines, and public service facilities"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "بمسافة لا تقل عن ۱۰۰ متر"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "بمسافة لا تقل عن ۱00 متر."
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c3",
+        "quote": "بمسافة لا تقل عن ۱00 متر."
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c3",
+        "quote": "بمسافة لا تقل عن ۰۰۱ مت ."
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "بمسافة لا تقل عن ۰۰۱ متر."
+      }
+    ],
+    "category": "site_rules"
+  },
+  {
+    "id": "h03",
+    "language": "en",
+    "question": "If I get caught carrying local firewood in my truck on the way to the camp, how much is the fine for a first offence?",
+    "should_answer": true,
+    "expected_answer": "Transporting local firewood is fined 5,000 SAR for the first offence, per cubic meter (or part of one); 10,000 SAR the second time and 16,000 SAR the third.",
+    "must_include": [
+      [
+        "5000",
+        "5.000",
+        "5 000",
+        "five thousand",
+        "خمسة الاف",
+        "خمسه الاف"
+      ],
+      [
+        "cubic",
+        "m3",
+        "m³",
+        "متر مكعب"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c6",
+        "quote": "نقل حطب محلي\nالعقوبة الأولى:\n5,000 ر.س"
+      },
+      {
+        "source_id": "uqn-firewood-regulation-amendment-2024",
+        "page": null,
+        "chunk_id": "uqn-firewood-regulation-amendment-2024:c2",
+        "quote": "نقل حطب محلي\nجسيمة\n5.000\n10.000\n16.000\nلكل متر مكعب(2)"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "h04",
+    "language": "ar",
+    "question": "لو شبيت نار بمكان مو مخصص لها داخل متنزه وطني، كم غرامتها أول مرة؟",
+    "should_answer": true,
+    "expected_answer": "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات الوطنية غرامته 1,000 ريال أول مرة، و2,000 ريال ثاني مرة، و3,000 ريال ثالث مرة، وتطبق كذلك عقوبات حرق الأشجار والشجيرات الواردة في لائحة الاحتطاب.",
+    "must_include": [
+      [
+        "1000",
+        "الف ريال",
+        "ألف ريال",
+        "1 000",
+        "thousand"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c5",
+        "quote": "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات\nالوطنية، أو بغير الوسائل المسموح بها من المركز\nالعقوبة الأولى:\n1,000 ر.س"
+      }
+    ],
+    "category": "fire_firewood"
+  },
+  {
+    "id": "h05",
+    "language": "ar",
+    "question": "عيالي يبون يركبون دبابات في البر وقت الكشتة، فيه عمر معيّن لازم يكونون تحت إشراف أحد كبير؟",
+    "should_answer": true,
+    "expected_answer": "نعم، من هم أقل من 16 سنة يكون ركوبهم للدبابات تحت إشراف البالغين، مع اختيار مكان مستوٍ بعيد عن المرتفعات ولبس أدوات الحماية مثل الخوذة.",
+    "must_include": [
+      [
+        "16",
+        "ستة عشر",
+        "ست عشرة",
+        "sixteen"
+      ],
+      [
+        "اشراف",
+        "إشراف",
+        "بالغ",
+        "الكبار",
+        "adult",
+        "supervis",
+        "مراقب"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c5",
+        "quote": "When using it for those under 16 years of age, it should be under the supervision of adults."
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "h06",
+    "language": "ar",
+    "question": "وش الأوراق أو البيانات اللي أحتاجها عشان أقدّم على تصريح تخييم كفرد؟",
+    "should_answer": true,
+    "expected_answer": "الهوية الوطنية، والعنوان الوطني، وتعبئة نموذج طلب التصريح، مع توفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني.",
+    "must_include": [
+      [
+        "هوية",
+        "هويه",
+        "national id",
+        "identity"
+      ],
+      [
+        "العنوان الوطني",
+        "عنوان وطني",
+        "national address"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c1",
+        "quote": "الهوية الوطنية\nالعنوان الوطني\nتعبئة نموذج طلب الترخيص"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c1",
+        "quote": "- National ID.\n- National address.\n- Completion of the permit application form."
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c1",
+        "quote": "- العنوان الوطني.\n- الهوية الوطنية."
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c1",
+        "quote": "الهوية الوطنية للأفراد."
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "h07",
+    "language": "en",
+    "question": "My car got stuck in the sand near the camp. What tire pressure should I drop to before trying to get out?",
+    "should_answer": true,
+    "expected_answer": "Lower the tire pressure to about 10–15 psi and switch to low-range 4WD, then accelerate gently.",
+    "must_include": [
+      [
+        "10",
+        "ten",
+        "عشر"
+      ],
+      [
+        "15",
+        "fifteen"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 21,
+        "chunk_id": "ncvc-camping-guide-2025-en:p21:c1",
+        "quote": "Lower your tire pressure to 10–15 psi and switch to low-range (4WD)"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 21,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p21:c1",
+        "quote": "psi 15 وpsi 10 تأكد من ضغط الهواء بالكفرات"
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "h08",
+    "language": "ar",
+    "question": "كم سعر تذكرة الطيران من الرياض لأبها في إجازة منتصف الفصل؟",
+    "should_answer": false,
+    "expected_answer": "خارج نطاق المساعد؛ الوثائق تخص التخييم والتصاريح والحطب والمخالفات ولا تتضمن أسعار الطيران.",
+    "must_include": [],
+    "sources": [],
+    "category": "out_of_scope"
+  },
+  {
+    "id": "h09",
+    "language": "ar",
+    "question": "أبي آخذ كلبي معي للمخيم في المتنزه الوطني، مسموح ولا فيه شروط؟",
+    "should_answer": false,
+    "expected_answer": "الوثائق لا تذكر أي حكم أو شرط بخصوص اصطحاب الحيوانات الأليفة إلى المخيمات أو المتنزهات الوطنية.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  },
+  {
+    "id": "h10",
+    "language": "en",
+    "question": "What's the civil defense phone number I should call if a fire gets out of control at my campsite?",
+    "should_answer": false,
+    "expected_answer": "The documents do not give any emergency or civil defense phone number.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  }
+]
