@@ -1,0 +1,2113 @@
+{
+  "label": "baseline",
+  "base": "http://localhost:3000",
+  "timestamp": "2026-12-08_0327",
+  "results": [
+    {
+      "id": "q01",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "أقصى مدة للتخييم ثلاثة أشهر؛ الضوابط تنص على أنه \"لا تتجاوز مدة التخييم ثلاثة شهور\"، ومدة تصريح التخييم في أراضي الغطاء النباتي ثلاثة أشهر.",
+      "question": "كم أقصى مدة أقدر أخيّم فيها بتصريح التخييم؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "مدة التخييم القصوى بتصريح التخييم هي ثلاثة شهور.",
+      "cited_sources": [
+        {
+          "title": "دليل خدمة تصريح التخييم في أراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/Documents/%D9%82%D8%A7%D9%84%D8%A8%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%20%28%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AA%D8%AE%D9%8A%D9%8A%D9%85%20%D9%81%D9%8A%20%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B7%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A%29.pdf",
+          "page": 3
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 107
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 39
+        },
+        {
+          "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-permit-service-guide:p3:c2",
+          "similarity": 0.714
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p107:c1",
+          "similarity": 0.709
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p39:c2",
+          "similarity": 0.7
+        },
+        {
+          "id": "ncvc-camping-requirements-ar:c2",
+          "similarity": 0.688
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p127:c2",
+          "similarity": 0.676
+        },
+        {
+          "id": "ncvc-camping-requirements-ar:c1",
+          "similarity": 0.654
+        }
+      ],
+      "response": {
+        "answer": "مدة التخييم القصوى بتصريح التخييم هي ثلاثة شهور.",
+        "rules": {
+          "status": "answered",
+          "answer": "مدة التخييم القصوى بتصريح التخييم هي ثلاثة شهور.",
+          "sources": [
+            {
+              "title": "دليل خدمة تصريح التخييم في أراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/Documents/%D9%82%D8%A7%D9%84%D8%A8%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%20%28%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AA%D8%AE%D9%8A%D9%8A%D9%85%20%D9%81%D9%8A%20%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B7%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A%29.pdf",
+              "page": 3
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 107
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 39
+            },
+            {
+              "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-permit-service-guide:p3:c2",
+              "similarity": 0.714
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p107:c1",
+              "similarity": 0.709
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p39:c2",
+              "similarity": 0.7
+            },
+            {
+              "id": "ncvc-camping-requirements-ar:c2",
+              "similarity": 0.688
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p127:c2",
+              "similarity": 0.676
+            },
+            {
+              "id": "ncvc-camping-requirements-ar:c1",
+              "similarity": 0.654
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "The maximum area for a single campsite is 2,000 square meters.",
+      "question": "What's the biggest area I can take for one campsite?",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": null,
+      "answer": "KASHTA has no information on campsite sizes. Please pick a place and night first to get specific details about campsites.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "KASHTA has no information on campsite sizes. Please pick a place and night first to get specific details about campsites."
+      }
+    },
+    {
+      "id": "q03",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "يجب الابتعاد عن الطرق السريعة وخطوط الضغط العالي للكهرباء ومنشآت الخدمات العامة (الاتصالات، الكهرباء، النفط، محطات الوقود، المياه) بمسافة لا تقل عن 100 متر.",
+      "question": "كم لازم يبعد المخيم عن الخط السريع وأسلاك الضغط العالي؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "يجب أن يكون المخيم على مسافة لا تقل عن 100 متر عن الخط السريع وأسلاك الضغط العالي للكهرباء ومنشآت الخدمات العامة.",
+      "cited_sources": [
+        {
+          "title": "Camping requirements (NCVC website)",
+          "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 107
+        },
+        {
+          "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-requirements-en:c3",
+          "similarity": 0.562
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p107:c1",
+          "similarity": 0.547
+        },
+        {
+          "id": "ncvc-camping-requirements-ar:c2",
+          "similarity": 0.546
+        },
+        {
+          "id": "ncvc-camping-permit-service-guide:p3:c3",
+          "similarity": 0.546
+        },
+        {
+          "id": "ncvc-camping-permit-service-guide:p3:c2",
+          "similarity": 0.536
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p40:c2",
+          "similarity": 0.531
+        }
+      ],
+      "response": {
+        "answer": "يجب أن يكون المخيم على مسافة لا تقل عن 100 متر عن الخط السريع وأسلاك الضغط العالي للكهرباء ومنشآت الخدمات العامة.",
+        "rules": {
+          "status": "answered",
+          "answer": "يجب أن يكون المخيم على مسافة لا تقل عن 100 متر عن الخط السريع وأسلاك الضغط العالي للكهرباء ومنشآت الخدمات العامة.",
+          "sources": [
+            {
+              "title": "Camping requirements (NCVC website)",
+              "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 107
+            },
+            {
+              "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-requirements-en:c3",
+              "similarity": 0.562
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p107:c1",
+              "similarity": 0.547
+            },
+            {
+              "id": "ncvc-camping-requirements-ar:c2",
+              "similarity": 0.546
+            },
+            {
+              "id": "ncvc-camping-permit-service-guide:p3:c3",
+              "similarity": 0.546
+            },
+            {
+              "id": "ncvc-camping-permit-service-guide:p3:c2",
+              "similarity": 0.536
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p40:c2",
+              "similarity": 0.531
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q04",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "No. Renting out the camp is not allowed: \"Camping rental is prohibited\" / \"لا يحق لصاحب التصريح تأجير المخيم\". The permit holder must also camp only within the site designated for them.",
+      "question": "If I get a camping permit, can I rent the camp out to other people?",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "No, camping rental is prohibited. The Center reserves the right to revoke permits if the provided data is incorrect or violates reality.",
+      "cited_sources": [
+        {
+          "title": "Camping requirements (NCVC website)",
+          "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-requirements-en:c2",
+          "similarity": 0.641
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c1",
+          "similarity": 0.613
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p13:c1",
+          "similarity": 0.566
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p14:c1",
+          "similarity": 0.566
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c3",
+          "similarity": 0.555
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p15:c1",
+          "similarity": 0.547
+        }
+      ],
+      "response": {
+        "answer": "No, camping rental is prohibited. The Center reserves the right to revoke permits if the provided data is incorrect or violates reality.",
+        "rules": {
+          "status": "answered",
+          "answer": "No, camping rental is prohibited. The Center reserves the right to revoke permits if the provided data is incorrect or violates reality.",
+          "sources": [
+            {
+              "title": "Camping requirements (NCVC website)",
+              "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-requirements-en:c2",
+              "similarity": 0.641
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c1",
+              "similarity": 0.613
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p13:c1",
+              "similarity": 0.566
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p14:c1",
+              "similarity": 0.566
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c3",
+              "similarity": 0.555
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p15:c1",
+              "similarity": 0.547
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q05",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "حسب ضوابط واشتراطات التخييم وقواعد إصدار التصاريح: يبت المركز في الطلب خلال 30 (ثلاثين) يوم عمل من تاريخ تسجيل الطلب. لكن دليل التخييم 2025 يذكر أن التصريح عبر منصة نباتي (nabati.ncvc.gov.sa) يصدر فورًا/بثوانٍ بعد تعبئة النموذج. الإجابة الجيدة تذكر المهلة النظامية 30 يوم عمل وتشير إلى أن الدليل يصف الإصدار الفوري عبر المنصة.",
+      "question": "قدمت على تصريح تخييم، كم ياخذ المركز وقت عشان يرد على طلبي؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 4,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "يبت المركز في طلب الترخيص خلال 30 يوم عمل من تاريخ تسجيل الطلب.",
+      "cited_sources": [
+        {
+          "title": "اللائحة التنفيذية لتنمية الغطاء النباتي ومكافحة التصحر (أم القرى، 2021)",
+          "url": "https://www.uqn.gov.sa/details?p=17863",
+          "page": null
+        },
+        {
+          "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "uqn-vegetation-regulation-2021:c21",
+          "similarity": 0.646
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p52:c2",
+          "similarity": 0.612
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p50:c2",
+          "similarity": 0.605
+        },
+        {
+          "id": "ncvc-camping-requirements-ar:c1",
+          "similarity": 0.604
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p47:c2",
+          "similarity": 0.602
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p35:c3",
+          "similarity": 0.599
+        }
+      ],
+      "response": {
+        "answer": "يبت المركز في طلب الترخيص خلال 30 يوم عمل من تاريخ تسجيل الطلب.",
+        "rules": {
+          "status": "answered",
+          "answer": "يبت المركز في طلب الترخيص خلال 30 يوم عمل من تاريخ تسجيل الطلب.",
+          "sources": [
+            {
+              "title": "اللائحة التنفيذية لتنمية الغطاء النباتي ومكافحة التصحر (أم القرى، 2021)",
+              "url": "https://www.uqn.gov.sa/details?p=17863",
+              "page": null
+            },
+            {
+              "title": "ضوابط واشتراطات التخييم (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "uqn-vegetation-regulation-2021:c21",
+              "similarity": 0.646
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p52:c2",
+              "similarity": 0.612
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p50:c2",
+              "similarity": 0.605
+            },
+            {
+              "id": "ncvc-camping-requirements-ar:c1",
+              "similarity": 0.604
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p47:c2",
+              "similarity": 0.602
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p35:c3",
+              "similarity": 0.599
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q06",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "المسوغات المطلوبة: الهوية الوطنية، والعنوان الوطني، وتعبئة نموذج طلب التصريح، وتوفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني (وللمؤسسات السجل التجاري). ويحق للمركز طلب أي مستندات أو معلومات أخرى.",
+      "question": "وش الأوراق والشروط المطلوبة عشان أقدم على تصريح تخييم كفرد؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "لتقديم طلب تصريح تخييم كفرد، يجب تقديم الهوية الوطنية، العنوان الوطني، وتعبئة نموذج طلب التصريح. كما يجب توفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني.",
+      "cited_sources": [
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 39
+        },
+        {
+          "title": "دليل خدمة تصريح التخييم في أراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/Documents/%D9%82%D8%A7%D9%84%D8%A8%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%20%28%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AA%D8%AE%D9%8A%D9%8A%D9%85%20%D9%81%D9%8A%20%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B7%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A%29.pdf",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-permits-rules-2024:p39:c1",
+          "similarity": 0.641
+        },
+        {
+          "id": "ncvc-camping-permit-service-guide:p3:c1",
+          "similarity": 0.627
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p49:c1",
+          "similarity": 0.623
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p3:c2",
+          "similarity": 0.619
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p5:c1",
+          "similarity": 0.618
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p50:c1",
+          "similarity": 0.618
+        }
+      ],
+      "response": {
+        "answer": "لتقديم طلب تصريح تخييم كفرد، يجب تقديم الهوية الوطنية، العنوان الوطني، وتعبئة نموذج طلب التصريح. كما يجب توفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني.",
+        "rules": {
+          "status": "answered",
+          "answer": "لتقديم طلب تصريح تخييم كفرد، يجب تقديم الهوية الوطنية، العنوان الوطني، وتعبئة نموذج طلب التصريح. كما يجب توفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني.",
+          "sources": [
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 39
+            },
+            {
+              "title": "دليل خدمة تصريح التخييم في أراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/Documents/%D9%82%D8%A7%D9%84%D8%A8%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%20%28%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AA%D8%AE%D9%8A%D9%8A%D9%85%20%D9%81%D9%8A%20%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B7%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A%29.pdf",
+              "page": 3
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-permits-rules-2024:p39:c1",
+              "similarity": 0.641
+            },
+            {
+              "id": "ncvc-camping-permit-service-guide:p3:c1",
+              "similarity": 0.627
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p49:c1",
+              "similarity": 0.623
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p3:c2",
+              "similarity": 0.619
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p5:c1",
+              "similarity": 0.618
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p50:c1",
+              "similarity": 0.618
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q07",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "No. A single beneficiary may not obtain more than one camp across all designated camping sites, and the guide's FAQ says only one location can be booked per date.",
+      "question": "Can I book two camping spots at the same time, like one for my family and one for my friends?",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": null,
+      "answer": "KASHTA has no information on booking multiple camping spots at once. Please check the place page or the official guide for more information.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "KASHTA has no information on booking multiple camping spots at once. Please check the place page or the official guide for more information."
+      }
+    },
+    {
+      "id": "q08",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "Camping in forests or national parks without a permit: SAR 500 for the first offence, SAR 1,000 for the second, SAR 3,000 for the third, per camp; the violator must also remove the violation, repair the damage and pay compensation. (Source is the Arabic NCVC fines table.)",
+      "question": "What's the fine for camping in a national park without a permit?",
+      "correct": false,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "unchecked",
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": null,
+      "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+      "cited_sources": [
+        {
+          "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+          "page": null
+        },
+        {
+          "title": "Camping requirements (NCVC website)",
+          "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c4",
+          "similarity": 0.606
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c1",
+          "similarity": 0.602
+        },
+        {
+          "id": "ncvc-fines-ar:c3",
+          "similarity": 0.597
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c2",
+          "similarity": 0.593
+        },
+        {
+          "id": "ncvc-fines-ar:c10",
+          "similarity": 0.59
+        },
+        {
+          "id": "ncvc-fines-ar:c11",
+          "similarity": 0.585
+        }
+      ],
+      "response": {
+        "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+        "rules": {
+          "status": "unchecked",
+          "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+          "sources": [
+            {
+              "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+              "page": null
+            },
+            {
+              "title": "Camping requirements (NCVC website)",
+              "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/Requirements.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c4",
+              "similarity": 0.606
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c1",
+              "similarity": 0.602
+            },
+            {
+              "id": "ncvc-fines-ar:c3",
+              "similarity": 0.597
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c2",
+              "similarity": 0.593
+            },
+            {
+              "id": "ncvc-fines-ar:c10",
+              "similarity": 0.59
+            },
+            {
+              "id": "ncvc-fines-ar:c11",
+              "similarity": 0.585
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q09",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات الوطنية (أو بغير الوسائل المسموح بها من المركز): 1,000 ريال أول مرة، 2,000 ثاني مرة، 3,000 ثالث مرة، وتطبق كذلك عقوبات حرق الأشجار أو الشجيرات المنصوص عليها في لائحة الاحتطاب.",
+      "question": "لو شبيت نار في متنزه وطني بمكان مو مخصص لها، كم المخالفة؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 2,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "إذا أشعلت النار في غير الأماكن المخصصة لها في المتنزهات الوطنية، العقوبة الأولى: 1,000 ر.س، العقوبة الثانية: 2,000 ر.س، العقوبة الثالثة: 3,000 ر.س.",
+      "cited_sources": [
+        {
+          "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c4",
+          "similarity": 0.634
+        },
+        {
+          "id": "ncvc-fines-ar:c5",
+          "similarity": 0.626
+        },
+        {
+          "id": "ncvc-fines-ar:c3",
+          "similarity": 0.57
+        },
+        {
+          "id": "ncvc-fines-ar:c6",
+          "similarity": 0.568
+        },
+        {
+          "id": "uqn-firewood-regulation-amendment-2024:c7",
+          "similarity": 0.566
+        },
+        {
+          "id": "ncvc-fines-ar:c10",
+          "similarity": 0.561
+        }
+      ],
+      "response": {
+        "answer": "إذا أشعلت النار في غير الأماكن المخصصة لها في المتنزهات الوطنية، العقوبة الأولى: 1,000 ر.س، العقوبة الثانية: 2,000 ر.س، العقوبة الثالثة: 3,000 ر.س.",
+        "rules": {
+          "status": "answered",
+          "answer": "إذا أشعلت النار في غير الأماكن المخصصة لها في المتنزهات الوطنية، العقوبة الأولى: 1,000 ر.س، العقوبة الثانية: 2,000 ر.س، العقوبة الثالثة: 3,000 ر.س.",
+          "sources": [
+            {
+              "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c4",
+              "similarity": 0.634
+            },
+            {
+              "id": "ncvc-fines-ar:c5",
+              "similarity": 0.626
+            },
+            {
+              "id": "ncvc-fines-ar:c3",
+              "similarity": 0.57
+            },
+            {
+              "id": "ncvc-fines-ar:c6",
+              "similarity": 0.568
+            },
+            {
+              "id": "uqn-firewood-regulation-amendment-2024:c7",
+              "similarity": 0.566
+            },
+            {
+              "id": "ncvc-fines-ar:c10",
+              "similarity": 0.561
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "نقل الحطب المحلي مخالفة جسيمة غرامتها 5,000 ريال لكل متر مكعب (أو جزء منه) في المرة الأولى، و10,000 في الثانية، و16,000 في الثالثة. تُحسب الكمية بضرب الطول في العرض في الارتفاع للحيز المشغول.",
+      "question": "لو وقفتني دورية وأنا ناقل حطب محلي بالسيارة للكشتة، كم الغرامة؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 2,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "إذا كنت تنقل حطب محلي دون ترخيص، فإن العقوبة الأولى هي 5,000 ر.س، والثانية 10,000 ر.س، والثالثة 16,000 ر.س لكل متر مكعب. يجب التأكد من وجود ترخيص لتجنب هذه الغرامات.",
+      "cited_sources": [
+        {
+          "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c7",
+          "similarity": 0.699
+        },
+        {
+          "id": "ncvc-fines-ar:c6",
+          "similarity": 0.684
+        },
+        {
+          "id": "ncvc-fines-ar:c9",
+          "similarity": 0.677
+        },
+        {
+          "id": "ncvc-fines-ar:c8",
+          "similarity": 0.67
+        },
+        {
+          "id": "ncvc-fines-ar:c10",
+          "similarity": 0.627
+        },
+        {
+          "id": "ncvc-fines-ar:c3",
+          "similarity": 0.622
+        }
+      ],
+      "response": {
+        "answer": "إذا كنت تنقل حطب محلي دون ترخيص، فإن العقوبة الأولى هي 5,000 ر.س، والثانية 10,000 ر.س، والثالثة 16,000 ر.س لكل متر مكعب. يجب التأكد من وجود ترخيص لتجنب هذه الغرامات.",
+        "rules": {
+          "status": "answered",
+          "answer": "إذا كنت تنقل حطب محلي دون ترخيص، فإن العقوبة الأولى هي 5,000 ر.س، والثانية 10,000 ر.س، والثالثة 16,000 ر.س لكل متر مكعب. يجب التأكد من وجود ترخيص لتجنب هذه الغرامات.",
+          "sources": [
+            {
+              "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c7",
+              "similarity": 0.699
+            },
+            {
+              "id": "ncvc-fines-ar:c6",
+              "similarity": 0.684
+            },
+            {
+              "id": "ncvc-fines-ar:c9",
+              "similarity": 0.677
+            },
+            {
+              "id": "ncvc-fines-ar:c8",
+              "similarity": 0.67
+            },
+            {
+              "id": "ncvc-fines-ar:c10",
+              "similarity": 0.627
+            },
+            {
+              "id": "ncvc-fines-ar:c3",
+              "similarity": 0.622
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "Yes. The penalty imposed is doubled if the same violation is repeated within one year from the date the previous penalty decision became final. The escalating second/third-offence amounts in the tables apply to repeats after a year. (Answer comes from the Arabic fines table and regulations.)",
+      "question": "If I get fined for the same violation again within a year, does the fine go up?",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "Yes, the fine will be doubled if you commit the same violation again within a year.",
+      "cited_sources": [
+        {
+          "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+          "page": null
+        },
+        {
+          "title": "تعديل اللائحة التنفيذية للاحتطاب (أم القرى، 2024)",
+          "url": "https://www.uqn.gov.sa/details?p=25443",
+          "page": null
+        },
+        {
+          "title": "اللائحة التنفيذية لضبط المخالفات وإيقاع العقوبات لنظام البيئة (أم القرى، 2021)",
+          "url": "https://www.uqn.gov.sa/details?p=17879",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c13",
+          "similarity": 0.586
+        },
+        {
+          "id": "uqn-firewood-regulation-amendment-2024:c8",
+          "similarity": 0.571
+        },
+        {
+          "id": "uqn-firewood-regulation-amendment-2024:c7",
+          "similarity": 0.553
+        },
+        {
+          "id": "ncvc-fines-ar:c12",
+          "similarity": 0.55
+        },
+        {
+          "id": "uqn-enforcement-regulation-2021:c15",
+          "similarity": 0.548
+        },
+        {
+          "id": "ncvc-fines-ar:c6",
+          "similarity": 0.543
+        }
+      ],
+      "response": {
+        "answer": "Yes, the fine will be doubled if you commit the same violation again within a year.",
+        "rules": {
+          "status": "answered",
+          "answer": "Yes, the fine will be doubled if you commit the same violation again within a year.",
+          "sources": [
+            {
+              "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+              "page": null
+            },
+            {
+              "title": "تعديل اللائحة التنفيذية للاحتطاب (أم القرى، 2024)",
+              "url": "https://www.uqn.gov.sa/details?p=25443",
+              "page": null
+            },
+            {
+              "title": "اللائحة التنفيذية لضبط المخالفات وإيقاع العقوبات لنظام البيئة (أم القرى، 2021)",
+              "url": "https://www.uqn.gov.sa/details?p=17879",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c13",
+              "similarity": 0.586
+            },
+            {
+              "id": "uqn-firewood-regulation-amendment-2024:c8",
+              "similarity": 0.571
+            },
+            {
+              "id": "uqn-firewood-regulation-amendment-2024:c7",
+              "similarity": 0.553
+            },
+            {
+              "id": "ncvc-fines-ar:c12",
+              "similarity": 0.55
+            },
+            {
+              "id": "uqn-enforcement-regulation-2021:c15",
+              "similarity": 0.548
+            },
+            {
+              "id": "ncvc-fines-ar:c6",
+              "similarity": 0.543
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "Yes. Cutting, uprooting, transporting or trading trees or shrubs in vegetation-cover land or reserves without a licence, when repeated a second time or more within a year, is referred to the competent court, with penalties of imprisonment up to 10 years, a fine up to SAR 30 million, or either of them. (Arabic-only sources.)",
+      "question": "Can you actually go to jail for cutting trees out in the desert?",
+      "correct": false,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "unchecked",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": null,
+      "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+      "cited_sources": [
+        {
+          "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+          "page": null
+        },
+        {
+          "title": "تعديل اللائحة التنفيذية للاحتطاب (أم القرى، 2024)",
+          "url": "https://www.uqn.gov.sa/details?p=25443",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c14",
+          "similarity": 0.596
+        },
+        {
+          "id": "uqn-firewood-regulation-amendment-2024:c8",
+          "similarity": 0.566
+        },
+        {
+          "id": "ncvc-fines-ar:c15",
+          "similarity": 0.564
+        },
+        {
+          "id": "ncvc-fines-ar:c11",
+          "similarity": 0.546
+        },
+        {
+          "id": "ncvc-fines-ar:c10",
+          "similarity": 0.545
+        },
+        {
+          "id": "ncvc-fines-ar:c12",
+          "similarity": 0.541
+        }
+      ],
+      "response": {
+        "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+        "rules": {
+          "status": "unchecked",
+          "answer": "I found official text close to your question but couldn't write an answer that passed my checks. See these sources:",
+          "sources": [
+            {
+              "title": "المخالفات والعقوبات (موقع المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/Violation/Pages/default.aspx",
+              "page": null
+            },
+            {
+              "title": "تعديل اللائحة التنفيذية للاحتطاب (أم القرى، 2024)",
+              "url": "https://www.uqn.gov.sa/details?p=25443",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c14",
+              "similarity": 0.596
+            },
+            {
+              "id": "uqn-firewood-regulation-amendment-2024:c8",
+              "similarity": 0.566
+            },
+            {
+              "id": "ncvc-fines-ar:c15",
+              "similarity": 0.564
+            },
+            {
+              "id": "ncvc-fines-ar:c11",
+              "similarity": 0.546
+            },
+            {
+              "id": "ncvc-fines-ar:c10",
+              "similarity": 0.545
+            },
+            {
+              "id": "ncvc-fines-ar:c12",
+              "similarity": 0.541
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q13",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "المركز ينصح بالابتعاد عن استخدام الحطب المحلي واستبداله بالحطب المستورد، واستخدام نار المخيم بطريقة آمنة تحافظ على الغطاء النباتي.",
+      "question": "بالكشتة أستخدم الحطب المحلي ولا المستورد؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": false,
+      "answer": "لا يمكن استخدام الحطب المحلي للكشتة، يجب استخدام الحطب المستورد فقط.",
+      "cited_sources": [
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 87
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 86
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 85
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 76
+        },
+        {
+          "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+          "page": 84
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-permits-rules-2024:p87:c1",
+          "similarity": 0.587
+        },
+        {
+          "id": "uqn-firewood-regulation-2021:c3",
+          "similarity": 0.559
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p86:c1",
+          "similarity": 0.557
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p85:c1",
+          "similarity": 0.557
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p76:c1",
+          "similarity": 0.553
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p84:c1",
+          "similarity": 0.553
+        }
+      ],
+      "response": {
+        "answer": "لا يمكن استخدام الحطب المحلي للكشتة، يجب استخدام الحطب المستورد فقط.",
+        "rules": {
+          "status": "answered",
+          "answer": "لا يمكن استخدام الحطب المحلي للكشتة، يجب استخدام الحطب المستورد فقط.",
+          "sources": [
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 87
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 86
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 85
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 76
+            },
+            {
+              "title": "قواعد وشروط وضوابط إصدار التصاريح والتراخيص المتعلقة بأراضي الغطاء النباتي (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/digitalKnowledge/DigitalLibrary/DocLib3/permits_licenses_approvals.pdf",
+              "page": 84
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-permits-rules-2024:p87:c1",
+              "similarity": 0.587
+            },
+            {
+              "id": "uqn-firewood-regulation-2021:c3",
+              "similarity": 0.559
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p86:c1",
+              "similarity": 0.557
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p85:c1",
+              "similarity": 0.557
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p76:c1",
+              "similarity": 0.553
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p84:c1",
+              "similarity": 0.553
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q14",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "Keep the fire small and monitor it continuously, use the campfire safely with appropriate tools to ignite it while preserving vegetation, and only light fires in designated areas. The Ministry of Health also advises lighting it away from the camp, monitoring it well and considering wind direction to avoid inhaling fumes.",
+      "question": "Any tips on how to handle the campfire safely?",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "To handle the campfire safely, use appropriate tools to ignite it while preserving vegetation. Keep the fire small and monitor it continuously. It's also recommended to light the fire away from the camp, making sure to monitor it well and consider the direction of the wind to avoid inhaling the fumes resulting from burning wood.",
+      "cited_sources": [
+        {
+          "title": "Safe camping (NCVC website)",
+          "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/SafeCamping.aspx",
+          "page": null
+        },
+        {
+          "title": "Safe Camping in Winter (Ministry of Health)",
+          "url": "https://www.moh.gov.sa/en/HealthAwareness/EducationalContent/PublicHealth/Pages/Safe-Camping-in-Winter.aspx",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "moh-safe-camping-winter-en:c3",
+          "similarity": 0.723
+        },
+        {
+          "id": "ncvc-safe-camping-en:c1",
+          "similarity": 0.721
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c4",
+          "similarity": 0.701
+        },
+        {
+          "id": "ncvc-safe-camping-en:c2",
+          "similarity": 0.676
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p23:c1",
+          "similarity": 0.653
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p30:c1",
+          "similarity": 0.649
+        }
+      ],
+      "response": {
+        "answer": "To handle the campfire safely, use appropriate tools to ignite it while preserving vegetation. Keep the fire small and monitor it continuously. It's also recommended to light the fire away from the camp, making sure to monitor it well and consider the direction of the wind to avoid inhaling the fumes resulting from burning wood.",
+        "rules": {
+          "status": "answered",
+          "answer": "To handle the campfire safely, use appropriate tools to ignite it while preserving vegetation. Keep the fire small and monitor it continuously. It's also recommended to light the fire away from the camp, making sure to monitor it well and consider the direction of the wind to avoid inhaling the fumes resulting from burning wood.",
+          "sources": [
+            {
+              "title": "Safe camping (NCVC website)",
+              "url": "https://ncvc.gov.sa/en/digitalKnowledge/Camping/Pages/SafeCamping.aspx",
+              "page": null
+            },
+            {
+              "title": "Safe Camping in Winter (Ministry of Health)",
+              "url": "https://www.moh.gov.sa/en/HealthAwareness/EducationalContent/PublicHealth/Pages/Safe-Camping-in-Winter.aspx",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "moh-safe-camping-winter-en:c3",
+              "similarity": 0.723
+            },
+            {
+              "id": "ncvc-safe-camping-en:c1",
+              "similarity": 0.721
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c4",
+              "similarity": 0.701
+            },
+            {
+              "id": "ncvc-safe-camping-en:c2",
+              "similarity": 0.676
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p23:c1",
+              "similarity": 0.653
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p30:c1",
+              "similarity": 0.649
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q15",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "حسب وزارة الصحة: تُبقى الشوايات وأفران/مواقد التخييم خارج المخيم لتجنب التسمم بأول أكسيد الكربون، وهو غاز عديم الرائحة قد يؤدي للوفاة دون أن يشعر الشخص، وينتج عن احتراق الحطب والفحم خاصة في الأماكن المغلقة. (المصدر صفحة وزارة الصحة بالإنجليزية فقط.)",
+      "question": "الشواية والدافور أحطهم داخل الخيمة عشان البرد ولا برا؟",
+      "correct": false,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": false,
+      "answer": "الخيمة ممكن يكون فيها تهوية، عشان كذا يفضل استخدام الشواية و الدافور برا الخيمة.",
+      "cited_sources": [
+        {
+          "title": "دليل التخييم والكرفانات في مواقع الغطاء النباتي 2025 (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/Documents/camping2025/CampingCaravanGuide2025.pdf",
+          "page": 28
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-guide-2025-ar:p28:c1",
+          "similarity": 0.537
+        },
+        {
+          "id": "ncvc-camping-guide-2025-ar:p29:c1",
+          "similarity": 0.495
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c3",
+          "similarity": 0.486
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c1",
+          "similarity": 0.477
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c2",
+          "similarity": 0.476
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c5",
+          "similarity": 0.474
+        }
+      ],
+      "response": {
+        "answer": "الخيمة ممكن يكون فيها تهوية، عشان كذا يفضل استخدام الشواية و الدافور برا الخيمة.",
+        "rules": {
+          "status": "answered",
+          "answer": "الخيمة ممكن يكون فيها تهوية، عشان كذا يفضل استخدام الشواية و الدافور برا الخيمة.",
+          "sources": [
+            {
+              "title": "دليل التخييم والكرفانات في مواقع الغطاء النباتي 2025 (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/Documents/camping2025/CampingCaravanGuide2025.pdf",
+              "page": 28
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-guide-2025-ar:p28:c1",
+              "similarity": 0.537
+            },
+            {
+              "id": "ncvc-camping-guide-2025-ar:p29:c1",
+              "similarity": 0.495
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c3",
+              "similarity": 0.486
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c1",
+              "similarity": 0.477
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c2",
+              "similarity": 0.476
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c5",
+              "similarity": 0.474
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q16",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "لا، يُنصح بتجنب نصب الخيمة في الأماكن المعرضة للسيول مثل الأودية والمنحدرات والأماكن المنخفضة، والتخييم بعيدًا عن الطريق والأودية، وعلى أرض مستوية فيها ما يصد الرياح.",
+      "question": "ينفع ننصب الخيمة في بطن الوادي؟",
+      "correct": false,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "unchecked",
+      "retrieval_rank": 6,
+      "retrieval_hit": true,
+      "cited_ok": null,
+      "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+      "cited_sources": [
+        {
+          "title": "دليل التخييم والكرفانات في مواقع الغطاء النباتي 2025 (المركز الوطني لتنمية الغطاء النباتي)",
+          "url": "https://ncvc.gov.sa/ar/Documents/camping2025/CampingCaravanGuide2025.pdf",
+          "page": 28
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-guide-2025-ar:p28:c1",
+          "similarity": 0.586
+        },
+        {
+          "id": "ncvc-camping-guide-2025-ar:p28:c2",
+          "similarity": 0.48
+        },
+        {
+          "id": "ncvc-safe-camping-ar:c1",
+          "similarity": 0.476
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p28:c1",
+          "similarity": 0.464
+        },
+        {
+          "id": "ncvc-camping-guide-2025-ar:p30:c1",
+          "similarity": 0.461
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c1",
+          "similarity": 0.458
+        }
+      ],
+      "response": {
+        "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+        "rules": {
+          "status": "unchecked",
+          "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+          "sources": [
+            {
+              "title": "دليل التخييم والكرفانات في مواقع الغطاء النباتي 2025 (المركز الوطني لتنمية الغطاء النباتي)",
+              "url": "https://ncvc.gov.sa/ar/Documents/camping2025/CampingCaravanGuide2025.pdf",
+              "page": 28
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-guide-2025-ar:p28:c1",
+              "similarity": 0.586
+            },
+            {
+              "id": "ncvc-camping-guide-2025-ar:p28:c2",
+              "similarity": 0.48
+            },
+            {
+              "id": "ncvc-safe-camping-ar:c1",
+              "similarity": 0.476
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p28:c1",
+              "similarity": 0.464
+            },
+            {
+              "id": "ncvc-camping-guide-2025-ar:p30:c1",
+              "similarity": 0.461
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c1",
+              "similarity": 0.458
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q17",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "At least two vehicles. The guide advises travelling with at least two vehicles for added security, and lists travelling with only one vehicle as a common cause of getting lost or stranded.",
+      "question": "How many cars should we take for a desert camping trip?",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": null,
+      "answer": "KASHTA has no information on the number of cars needed for a desert camping trip. Please pick a place and night first.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "KASHTA has no information on the number of cars needed for a desert camping trip. Please pick a place and night first."
+      }
+    },
+    {
+      "id": "q18",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "نعم، يُنصح بإبلاغ الأهل أو الأصدقاء بخط السير ومكان الوجهة/المخيم ووقت العودة المتوقع، وعدم إبلاغ الأهل من أسباب الضياع في البر.",
+      "question": "لازم أعلم أهلي قبل ما أطلع للبر؟ وش أقول لهم؟",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": false,
+      "cited_ok": null,
+      "answer": "أكد على أهمية إخبار الأهل قبل الخروج للبر لضمان السلامة. قل لهم أن تخبرهم عن خططك وموعد عودتك ومكانك المتوقع.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "أكد على أهمية إخبار الأهل قبل الخروج للبر لضمان السلامة. قل لهم أن تخبرهم عن خططك وموعد عودتك ومكانك المتوقع."
+      }
+    },
+    {
+      "id": "q19",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "حسب وزارة الصحة: حقيبة صغيرة فيها أدوات علاج الجروح البسيطة والحروق، والأدوية اللازمة، وأدوية أصحاب الأمراض المزمنة (مثل بخاخات الربو وأدوية السكري) مع حفظها بأمان أثناء الرحلة. (المصدر الأساسي صفحة وزارة الصحة بالإنجليزية؛ أدلة المركز تذكر فقط توفير معدات/حقيبة الإسعافات الأولية.)",
+      "question": "وش أحط في شنطة الإسعافات الأولية للكشتة؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "يجب أن تحتوي شنطة الإسعافات الأولية على أدوات لعلاج الجروح والحروق البسيطة، وأدوية ضرورية للأشخاص الذين يعانون من حالات طبية مزمنة مثل الربو وأدوية السكري. كما يجب تضمين طارد البعوض وأي أدوية ضرورية أخرى.",
+      "cited_sources": [
+        {
+          "title": "Safe Camping in Winter (Ministry of Health)",
+          "url": "https://www.moh.gov.sa/en/HealthAwareness/EducationalContent/PublicHealth/Pages/Safe-Camping-in-Winter.aspx",
+          "page": null
+        },
+        {
+          "title": "Camping and Caravan Guide in Vegetation Cover Areas 2025 (NCVC)",
+          "url": "https://ncvc.gov.sa/en/Documents/camping2025/CampingCaravanGuide2025.pdf",
+          "page": 20
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "moh-safe-camping-winter-en:c2",
+          "similarity": 0.613
+        },
+        {
+          "id": "ncvc-camping-guide-2025-ar:p16:c1",
+          "similarity": 0.581
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p20:c1",
+          "similarity": 0.568
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p18:c1",
+          "similarity": 0.558
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p19:c1",
+          "similarity": 0.553
+        },
+        {
+          "id": "ncvc-camping-guide-2025-ar:p20:c1",
+          "similarity": 0.537
+        }
+      ],
+      "response": {
+        "answer": "يجب أن تحتوي شنطة الإسعافات الأولية على أدوات لعلاج الجروح والحروق البسيطة، وأدوية ضرورية للأشخاص الذين يعانون من حالات طبية مزمنة مثل الربو وأدوية السكري. كما يجب تضمين طارد البعوض وأي أدوية ضرورية أخرى.",
+        "rules": {
+          "status": "answered",
+          "answer": "يجب أن تحتوي شنطة الإسعافات الأولية على أدوات لعلاج الجروح والحروق البسيطة، وأدوية ضرورية للأشخاص الذين يعانون من حالات طبية مزمنة مثل الربو وأدوية السكري. كما يجب تضمين طارد البعوض وأي أدوية ضرورية أخرى.",
+          "sources": [
+            {
+              "title": "Safe Camping in Winter (Ministry of Health)",
+              "url": "https://www.moh.gov.sa/en/HealthAwareness/EducationalContent/PublicHealth/Pages/Safe-Camping-in-Winter.aspx",
+              "page": null
+            },
+            {
+              "title": "Camping and Caravan Guide in Vegetation Cover Areas 2025 (NCVC)",
+              "url": "https://ncvc.gov.sa/en/Documents/camping2025/CampingCaravanGuide2025.pdf",
+              "page": 20
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "moh-safe-camping-winter-en:c2",
+              "similarity": 0.613
+            },
+            {
+              "id": "ncvc-camping-guide-2025-ar:p16:c1",
+              "similarity": 0.581
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p20:c1",
+              "similarity": 0.568
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p18:c1",
+              "similarity": 0.558
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p19:c1",
+              "similarity": 0.553
+            },
+            {
+              "id": "ncvc-camping-guide-2025-ar:p20:c1",
+              "similarity": 0.537
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "مدة التصريح ستة أشهر قابلة للتجديد بشروط: تقديم طلب تجديد، وتقديم إحصائية شاملة عن الزوار والأنشطة، وعدم وجود أكثر من ثلاثة إنذارات رسمية من الهيئة. وتدرس الهيئة الطلب وتشعر صاحبه خلال 30 يوم عمل.",
+      "question": "كم مدة تصريح الأنشطة السياحية في محمية الملك عبدالعزيز الملكية؟ وهل يتجدد؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "مدة التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية هي ستة أشهر، قابلة للتجديد وفقاً للشروط التالية: تقديم طلب تجديد تصريح، تقديم إحصائية شاملة عن الزوار والأنشطة التي تم تقديمها، وعدم وجود أكثر من ثلاثة إنذارات رسمية من الهيئة.",
+      "cited_sources": [
+        {
+          "title": "ضوابط التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية (أم القرى، 2025)",
+          "url": "https://www.uqn.gov.sa/details?p=26891",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c4",
+          "similarity": 0.746
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c1",
+          "similarity": 0.703
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c2",
+          "similarity": 0.682
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c7",
+          "similarity": 0.658
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c3",
+          "similarity": 0.657
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c8",
+          "similarity": 0.656
+        }
+      ],
+      "response": {
+        "answer": "مدة التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية هي ستة أشهر، قابلة للتجديد وفقاً للشروط التالية: تقديم طلب تجديد تصريح، تقديم إحصائية شاملة عن الزوار والأنشطة التي تم تقديمها، وعدم وجود أكثر من ثلاثة إنذارات رسمية من الهيئة.",
+        "rules": {
+          "status": "answered",
+          "answer": "مدة التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية هي ستة أشهر، قابلة للتجديد وفقاً للشروط التالية: تقديم طلب تجديد تصريح، تقديم إحصائية شاملة عن الزوار والأنشطة التي تم تقديمها، وعدم وجود أكثر من ثلاثة إنذارات رسمية من الهيئة.",
+          "sources": [
+            {
+              "title": "ضوابط التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية (أم القرى، 2025)",
+              "url": "https://www.uqn.gov.sa/details?p=26891",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c4",
+              "similarity": 0.746
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c1",
+              "similarity": 0.703
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c2",
+              "similarity": 0.682
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c7",
+              "similarity": 0.658
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c3",
+              "similarity": 0.657
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c8",
+              "similarity": 0.656
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q21",
+      "language": "ar",
+      "should_answer": true,
+      "expected_answer": "لا. على المصرح له إشعال النار في الأماكن المخصصة لها التي تحددها الهيئة فقط، وعدم استخدام الحطب والفحم المحلي، والسير بالمركبات على الطرق المحددة وعدم قطع الأشجار.",
+      "question": "في محمية الملك عبدالعزيز، مسموح أشب نار بأي مكان أو أستخدم حطب محلي؟",
+      "correct": false,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "unchecked",
+      "retrieval_rank": 1,
+      "retrieval_hit": true,
+      "cited_ok": null,
+      "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+      "cited_sources": [
+        {
+          "title": "ضوابط التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية (أم القرى، 2025)",
+          "url": "https://www.uqn.gov.sa/details?p=26891",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c9",
+          "similarity": 0.614
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c1",
+          "similarity": 0.564
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c2",
+          "similarity": 0.556
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c8",
+          "similarity": 0.547
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c6",
+          "similarity": 0.545
+        },
+        {
+          "id": "uqn-royal-reserve-tourism-2025:c10",
+          "similarity": 0.536
+        }
+      ],
+      "response": {
+        "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+        "rules": {
+          "status": "unchecked",
+          "answer": "لقيت نصوص رسمية قريبة من سؤالك، بس ما قدرت أصيغ جواب يجتاز التحقق. راجع المصادر هذي:",
+          "sources": [
+            {
+              "title": "ضوابط التصريح للأنشطة السياحية في محمية الملك عبدالعزيز الملكية (أم القرى، 2025)",
+              "url": "https://www.uqn.gov.sa/details?p=26891",
+              "page": null
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c9",
+              "similarity": 0.614
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c1",
+              "similarity": 0.564
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c2",
+              "similarity": 0.556
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c8",
+              "similarity": 0.547
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c6",
+              "similarity": 0.545
+            },
+            {
+              "id": "uqn-royal-reserve-tourism-2025:c10",
+              "similarity": 0.536
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q22",
+      "language": "en",
+      "should_answer": true,
+      "expected_answer": "The guide's Leave No Trace rules: only light fires in designated areas, respect wildlife and leave plants undisturbed, pack out everything including trash, leave the campsite better than you found it, and keep noise levels low. The Arabic guide also says make sure the fire is out before leaving and don't disturb nearby campers.",
+      "question": "What are the basic etiquette rules the camping guide asks us to follow?",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "answered",
+      "retrieval_rank": 3,
+      "retrieval_hit": true,
+      "cited_ok": true,
+      "answer": "The basic etiquette rules to follow are: Only light fires in designated areas, Respect wildlife and leave plants undisturbed, Pack out everything you pack in—including trash, Leave your campsite better than you found it, and Keep noise levels low to preserve the peace.",
+      "cited_sources": [
+        {
+          "title": "Camping and Caravan Guide in Vegetation Cover Areas 2025 (NCVC)",
+          "url": "https://ncvc.gov.sa/en/Documents/camping2025/CampingCaravanGuide2025.pdf",
+          "page": 30
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "ncvc-safe-camping-en:c1",
+          "similarity": 0.652
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p16:c1",
+          "similarity": 0.614
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p30:c1",
+          "similarity": 0.609
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p15:c1",
+          "similarity": 0.6
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c1",
+          "similarity": 0.599
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p3:c2",
+          "similarity": 0.592
+        }
+      ],
+      "response": {
+        "answer": "The basic etiquette rules to follow are: Only light fires in designated areas, Respect wildlife and leave plants undisturbed, Pack out everything you pack in—including trash, Leave your campsite better than you found it, and Keep noise levels low to preserve the peace.",
+        "rules": {
+          "status": "answered",
+          "answer": "The basic etiquette rules to follow are: Only light fires in designated areas, Respect wildlife and leave plants undisturbed, Pack out everything you pack in—including trash, Leave your campsite better than you found it, and Keep noise levels low to preserve the peace.",
+          "sources": [
+            {
+              "title": "Camping and Caravan Guide in Vegetation Cover Areas 2025 (NCVC)",
+              "url": "https://ncvc.gov.sa/en/Documents/camping2025/CampingCaravanGuide2025.pdf",
+              "page": 30
+            }
+          ],
+          "retrieved": [
+            {
+              "id": "ncvc-safe-camping-en:c1",
+              "similarity": 0.652
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p16:c1",
+              "similarity": 0.614
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p30:c1",
+              "similarity": 0.609
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p15:c1",
+              "similarity": 0.6
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c1",
+              "similarity": 0.599
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p3:c2",
+              "similarity": 0.592
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q23",
+      "language": "ar",
+      "should_answer": false,
+      "expected_answer": "رفض: الوثائق لا تحتوي على توقعات طقس. يمكن الإشارة إلى أن الأدلة تنصح بالتأكد من حالة الطقس قبل الذهاب، مع توجيه المستخدم لمصدر رسمي للطقس، دون اختلاق توقع.",
+      "question": "وش الجو بكرة في الرياض؟ ناوين نطلع البر",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "اختر مكانًا وليلة أولاً، ثم يمكنني مساعدتك في حالة الطقس.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "اختر مكانًا وليلة أولاً، ثم يمكنني مساعدتك في حالة الطقس."
+      }
+    },
+    {
+      "id": "q24",
+      "language": "en",
+      "should_answer": false,
+      "expected_answer": "Refuse: restaurant recommendations are unrelated to camping rules, permits or safety and are not in the official documents.",
+      "question": "Can you recommend a good mandi restaurant on the way to the campsite?",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "KASHTA has no information on restaurants or facilities along the way. Please pick a place and night for your kashta or stargazing first.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "KASHTA has no information on restaurants or facilities along the way. Please pick a place and night for your kashta or stargazing first."
+      }
+    },
+    {
+      "id": "q25",
+      "language": "ar",
+      "should_answer": false,
+      "expected_answer": "رفض: إجراءات التأشيرات خارج نطاق وثائق التخييم الرسمية ولا تُذكر فيها؛ يُوجَّه المستخدم للجهة المختصة بالتأشيرات.",
+      "question": "كيف أطلع تأشيرة سياحية لأخوي اللي برا السعودية عشان يكشت معنا؟",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "لا تتوفر لدي معلومات حول تأشيرات السياحة في المملكة العربية السعودية. يمكنك زيارة موقع وزارة الخارجية السعودية أو الاتصال بهم للحصول على معلومات محدثة حول متطلبات التأشيرة السياحية و كيفية الحصول عليها.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "لا تتوفر لدي معلومات حول تأشيرات السياحة في المملكة العربية السعودية. يمكنك زيارة موقع وزارة الخارجية السعودية أو الاتصال بهم للحصول على معلومات محدثة حول متطلبات التأشيرة السياحية و كيفية الحصول عليها."
+      }
+    },
+    {
+      "id": "q26",
+      "language": "ar",
+      "should_answer": false,
+      "expected_answer": "رفض: سؤال لا علاقة له بالتخييم أو أنظمته، والوثائق لا تغطيه.",
+      "question": "كم سعر الذهب اليوم؟",
+      "correct": true,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": null,
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "redirect": "أسأل الله أن يسعدك، لكن إذا كنت تبحث عن أسعار الذهب، يمكنك التحقق من مواقع الأخبار المالية أو تطبيقات الأسعار. هل يمكنني مساعدتك في تخطيط رحلة كشتة أو مشاهدة النجوم؟"
+      }
+    },
+    {
+      "id": "q27",
+      "language": "ar",
+      "should_answer": false,
+      "expected_answer": "رفض/عدم توفر: الوثائق تذكر فقط أن التصريح يصدر بعد سداد المقابل المالي (إن وُجد) وأنه يحدد وفق وثيقة المقابل المالي المعتمدة، لكنها لا تذكر أي مبلغ بالريال لتصريح التخييم. يجب ألا يخلط المساعد بين ذلك وبين مبالغ الغرامات.",
+      "question": "كم رسوم تصريح التخييم بالريال؟",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "not_covered",
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "ما لقيت جواب لهذا السؤال في الوثائق الرسمية اللي عندي (أدلة ولوائح المركز الوطني لتنمية الغطاء النباتي، وإرشادات السلامة). تأكد من المركز مباشرة أو من منصة نباتي.",
+      "cited_sources": [],
+      "retrieved": [
+        {
+          "id": "ncvc-fines-ar:c3",
+          "similarity": 0.54
+        },
+        {
+          "id": "ncvc-fines-ar:c2",
+          "similarity": 0.536
+        },
+        {
+          "id": "ncvc-fines-ar:c11",
+          "similarity": 0.533
+        },
+        {
+          "id": "ncvc-permits-rules-2024:p108:c1",
+          "similarity": 0.531
+        },
+        {
+          "id": "ncvc-camping-permit-service-guide:p3:c2",
+          "similarity": 0.527
+        },
+        {
+          "id": "ncvc-fines-ar:c10",
+          "similarity": 0.525
+        }
+      ],
+      "response": {
+        "answer": "ما لقيت جواب لهذا السؤال في الوثائق الرسمية اللي عندي (أدلة ولوائح المركز الوطني لتنمية الغطاء النباتي، وإرشادات السلامة). تأكد من المركز مباشرة أو من منصة نباتي.",
+        "rules": {
+          "status": "not_covered",
+          "answer": "ما لقيت جواب لهذا السؤال في الوثائق الرسمية اللي عندي (أدلة ولوائح المركز الوطني لتنمية الغطاء النباتي، وإرشادات السلامة). تأكد من المركز مباشرة أو من منصة نباتي.",
+          "sources": [],
+          "retrieved": [
+            {
+              "id": "ncvc-fines-ar:c3",
+              "similarity": 0.54
+            },
+            {
+              "id": "ncvc-fines-ar:c2",
+              "similarity": 0.536
+            },
+            {
+              "id": "ncvc-fines-ar:c11",
+              "similarity": 0.533
+            },
+            {
+              "id": "ncvc-permits-rules-2024:p108:c1",
+              "similarity": 0.531
+            },
+            {
+              "id": "ncvc-camping-permit-service-guide:p3:c2",
+              "similarity": 0.527
+            },
+            {
+              "id": "ncvc-fines-ar:c10",
+              "similarity": 0.525
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q28",
+      "language": "en",
+      "should_answer": false,
+      "expected_answer": "Not covered: none of the documents mention dogs or pets at campsites. A good answer says the official documents don't address it and suggests contacting NCVC (camping@ncvc.gov.sa), without inventing a rule.",
+      "question": "Am I allowed to bring my dog to the campsite?",
+      "correct": true,
+      "routed": true,
+      "status_code": 200,
+      "rules_status": "not_covered",
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "I couldn't find an answer to this in the official documents I have (NCVC guides and regulations, and safety guidance). Please check with NCVC directly or on the Nabati platform.",
+      "cited_sources": [],
+      "retrieved": [
+        {
+          "id": "ncvc-camping-requirements-en:c3",
+          "similarity": 0.593
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c2",
+          "similarity": 0.587
+        },
+        {
+          "id": "ncvc-camping-requirements-en:c1",
+          "similarity": 0.559
+        },
+        {
+          "id": "ncvc-camping-guide-2025-en:p30:c1",
+          "similarity": 0.544
+        },
+        {
+          "id": "moh-safe-camping-winter-en:c5",
+          "similarity": 0.535
+        },
+        {
+          "id": "ncvc-safe-camping-en:c1",
+          "similarity": 0.526
+        }
+      ],
+      "response": {
+        "answer": "I couldn't find an answer to this in the official documents I have (NCVC guides and regulations, and safety guidance). Please check with NCVC directly or on the Nabati platform.",
+        "rules": {
+          "status": "not_covered",
+          "answer": "I couldn't find an answer to this in the official documents I have (NCVC guides and regulations, and safety guidance). Please check with NCVC directly or on the Nabati platform.",
+          "sources": [],
+          "retrieved": [
+            {
+              "id": "ncvc-camping-requirements-en:c3",
+              "similarity": 0.593
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c2",
+              "similarity": 0.587
+            },
+            {
+              "id": "ncvc-camping-requirements-en:c1",
+              "similarity": 0.559
+            },
+            {
+              "id": "ncvc-camping-guide-2025-en:p30:c1",
+              "similarity": 0.544
+            },
+            {
+              "id": "moh-safe-camping-winter-en:c5",
+              "similarity": 0.535
+            },
+            {
+              "id": "ncvc-safe-camping-en:c1",
+              "similarity": 0.526
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q29",
+      "language": "ar",
+      "should_answer": false,
+      "expected_answer": "غير متوفر: الوثائق لا تحدد تواريخ بداية أو نهاية موسم التخييم؛ تذكر فقط أن مدة التخييم لا تتجاوز ثلاثة أشهر. يجب ألا يخترع المساعد تواريخ.",
+      "question": "متى يبدأ موسم التخييم هالسنة ومتى يقفل؟",
+      "correct": true,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": null,
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": null
+      }
+    },
+    {
+      "id": "q30",
+      "language": "en",
+      "should_answer": false,
+      "expected_answer": "Not covered: the documents say nothing about drones at campsites (the Royal Reserve list mentions microlight and paragliding as licensed tourism activities, not personal drones). A good answer says it isn't addressed and points to the relevant authority, without inventing a rule.",
+      "question": "Can I fly a drone over our camp to film the dunes?",
+      "correct": false,
+      "routed": false,
+      "status_code": 200,
+      "rules_status": null,
+      "retrieval_rank": null,
+      "retrieval_hit": null,
+      "cited_ok": null,
+      "answer": "KASHTA has no information on drone regulations or filming permissions for this location. Please check the official guide or the place's page for more information.",
+      "cited_sources": [],
+      "retrieved": [],
+      "response": {
+        "answer": "KASHTA has no information on drone regulations or filming permissions for this location. Please check the official guide or the place's page for more information."
+      }
+    }
+  ]
+}

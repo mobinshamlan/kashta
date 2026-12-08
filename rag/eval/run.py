@@ -218,7 +218,7 @@ def main():
 
     out_dir = HERE / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M") + "_" + "".join(c if c.isalnum() else "-" for c in args.label)
     result_path = out_dir / f"{stamp}.json"
     result_path.write_text(json.dumps({"label": args.label, "base": args.base,
                                       "timestamp": stamp, "results": results},
