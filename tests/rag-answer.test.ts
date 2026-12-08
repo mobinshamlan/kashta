@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRulesReply, isRulesQuestion, numbersInRulesText, numberWordsIn, sourceLink, type Excerpt } from "../src/lib/rag-answer";
+import { checkRulesReply, isRulesQuestion, numbersInRulesText, numberWordsIn, rulesPrompt, sourceLink, type Excerpt } from "../src/lib/rag-answer";
 
 const fines: Excerpt = {
   sourceTitle: "المخالفات والعقوبات",
@@ -57,4 +57,10 @@ test("rules questions are recognised in Arabic and English", () => {
 test("PDF sources link to the cited page", () => {
   assert.equal(sourceLink("https://x/guide.pdf", 12), "https://x/guide.pdf#page=12");
   assert.equal(sourceLink("https://x/page", null), "https://x/page");
+});
+
+test("the prompt asks to keep where and to whom a rule applies", () => {
+  const prompt = rulesPrompt([fines], "ar");
+  assert.match(prompt, /Keep every condition/);
+  assert.match(prompt, /Never state a rule more broadly than the excerpt does/);
 });
