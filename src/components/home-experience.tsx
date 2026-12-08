@@ -338,6 +338,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
         <div className="frame home-v5-grid">
           <div className="home-v4-main min-w-0">
             <h1 id="hero-title" className="home-v3-title" tabIndex={-1} data-step-focus>{t.heroByMode[mode].h1}</h1>
+            <p className="home-v3-sub">{t.heroByMode[mode].sub}</p>
             <div className="hero-controls mt-5">
               <ModeSwitch value={mode} onChange={chooseMode} legend={t.modeLegend} />
               <CityPicker value={tune.city} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
