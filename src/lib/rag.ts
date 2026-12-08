@@ -1,0 +1,112 @@
+import "server-only";
+
+/**
+ * Retrieval over official camping documents (NCVC, Civil Defense, …).
+ *
+ *  1. embedQuestion: turn the question into 1024 numbers with bge-m3 (Cloudflare Workers AI),
+ *     the same model that embedded the document chunks, so both live in the same space.
+ *  2. searchChunks: ask Supabase (pgvector) for the chunks whose vectors point the same way.
+ *
+ * Env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (shared with Llama), SUPABASE_URL,
+ * SUPABASE_SECRET_KEY. All stay on the server.
+ */
+
+export const EMBEDDING_MODEL = "@cf/baai/bge-m3";
+const TIMEOUT_MS = 15_000;
+
+export interface Chunk {
+  id: string;
+  sourceId: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  page: number;
+  language: "ar" | "en";
+  content: string;
+  /** Cosine similarity to the question: 1 = same meaning, around 0.3 = unrelated. */
+  similarity: number;
+}
+
+export class RagError extends Error {
+  constructor(
+    public code: "ai_not_configured" | "ai_failed" | "timeout",
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function ragConfigured(): boolean {
+  return Boolean(
+    process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY,
+  );
+}
+
+async function postJson(url: string, headers: Record<string, string>, body: unknown, what: string): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name === "TimeoutError" || name === "AbortError") throw new RagError("timeout", `${what} timed out`);
+    throw new RagError("ai_failed", `Could not reach ${what}`);
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    console.error(`${what} answered ${res.status}: ${text.slice(0, 300)}`);
+    throw new RagError("ai_failed", `${what} answered ${res.status}`);
+  }
+  return res.json();
+}
+
+/** The question as a vector, from the same model that embedded the documents. */
+export async function embedQuestion(text: string): Promise<number[]> {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/${EMBEDDING_MODEL}`;
+  const data = (await postJson(url, { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` }, { text: [text] }, "the embedding model")) as {
+    result?: { data?: number[][] };
+  };
+  const vector = data.result?.data?.[0];
+  if (!vector || vector.length !== 1024) throw new RagError("ai_failed", "The embedding model returned no vector");
+  return vector;
+}
+
+interface ChunkRow {
+  id: string;
+  source_id: string;
+  source_title: string;
+  source_url: string;
+  page: number;
+  language: "ar" | "en";
+  content: string;
+  similarity: number;
+}
+
+/** The `count` chunks closest in meaning to the question, best first (Postgres function match_rag_chunks). */
+export async function searchChunks(embedding: number[], count = 6): Promise<Chunk[]> {
+  const rows = (await postJson(
+    `${process.env.SUPABASE_URL}/rest/v1/rpc/match_rag_chunks`,
+    { apikey: process.env.SUPABASE_SECRET_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY}` },
+    { query_embedding: embedding, match_count: count },
+    "the document search",
+  )) as ChunkRow[];
+  return rows.map((r) => ({
+    id: r.id,
+    sourceId: r.source_id,
+    sourceTitle: r.source_title,
+    sourceUrl: r.source_url,
+    page: r.page,
+    language: r.language,
+    content: r.content,
+    similarity: r.similarity,
+  }));
+}
+
+export async function retrieve(question: string, count = 6): Promise<Chunk[]> {
+  if (!ragConfigured()) throw new RagError("ai_not_configured", "Document search is not configured");
+  return searchChunks(await embedQuestion(question), count);
+}

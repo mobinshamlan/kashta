@@ -1,6 +1,7 @@
 import "server-only";
 import type { ApiErrorCode } from "./api-types";
 import { LlamaError } from "./llm";
+import { RagError } from "./rag";
 import { WeatherError } from "./weather";
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -31,6 +32,7 @@ export function privateJson(body: unknown) {
 export function fromException(err: unknown) {
   if (err instanceof WeatherError) return apiError(err.code, err.message);
   if (err instanceof LlamaError) return apiError(err.code, err.message);
+  if (err instanceof RagError) return apiError(err.code, err.message);
   console.error(err);
   return apiError("internal", "Unexpected server error");
 }
