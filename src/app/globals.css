@@ -521,7 +521,7 @@
   .city-trigger-meta { font-weight: 400; font-size: 0.85rem; color: rgb(232 231 228 / 64%); padding-inline-start: 0.65rem; border-inline-start: 1px solid rgb(255 255 255 / 16%); }
   .city-trigger-chev { opacity: 0.7; transition: transform 200ms ease; }
   .city-trigger[aria-expanded="true"] .city-trigger-chev { transform: rotate(180deg); }
-  .city-panel { margin-top: 0.6rem; width: min(44rem, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "note note" "map list"; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem 1.1rem 1.1rem; border-radius: 22px; background: var(--color-sky-2); border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 75%); color: var(--color-star); animation: city-panel-in 180ms ease both; }
+  .city-panel { margin-top: 0.6rem; width: min(44rem, 100%); display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); grid-template-areas: "note note" "map list"; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem 1.1rem 1.1rem; border-radius: 22px; background: var(--color-sky-2); border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 75%); color: var(--color-star); animation: city-panel-in 180ms ease both; }
   @keyframes city-panel-in { from { opacity: 0; transform: translateY(-4px); } }
   .city-panel-note { grid-area: note; margin: 0; font-size: 0.8rem; color: rgb(232 231 228 / 66%); }
   .city-map { grid-area: map; display: block; width: 100%; height: auto; }
@@ -535,8 +535,11 @@
   .city-map .cm-city-hit:hover .cm-city { fill: var(--color-star); }
   .city-map .cm-city--on { fill: var(--accent, var(--color-ember)); stroke: var(--color-sky-2); stroke-width: 1.5; }
   .city-map .cm-label { fill: var(--color-star); paint-order: stroke; stroke: var(--color-sky-2); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-  .city-options { grid-area: list; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
-  .city-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.75rem; padding-block: 0.3rem; padding-inline: 0.75rem 0.45rem; border-radius: 12px; border: 1px solid rgb(255 255 255 / 9%); color: inherit; font-weight: 600; font-size: 0.95rem; white-space: nowrap; text-align: start; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+  .city-options { grid-area: list; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .city-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.75rem; padding-block: 0.3rem; padding-inline: 0.75rem 0.45rem; border-radius: 12px; border: 1px solid rgb(255 255 255 / 9%); color: inherit; font-weight: 600; font-size: 0.95rem; text-align: start; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+  /* Long names («المدينة المنورة») wrap inside their button instead of widening the list past the panel. */
+  .city-option-name { min-width: 0; line-height: 1.3; }
+  .city-option .city-count { flex-shrink: 0; }
   .city-option:hover { background: rgb(255 255 255 / 7%); border-color: rgb(255 255 255 / 18%); }
   .city-option:focus-visible { outline: 2px solid var(--color-star); outline-offset: 2px; }
   .city-option[aria-pressed="true"] { background: color-mix(in srgb, var(--accent, var(--color-ember)) 16%, transparent); border-color: color-mix(in srgb, var(--accent, var(--color-ember)) 70%, transparent); }
@@ -833,6 +836,13 @@
   .home-v3-main { max-width: 30rem; }
   .home-v3-title { font-family: var(--font-sans); font-size: clamp(1.85rem, 1.35rem + 1.7vw, 2.75rem); font-weight: 600; line-height: 1.25; white-space: pre-line; text-wrap: balance; }
   :lang(en) .home-v3-title { font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+  /* How the answer is made, in one line under the promise. */
+  .home-v3-sub { margin-top: 0.6rem; max-width: 36ch; color: rgb(244 239 230 / 80%); font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
+  @media (max-width: 639px) {
+    /* Phones: keep tonight's answer and its action within the first screen. */
+    .home-v3-title { font-size: 1.6rem; }
+    .home-v3-sub { font-size: 0.9375rem; }
+  }
   .home-v3-window { height: 14rem; }
   @media (min-width: 1024px) {
     .home-v3-grid { min-height: 34rem; }
@@ -1711,4 +1721,11 @@
   @media (prefers-reduced-motion: reduce) {
     .chat-msg { animation: none; }
   }
+}
+
+/* Phones: tighter hero controls so tonight's answer and its action sit higher. Outside the layers so
+   it can override the shared controls' margin utilities on this screen only. */
+@media (max-width: 639px) {
+  .night-hero .hero-controls { margin-top: 1rem; gap: 0.75rem 1rem; }
+  .night-hero .hero-controls legend, .night-hero .hero-controls .block { margin-bottom: 0.4rem; }
 }
