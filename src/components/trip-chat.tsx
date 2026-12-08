@@ -421,7 +421,7 @@ function AnswerMsg({ text, why, slug, date, sources, plan }: { text: string | nu
   );
 }
 
-/** The official documents a rules answer came from; PDFs open at the cited page. */
+/** The official documents a rules answer came from (PDFs open at the cited page), and what the answer is not. */
 function SourceList({ sources }: { sources: SourceRef[] }) {
   const { dict } = useI18n();
   const t = dict.home.chat;
@@ -438,6 +438,7 @@ function SourceList({ sources }: { sources: SourceRef[] }) {
           </li>
         ))}
       </ul>
+      <p className="muted mt-2">{t.rulesNote}</p>
     </div>
   );
 }

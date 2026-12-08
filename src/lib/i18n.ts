@@ -276,6 +276,7 @@ const ar = {
       answerNoPlan: "اختر مكان وليلة أول، وأجاوبك من بياناتها.",
       sources: "المصدر الرسمي:",
       page: (n: number) => `صفحة ${n}`,
+      rulesNote: "هذي ليست استشارة رسمية، ولا تشمل القواعد التنظيمية للمخيمات البرية الصادرة في ديسمبر 2025. تأكد من المصدر الرسمي قبل طلعتك.",
     },
     helper: {
       name: "مساعد الطلعة",
@@ -845,6 +846,7 @@ const en: Dict = {
       answerNoPlan: "Pick a place and night first, and I'll answer from its data.",
       sources: "Official source:",
       page: (n: number) => `page ${n}`,
+      rulesNote: "This is not official advice, and it does not include the camping regulation issued in December 2025. Check the official source before your trip.",
     },
     helper: {
       name: "Trip helper",
