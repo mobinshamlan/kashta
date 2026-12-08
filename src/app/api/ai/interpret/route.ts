@@ -3,6 +3,9 @@ import { apiError, fromException, privateJson, rateLimited, readJson } from "@/l
 import { chatLlama, llamaConfig } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
 import { applyInterpretationGuards, chatIntent } from "@/lib/interpretation";
+import { isRulesQuestion } from "@/lib/rag-answer";
+import { ragConfigured } from "@/lib/rag";
+import { answerRulesQuestion } from "@/lib/rules-assistant";
 import { answerFacts, scorePlan } from "@/lib/plan-facts";
 import { chatAnswerSchema, interpretRequestSchema, interpretedPrefsSchema } from "@/lib/schemas";
 import type { Locale, PlanPrefs } from "@/lib/types";
@@ -21,7 +24,7 @@ function systemPrompt(nights: string[], language: string) {
   return `The user writes in ${language}; any text you write must be in ${language}.
 You are KASHTA's trip assistant for kashta (كشتة) and stargazing trips in Saudi Arabia. Classify the user's message and, when they clearly ask to change their plan, convert it into planner settings.
 Reply with ONE JSON object and nothing else. Only include a field when the user clearly said it; otherwise omit it.
-If the message is a question about KASHTA, set only "question": true. That includes why a place or night was recommended, the selected place, the forecast or what a value means, the drive, permits, what to bring, and kashta or stargazing in Saudi Arabia. Another step answers it from the app's data; never answer it yourself and never turn a question into settings.
+If the message is a question about KASHTA, set only "question": true. That includes why a place or night was recommended, the selected place, the forecast or what a value means, the drive, permits, camping rules, fines, fires and firewood, safety, what to bring, and kashta or stargazing in Saudi Arabia. Another step answers it from the app's data; never answer it yourself and never turn a question into settings.
 Only for messages genuinely unrelated to KASHTA (jokes, other topics), set only "redirect" to one or two short, warm sentences in the user's language that invite them back to planning their kashta or stargazing night. A light Saudi-style joke is fine when it fits; never mock the user.
 For serious safety concerns, set only "redirect" to calm, direct safety guidance in the user's language. Do not joke; if there may be immediate danger, urge the user to move to safety and contact local emergency services.
 When "question" or "redirect" is present, do not include any planning fields.
@@ -75,6 +78,12 @@ export async function POST(request: Request) {
     if (!result.success) return apiError("ai_invalid_output", "Llama returned settings in an unexpected shape", result.error.issues);
     const intent = chatIntent(parsed.data.text, result.data);
     const lang: Locale = writesArabic(parsed.data.text, parsed.data.locale) ? "ar" : "en";
+    // Camping rules, permits, fines, fire and safety are answered from the official documents (RAG).
+    // A safety redirect is kept when the documents have nothing on it.
+    if (intent !== "change" && isRulesQuestion(parsed.data.text) && ragConfigured()) {
+      const rules = await answerRulesQuestion(parsed.data.text, lang);
+      if (intent === "question" || rules.status === "answered") return privateJson({ answer: rules.answer, rules });
+    }
     if (intent === "redirect") {
       const redirect = result.data.redirect!;
       return privateJson({ redirect: inLanguage(redirect, lang) ? redirect : REDIRECT[lang] });

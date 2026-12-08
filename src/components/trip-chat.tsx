@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDown, LoaderCircle, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { ChevronDown, ExternalLink, LoaderCircle, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { DRIVE_MAX_HOURS, DRIVE_MIN_HOURS, getDestination } from "@/lib/destinations";
 import { formatNight } from "@/lib/i18n";
+import { sourceLink, type SourceRef } from "@/lib/rag-answer";
 import { nightReasons, type NightPick } from "@/lib/reasons";
 import type { Explanation, InterpretedPrefs } from "@/lib/schemas";
 import { rating } from "@/lib/score";
@@ -28,7 +29,7 @@ type ExplainData = { explanation: Omit<Explanation, "summary"> & { summary: stri
 type Msg =
   | { id: number; from: "user"; text: string }
   | { id: number; from: "bot"; kind: "text"; text: string; notes?: string[] }
-  | { id: number; from: "bot"; kind: "answer"; text: string | null; why?: boolean; slug?: string; date?: string }
+  | { id: number; from: "bot"; kind: "answer"; text: string | null; why?: boolean; slug?: string; date?: string; sources?: SourceRef[] }
   | { id: number; from: "bot"; kind: "set"; changed: string[]; notes: string[] }
   | { id: number; from: "bot"; kind: "result"; slug: string; date: string; key: string }
   | { id: number; from: "bot"; kind: "explain"; slug: string; date: string; data: ExplainData }
@@ -104,12 +105,12 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     setBusy("interpret");
     // The plan on screen goes along, so a question is answered from it (the server recomputes the numbers).
     const context = chosen ? { slug: chosen.slug, date: chosen.date, prefs: { ...prefs, date: chosen.date } } : null;
-    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context }) });
+    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[] } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context }) });
     setBusy(null);
     if (!res.ok) return push({ from: "bot", kind: "error", code: res.code, retry: msg });
     if (res.data.redirect) return push({ from: "bot", kind: "text", text: res.data.redirect });
     // A question is answered and nothing in the plan changes.
-    if ("answer" in res.data) return push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date });
+    if ("answer" in res.data) return push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });
     const got = res.data.prefs;
     if (!got) return push({ from: "bot", kind: "text", text: t.nothingChanged });
     const changed: string[] = [];
@@ -275,7 +276,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
           ) : (
             <div key={m.id} className="chat-msg chat-msg--bot">
               {m.kind === "text" && <><p dir="auto">{m.text}</p>{m.notes?.map((n) => <p key={n} className="small muted mt-1">{n}</p>)}</>}
-              {m.kind === "answer" && <AnswerMsg text={m.text} why={m.why} slug={m.slug} date={m.date} plan={data} />}
+              {m.kind === "answer" && <AnswerMsg text={m.text} why={m.why} slug={m.slug} date={m.date} sources={m.sources} plan={data} />}
               {m.kind === "set" && (
                 <>
                   <p className="font-medium">{t.changed}</p>
@@ -400,15 +401,44 @@ function ExplainMsg({ slug, date, data, plan }: { slug: string; date: string; da
 }
 
 /** A grounded answer; if the model's reply didn't pass the checks, the app's own reasons stand in. */
-function AnswerMsg({ text, why, slug, date, plan }: { text: string | null; why?: boolean; slug?: string; date?: string; plan: PlanResponse | null }) {
+function AnswerMsg({ text, why, slug, date, sources, plan }: { text: string | null; why?: boolean; slug?: string; date?: string; sources?: SourceRef[]; plan: PlanResponse | null }) {
   const { locale, dict } = useI18n();
   const t = dict.home.chat;
   const row = slug && date ? plan?.results.find((r) => r.slug === slug && r.date === date) : undefined;
-  if (text) return <p dir="auto" lang={/[\u0600-\u06FF]/u.test(text) ? "ar" : "en"}>{text}</p>;
+  if (text) {
+    return (
+      <>
+        <p dir="auto" lang={/[\u0600-\u06FF]/u.test(text) ? "ar" : "en"}>{text}</p>
+        {sources && sources.length > 0 && <SourceList sources={sources} />}
+      </>
+    );
+  }
   return (
     <div lang={locale}>
       <p>{row ? (why ? t.whyPicked : t.answerFallback)(getDestination(row.slug)?.name[locale] ?? "", formatNight(row.date, locale, { short: true })) : t.answerNoPlan}</p>
       {row && plan && <ReasonList className="small mt-1.5" reasons={nightReasons(row, plan.metrics[`${row.slug}|${row.date}`], 3)} />}
+    </div>
+  );
+}
+
+/** The official documents a rules answer came from (PDFs open at the cited page), and what the answer is not. */
+function SourceList({ sources }: { sources: SourceRef[] }) {
+  const { dict } = useI18n();
+  const t = dict.home.chat;
+  return (
+    <div className="chat-sources small mt-2">
+      <p className="muted">{t.sources}</p>
+      <ul>
+        {sources.map((s) => (
+          <li key={`${s.url}|${s.page}`}>
+            <a className="link inline-flex items-start gap-1.5" href={sourceLink(s.url, s.page)} target="_blank" rel="noopener" dir="auto">
+              <span>{s.title}{s.page ? ` · ${t.page(s.page)}` : ""}</span>
+              <ExternalLink aria-hidden size={13} className="mt-1 shrink-0" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="muted mt-2">{t.rulesNote}</p>
     </div>
   );
 }

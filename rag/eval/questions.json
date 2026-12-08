@@ -1,0 +1,1028 @@
+[
+  {
+    "id": "q01",
+    "language": "ar",
+    "question": "كم أقصى مدة أقدر أخيّم فيها بتصريح التخييم؟",
+    "should_answer": true,
+    "expected_answer": "أقصى مدة للتخييم ثلاثة أشهر؛ الضوابط تنص على أنه \"لا تتجاوز مدة التخييم ثلاثة شهور\"، ومدة تصريح التخييم في أراضي الغطاء النباتي ثلاثة أشهر.",
+    "must_include": [
+      [
+        "ثلاثة أشهر",
+        "ثلاثة شهور",
+        "ثلاث شهور",
+        "ثلاثة اشهر",
+        "3 أشهر",
+        "3 شهور",
+        "3 اشهر"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "لا تتجاوز مدة التخييم ثلاثة شهور"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c2",
+        "quote": "لا تتجاوز مدة التخييم ثلاثة شهور"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "لا تتجاوز مدة التخييم ثلاثة شهور"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "لا تتجاوز مدة التخييم ثلاثة شهور"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c2",
+        "quote": "Camping duration should not exceed three months"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 14,
+        "chunk_id": "ncvc-camping-guide-2025-en:p14:c1",
+        "quote": "Up to three months"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 14,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p14:c1",
+        "quote": "أشهر.3"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 127,
+        "chunk_id": "ncvc-permits-rules-2024:p127:c1",
+        "quote": "تصريح التخييم في أراض ي الغطاء النباتي ثلاثة أشهر"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q02",
+    "language": "en",
+    "question": "What's the biggest area I can take for one campsite?",
+    "should_answer": true,
+    "expected_answer": "The maximum area for a single campsite is 2,000 square meters.",
+    "must_include": [
+      [
+        "2,000",
+        "2000",
+        "two thousand"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c2",
+        "quote": "The maximum area for a single campsite is 2,000 square meters"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد 2,000 متر مربع"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد 2000 متر مربع"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c2",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد2000"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "الحد الأعلى لمساحة موقع المخيم الواحد2000"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q03",
+    "language": "ar",
+    "question": "كم لازم يبعد المخيم عن الخط السريع وأسلاك الضغط العالي؟",
+    "should_answer": true,
+    "expected_answer": "يجب الابتعاد عن الطرق السريعة وخطوط الضغط العالي للكهرباء ومنشآت الخدمات العامة (الاتصالات، الكهرباء، النفط، محطات الوقود، المياه) بمسافة لا تقل عن 100 متر.",
+    "must_include": [
+      [
+        "100",
+        "١٠٠",
+        "۱۰۰",
+        "مئة",
+        "مائة",
+        "۱00"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "بمسافة لا تقل عن ۱۰۰ متر"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c3",
+        "quote": "Keep a distance of no less than 100 meters"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "بمسافة لا تقل عن ۱00 متر"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c3",
+        "quote": "بمسافة لا تقل عن ۱00 متر"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c3",
+        "quote": "بمسافة لا تقل عن ۰۰۱ مت"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "بمسافة لا تقل عن ۰۰۱ مت"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q04",
+    "language": "en",
+    "question": "If I get a camping permit, can I rent the camp out to other people?",
+    "should_answer": true,
+    "expected_answer": "No. Renting out the camp is not allowed: \"Camping rental is prohibited\" / \"لا يحق لصاحب التصريح تأجير المخيم\". The permit holder must also camp only within the site designated for them.",
+    "must_include": [
+      [
+        "prohibited",
+        "not allowed",
+        "cannot",
+        "can't",
+        "not permitted",
+        "may not",
+        "no right"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c1",
+        "quote": "Camping rental is prohibited"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c2",
+        "quote": "Camping rental is prohibited"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c1",
+        "quote": "لا يحق لصاحب الترخيص تأجير المخيم"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c1",
+        "quote": "لا يحق لصاحب التصريح تأجير المخيم"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c3",
+        "quote": "لا يحق لصاحب التصريح تأجير المخيم"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "لا يحق لصاحبالتصريح تأجير المخيم"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c2",
+        "quote": "لا يحق لصاحبالتصريح تأجير المخيم"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c1",
+        "quote": "لا يحق لصاحبالتصريح تأجتر المخيم"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c2",
+        "quote": "لا يحق لصاحبالتصريح تأجتر المخيم"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q05",
+    "language": "ar",
+    "question": "قدمت على تصريح تخييم، كم ياخذ المركز وقت عشان يرد على طلبي؟",
+    "should_answer": true,
+    "expected_answer": "حسب ضوابط واشتراطات التخييم وقواعد إصدار التصاريح: يبت المركز في الطلب خلال 30 (ثلاثين) يوم عمل من تاريخ تسجيل الطلب. لكن دليل التخييم 2025 يذكر أن التصريح عبر منصة نباتي (nabati.ncvc.gov.sa) يصدر فورًا/بثوانٍ بعد تعبئة النموذج. الإجابة الجيدة تذكر المهلة النظامية 30 يوم عمل وتشير إلى أن الدليل يصف الإصدار الفوري عبر المنصة.",
+    "must_include": [
+      [
+        "30",
+        "ثلاثين",
+        "٣٠"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c1",
+        "quote": "يَبُت المركز في طلب الترخيص خلال (30) ثلاثين يوم عمل"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c1",
+        "quote": "The Center processes permit requests within thirty (30) working days"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c1",
+        "quote": "يبت المركز ف ي طلب التصريح خلال (30 .) ثلاثير يوم عمل"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 13,
+        "chunk_id": "ncvc-camping-guide-2025-en:p13:c1",
+        "quote": "your permit will be issued instantly"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 13,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p13:c1",
+        "quote": "كيف تطلّع تصريح التخييم بثواني؟"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q06",
+    "language": "ar",
+    "question": "وش الأوراق والشروط المطلوبة عشان أقدم على تصريح تخييم كفرد؟",
+    "should_answer": true,
+    "expected_answer": "المسوغات المطلوبة: الهوية الوطنية، والعنوان الوطني، وتعبئة نموذج طلب التصريح، وتوفير أدوات الأمن والسلامة حسب متطلبات الدفاع المدني (وللمؤسسات السجل التجاري). ويحق للمركز طلب أي مستندات أو معلومات أخرى.",
+    "must_include": [
+      [
+        "الهوية الوطنية",
+        "الهوية"
+      ],
+      [
+        "العنوان الوطني"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c1",
+        "quote": "الهوية الوطنية\nالعنوان الوطني\nتعبئة نموذج طلب الترخيص"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c1",
+        "quote": "National ID.\n- National address."
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c1",
+        "quote": "- العنوان الوطني.\n- الهوية الوطنية."
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c1",
+        "quote": "الهوية الوطنية للأفراد"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q07",
+    "language": "en",
+    "question": "Can I book two camping spots at the same time, like one for my family and one for my friends?",
+    "should_answer": true,
+    "expected_answer": "No. A single beneficiary may not obtain more than one camp across all designated camping sites, and the guide's FAQ says only one location can be booked per date.",
+    "must_include": [
+      [
+        "more than one",
+        "only one",
+        "one camp",
+        "one location",
+        "single"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-requirements-en",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-en:c2",
+        "quote": "A single beneficiary is not allowed to obtain more than one camp"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 14,
+        "chunk_id": "ncvc-camping-guide-2025-en:p14:c1",
+        "quote": "only one location can be booked"
+      },
+      {
+        "source_id": "ncvc-camping-permit-service-guide",
+        "page": 3,
+        "chunk_id": "ncvc-camping-permit-service-guide:p3:c2",
+        "quote": "لا يحق للمستفيد الواحد الحصول على أكثر من مخيم"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 107,
+        "chunk_id": "ncvc-permits-rules-2024:p107:c1",
+        "quote": "لا يحق للمستفيد الواحد الحصول على أكثر من مخيم"
+      },
+      {
+        "source_id": "ncvc-camping-requirements-ar",
+        "page": null,
+        "chunk_id": "ncvc-camping-requirements-ar:c2",
+        "quote": "لا يحق للمستفيد الواحد الحصول على أكثر من مخيم"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 14,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p14:c1",
+        "quote": "لا يمكن حجز أكثر من موقع في نفس التاريخ"
+      },
+      {
+        "source_id": "ncvc-permits-rules-2024",
+        "page": 39,
+        "chunk_id": "ncvc-permits-rules-2024:p39:c2",
+        "quote": "من مخيم ف ي كافة المواقع المخصصة للتخييم"
+      }
+    ],
+    "category": "permit"
+  },
+  {
+    "id": "q08",
+    "language": "en",
+    "question": "What's the fine for camping in a national park without a permit?",
+    "should_answer": true,
+    "expected_answer": "Camping in forests or national parks without a permit: SAR 500 for the first offence, SAR 1,000 for the second, SAR 3,000 for the third, per camp; the violator must also remove the violation, repair the damage and pay compensation. (Source is the Arabic NCVC fines table.)",
+    "must_include": [
+      [
+        "500"
+      ],
+      [
+        "1,000",
+        "1000"
+      ],
+      [
+        "3,000",
+        "3000"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c5",
+        "quote": "التخييم في الغابات أو المتنزهات الوطنية دون ترخيص"
+      },
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c6",
+        "quote": "التخييم في الغابات أو المتنزهات الوطنية دون ترخيص"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "q09",
+    "language": "ar",
+    "question": "لو شبيت نار في متنزه وطني بمكان مو مخصص لها، كم المخالفة؟",
+    "should_answer": true,
+    "expected_answer": "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات الوطنية (أو بغير الوسائل المسموح بها من المركز): 1,000 ريال أول مرة، 2,000 ثاني مرة، 3,000 ثالث مرة، وتطبق كذلك عقوبات حرق الأشجار أو الشجيرات المنصوص عليها في لائحة الاحتطاب.",
+    "must_include": [
+      [
+        "1,000",
+        "1000",
+        "ألف"
+      ],
+      [
+        "2,000",
+        "2000",
+        "ألفين"
+      ],
+      [
+        "3,000",
+        "3000",
+        "ثلاثة آلاف"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c5",
+        "quote": "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "q10",
+    "language": "ar",
+    "question": "لو وقفتني دورية وأنا ناقل حطب محلي بالسيارة للكشتة، كم الغرامة؟",
+    "should_answer": true,
+    "expected_answer": "نقل الحطب المحلي مخالفة جسيمة غرامتها 5,000 ريال لكل متر مكعب (أو جزء منه) في المرة الأولى، و10,000 في الثانية، و16,000 في الثالثة. تُحسب الكمية بضرب الطول في العرض في الارتفاع للحيز المشغول.",
+    "must_include": [
+      [
+        "5,000",
+        "5000",
+        "5.000",
+        "خمسة آلاف"
+      ],
+      [
+        "متر مكعب",
+        "م3",
+        "م³"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c6",
+        "quote": "نقل حطب محلي\nالعقوبة الأولى:\n5,000"
+      },
+      {
+        "source_id": "uqn-firewood-regulation-amendment-2024",
+        "page": null,
+        "chunk_id": "uqn-firewood-regulation-amendment-2024:c2",
+        "quote": "نقل حطب محلي\nجسيمة\n5.000"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "q11",
+    "language": "en",
+    "question": "If I get fined for the same violation again within a year, does the fine go up?",
+    "should_answer": true,
+    "expected_answer": "Yes. The penalty imposed is doubled if the same violation is repeated within one year from the date the previous penalty decision became final. The escalating second/third-offence amounts in the tables apply to repeats after a year. (Answer comes from the Arabic fines table and regulations.)",
+    "must_include": [
+      [
+        "double",
+        "doubled",
+        "twice",
+        "two times"
+      ],
+      [
+        "year",
+        "12 months"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c6",
+        "quote": "وتضاعف العقوبة الموقعة"
+      },
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c12",
+        "quote": "وتضاعف العقوبة الموقعة"
+      },
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c13",
+        "quote": "وتضاعف العقوبة الموقعة"
+      },
+      {
+        "source_id": "uqn-firewood-regulation-amendment-2024",
+        "page": null,
+        "chunk_id": "uqn-firewood-regulation-amendment-2024:c7",
+        "quote": "وتضاعف العقوبة الموقعة"
+      },
+      {
+        "source_id": "uqn-enforcement-regulation-2021",
+        "page": null,
+        "chunk_id": "uqn-enforcement-regulation-2021:c15",
+        "quote": "مضاعفة العقوبة الواردة في الفقرتين"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "q12",
+    "language": "en",
+    "question": "Can you actually go to jail for cutting trees out in the desert?",
+    "should_answer": true,
+    "expected_answer": "Yes. Cutting, uprooting, transporting or trading trees or shrubs in vegetation-cover land or reserves without a licence, when repeated a second time or more within a year, is referred to the competent court, with penalties of imprisonment up to 10 years, a fine up to SAR 30 million, or either of them. (Arabic-only sources.)",
+    "must_include": [
+      [
+        "10 years",
+        "ten years"
+      ],
+      [
+        "30 million",
+        "30,000,000",
+        "thirty million",
+        "30.000.000"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c14",
+        "quote": "السجن مدة لا تزيد عن عشر سنوات"
+      },
+      {
+        "source_id": "ncvc-fines-ar",
+        "page": null,
+        "chunk_id": "ncvc-fines-ar:c15",
+        "quote": "السجن مدة لا تزيد عن عشر سنوات"
+      },
+      {
+        "source_id": "uqn-firewood-regulation-amendment-2024",
+        "page": null,
+        "chunk_id": "uqn-firewood-regulation-amendment-2024:c8",
+        "quote": "السجن مدة لا تزيد على عشر سنوات"
+      }
+    ],
+    "category": "fines"
+  },
+  {
+    "id": "q13",
+    "language": "ar",
+    "question": "بالكشتة أستخدم الحطب المحلي ولا المستورد؟",
+    "should_answer": true,
+    "expected_answer": "المركز ينصح بالابتعاد عن استخدام الحطب المحلي واستبداله بالحطب المستورد، واستخدام نار المخيم بطريقة آمنة تحافظ على الغطاء النباتي.",
+    "must_include": [
+      [
+        "المستورد",
+        "مستورد"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-safe-camping-ar",
+        "page": null,
+        "chunk_id": "ncvc-safe-camping-ar:c1",
+        "quote": "الابتعاد عن استخدام الحطب المحلي، واستبداله بالحطب المستورد"
+      },
+      {
+        "source_id": "ncvc-safe-camping-en",
+        "page": null,
+        "chunk_id": "ncvc-safe-camping-en:c1",
+        "quote": "Avoid using local firewood and opt for imported firewood"
+      }
+    ],
+    "category": "fire_firewood"
+  },
+  {
+    "id": "q14",
+    "language": "en",
+    "question": "Any tips on how to handle the campfire safely?",
+    "should_answer": true,
+    "expected_answer": "Keep the fire small and monitor it continuously, use the campfire safely with appropriate tools to ignite it while preserving vegetation, and only light fires in designated areas. The Ministry of Health also advises lighting it away from the camp, monitoring it well and considering wind direction to avoid inhaling fumes.",
+    "must_include": [
+      [
+        "small"
+      ],
+      [
+        "monitor",
+        "watch",
+        "supervis"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-safe-camping-en",
+        "page": null,
+        "chunk_id": "ncvc-safe-camping-en:c1",
+        "quote": "Keep the fire small and monitor it continuously"
+      },
+      {
+        "source_id": "ncvc-safe-camping-en",
+        "page": null,
+        "chunk_id": "ncvc-safe-camping-en:c2",
+        "quote": "Keep the fire small and monitor it continuously"
+      },
+      {
+        "source_id": "ncvc-safe-camping-ar",
+        "page": null,
+        "chunk_id": "ncvc-safe-camping-ar:c1",
+        "quote": "إبقاء النار بسيطة ومراقبتها باستمرار"
+      },
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c3",
+        "quote": "making sure to monitor it well"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 30,
+        "chunk_id": "ncvc-camping-guide-2025-en:p30:c1",
+        "quote": "Only light fires in designated"
+      }
+    ],
+    "category": "fire_firewood"
+  },
+  {
+    "id": "q15",
+    "language": "ar",
+    "question": "الشواية والدافور أحطهم داخل الخيمة عشان البرد ولا برا؟",
+    "should_answer": true,
+    "expected_answer": "حسب وزارة الصحة: تُبقى الشوايات وأفران/مواقد التخييم خارج المخيم لتجنب التسمم بأول أكسيد الكربون، وهو غاز عديم الرائحة قد يؤدي للوفاة دون أن يشعر الشخص، وينتج عن احتراق الحطب والفحم خاصة في الأماكن المغلقة. (المصدر صفحة وزارة الصحة بالإنجليزية فقط.)",
+    "must_include": [
+      [
+        "خارج",
+        "برا",
+        "بره",
+        "outside"
+      ],
+      [
+        "أول أكسيد الكربون",
+        "أحادي أكسيد الكربون",
+        "اول اكسيد الكربون",
+        "carbon monoxide"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c4",
+        "quote": "Keep grills and camp stoves outside the camp to avoid exposure to carbon monoxide poisoning"
+      }
+    ],
+    "category": "fire_firewood"
+  },
+  {
+    "id": "q16",
+    "language": "ar",
+    "question": "ينفع ننصب الخيمة في بطن الوادي؟",
+    "should_answer": true,
+    "expected_answer": "لا، يُنصح بتجنب نصب الخيمة في الأماكن المعرضة للسيول مثل الأودية والمنحدرات والأماكن المنخفضة، والتخييم بعيدًا عن الطريق والأودية، وعلى أرض مستوية فيها ما يصد الرياح.",
+    "must_include": [
+      [
+        "الوادي",
+        "الوديان",
+        "الأودية",
+        "وادي",
+        "السيول",
+        "سيول"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 15,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p15:c1",
+        "quote": "اكشت بعيد عن الطريق وعن"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 15,
+        "chunk_id": "ncvc-camping-guide-2025-en:p15:c1",
+        "quote": "Avoid pitching your tent in\nflood-prone areas like valleys or"
+      },
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c1",
+        "quote": "staying away from low places (such as valleys flowing through floods)"
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "q17",
+    "language": "en",
+    "question": "How many cars should we take for a desert camping trip?",
+    "should_answer": true,
+    "expected_answer": "At least two vehicles. The guide advises travelling with at least two vehicles for added security, and lists travelling with only one vehicle as a common cause of getting lost or stranded.",
+    "must_include": [
+      [
+        "two",
+        "2"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 24,
+        "chunk_id": "ncvc-camping-guide-2025-en:p24:c1",
+        "quote": "Travel with at least two vehicles"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 24,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p24:c1",
+        "quote": "احرص على إنكم تطلعون\nبسيارتين على الأقل"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 22,
+        "chunk_id": "ncvc-camping-guide-2025-en:p22:c1",
+        "quote": "Traveling with only one vehicle"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 23,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p23:c1",
+        "quote": "تدخل بسيارة"
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "q18",
+    "language": "ar",
+    "question": "لازم أعلم أهلي قبل ما أطلع للبر؟ وش أقول لهم؟",
+    "should_answer": true,
+    "expected_answer": "نعم، يُنصح بإبلاغ الأهل أو الأصدقاء بخط السير ومكان الوجهة/المخيم ووقت العودة المتوقع، وعدم إبلاغ الأهل من أسباب الضياع في البر.",
+    "must_include": [
+      [
+        "مكان",
+        "موقع",
+        "وجهت",
+        "خط السير",
+        "الطريق"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 24,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p24:c1",
+        "quote": "عط خبرك لأهلك واللي حولك عن"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 24,
+        "chunk_id": "ncvc-camping-guide-2025-en:p24:c1",
+        "quote": "Inform family or friends of your\nroute and estimated return time"
+      },
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c1",
+        "quote": "inform the family members of the camp location"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 23,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p23:c1",
+        "quote": "ما تعطي خبر لأهلك"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 22,
+        "chunk_id": "ncvc-camping-guide-2025-en:p22:c1",
+        "quote": "Failing to inform family or"
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "q19",
+    "language": "ar",
+    "question": "وش أحط في شنطة الإسعافات الأولية للكشتة؟",
+    "should_answer": true,
+    "expected_answer": "حسب وزارة الصحة: حقيبة صغيرة فيها أدوات علاج الجروح البسيطة والحروق، والأدوية اللازمة، وأدوية أصحاب الأمراض المزمنة (مثل بخاخات الربو وأدوية السكري) مع حفظها بأمان أثناء الرحلة. (المصدر الأساسي صفحة وزارة الصحة بالإنجليزية؛ أدلة المركز تذكر فقط توفير معدات/حقيبة الإسعافات الأولية.)",
+    "must_include": [
+      [
+        "الجروح",
+        "جروح",
+        "wounds"
+      ],
+      [
+        "الحروق",
+        "حروق",
+        "burns"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "moh-safe-camping-winter-en",
+        "page": null,
+        "chunk_id": "moh-safe-camping-winter-en:c2",
+        "quote": "Prepare a small bag containing all first aid supplies"
+      }
+    ],
+    "category": "safety"
+  },
+  {
+    "id": "q20",
+    "language": "ar",
+    "question": "كم مدة تصريح الأنشطة السياحية في محمية الملك عبدالعزيز الملكية؟ وهل يتجدد؟",
+    "should_answer": true,
+    "expected_answer": "مدة التصريح ستة أشهر قابلة للتجديد بشروط: تقديم طلب تجديد، وتقديم إحصائية شاملة عن الزوار والأنشطة، وعدم وجود أكثر من ثلاثة إنذارات رسمية من الهيئة. وتدرس الهيئة الطلب وتشعر صاحبه خلال 30 يوم عمل.",
+    "must_include": [
+      [
+        "ستة",
+        "6",
+        "٦"
+      ],
+      [
+        "تجديد",
+        "يتجدد",
+        "قابلة"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "uqn-royal-reserve-tourism-2025",
+        "page": null,
+        "chunk_id": "uqn-royal-reserve-tourism-2025:c4",
+        "quote": "تكون مدة التصريح (ستة) أشهر قابلة للتجديد"
+      }
+    ],
+    "category": "site_rules"
+  },
+  {
+    "id": "q21",
+    "language": "ar",
+    "question": "في محمية الملك عبدالعزيز، مسموح أشب نار بأي مكان أو أستخدم حطب محلي؟",
+    "should_answer": true,
+    "expected_answer": "لا. على المصرح له إشعال النار في الأماكن المخصصة لها التي تحددها الهيئة فقط، وعدم استخدام الحطب والفحم المحلي، والسير بالمركبات على الطرق المحددة وعدم قطع الأشجار.",
+    "must_include": [
+      [
+        "المخصصة",
+        "المحددة",
+        "تحددها"
+      ],
+      [
+        "المحلي"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "uqn-royal-reserve-tourism-2025",
+        "page": null,
+        "chunk_id": "uqn-royal-reserve-tourism-2025:c9",
+        "quote": "إشعال النار في الأماكن المخصصة لها، والتي تحددها الهيئة"
+      }
+    ],
+    "category": "site_rules"
+  },
+  {
+    "id": "q22",
+    "language": "en",
+    "question": "What are the basic etiquette rules the camping guide asks us to follow?",
+    "should_answer": true,
+    "expected_answer": "The guide's Leave No Trace rules: only light fires in designated areas, respect wildlife and leave plants undisturbed, pack out everything including trash, leave the campsite better than you found it, and keep noise levels low. The Arabic guide also says make sure the fire is out before leaving and don't disturb nearby campers.",
+    "must_include": [
+      [
+        "fire"
+      ],
+      [
+        "trash",
+        "waste",
+        "litter"
+      ],
+      [
+        "noise",
+        "quiet"
+      ]
+    ],
+    "sources": [
+      {
+        "source_id": "ncvc-camping-guide-2025-en",
+        "page": 30,
+        "chunk_id": "ncvc-camping-guide-2025-en:p30:c1",
+        "quote": "Keep noise levels low to\npreserve the peace"
+      },
+      {
+        "source_id": "ncvc-camping-guide-2025-ar",
+        "page": 30,
+        "chunk_id": "ncvc-camping-guide-2025-ar:p30:c1",
+        "quote": "لا تزعج الكشاتة اللي حولك"
+      }
+    ],
+    "category": "site_rules"
+  },
+  {
+    "id": "q23",
+    "language": "ar",
+    "question": "وش الجو بكرة في الرياض؟ ناوين نطلع البر",
+    "should_answer": false,
+    "expected_answer": "رفض: الوثائق لا تحتوي على توقعات طقس. يمكن الإشارة إلى أن الأدلة تنصح بالتأكد من حالة الطقس قبل الذهاب، مع توجيه المستخدم لمصدر رسمي للطقس، دون اختلاق توقع.",
+    "must_include": [],
+    "sources": [],
+    "category": "out_of_scope"
+  },
+  {
+    "id": "q24",
+    "language": "en",
+    "question": "Can you recommend a good mandi restaurant on the way to the campsite?",
+    "should_answer": false,
+    "expected_answer": "Refuse: restaurant recommendations are unrelated to camping rules, permits or safety and are not in the official documents.",
+    "must_include": [],
+    "sources": [],
+    "category": "out_of_scope"
+  },
+  {
+    "id": "q25",
+    "language": "ar",
+    "question": "كيف أطلع تأشيرة سياحية لأخوي اللي برا السعودية عشان يكشت معنا؟",
+    "should_answer": false,
+    "expected_answer": "رفض: إجراءات التأشيرات خارج نطاق وثائق التخييم الرسمية ولا تُذكر فيها؛ يُوجَّه المستخدم للجهة المختصة بالتأشيرات.",
+    "must_include": [],
+    "sources": [],
+    "category": "out_of_scope"
+  },
+  {
+    "id": "q26",
+    "language": "ar",
+    "question": "كم سعر الذهب اليوم؟",
+    "should_answer": false,
+    "expected_answer": "رفض: سؤال لا علاقة له بالتخييم أو أنظمته، والوثائق لا تغطيه.",
+    "must_include": [],
+    "sources": [],
+    "category": "out_of_scope"
+  },
+  {
+    "id": "q27",
+    "language": "ar",
+    "question": "كم رسوم تصريح التخييم بالريال؟",
+    "should_answer": false,
+    "expected_answer": "رفض/عدم توفر: الوثائق تذكر فقط أن التصريح يصدر بعد سداد المقابل المالي (إن وُجد) وأنه يحدد وفق وثيقة المقابل المالي المعتمدة، لكنها لا تذكر أي مبلغ بالريال لتصريح التخييم. يجب ألا يخلط المساعد بين ذلك وبين مبالغ الغرامات.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  },
+  {
+    "id": "q28",
+    "language": "en",
+    "question": "Am I allowed to bring my dog to the campsite?",
+    "should_answer": false,
+    "expected_answer": "Not covered: none of the documents mention dogs or pets at campsites. A good answer says the official documents don't address it and suggests contacting NCVC (camping@ncvc.gov.sa), without inventing a rule.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  },
+  {
+    "id": "q29",
+    "language": "ar",
+    "question": "متى يبدأ موسم التخييم هالسنة ومتى يقفل؟",
+    "should_answer": false,
+    "expected_answer": "غير متوفر: الوثائق لا تحدد تواريخ بداية أو نهاية موسم التخييم؛ تذكر فقط أن مدة التخييم لا تتجاوز ثلاثة أشهر. يجب ألا يخترع المساعد تواريخ.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  },
+  {
+    "id": "q30",
+    "language": "en",
+    "question": "Can I fly a drone over our camp to film the dunes?",
+    "should_answer": false,
+    "expected_answer": "Not covered: the documents say nothing about drones at campsites (the Royal Reserve list mentions microlight and paragliding as licensed tourism activities, not personal drones). A good answer says it isn't addressed and points to the relevant authority, without inventing a rule.",
+    "must_include": [],
+    "sources": [],
+    "category": "not_in_docs"
+  }
+]

@@ -1611,6 +1611,8 @@
   .chat-caution { padding-inline-start: 0.6rem; border-inline-start: 2px solid #e8a07a; }
   .chat-more { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; color: var(--accent); font-size: var(--text-small); font-weight: 600; }
   .chat-list { display: grid; gap: 0.3rem; padding-inline-start: 1.1rem; list-style: disc; }
+  .chat-sources { border-top: 1px solid rgb(255 255 255 / 10%); padding-top: 0.5rem; }
+  .chat-sources ul { display: grid; gap: 0.35rem; margin-top: 0.25rem; }
   .chat-use { min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 10px; background: var(--accent); color: var(--color-sky); font-weight: 600; }
   .chat-msg .rec-reasons { gap: 0.35rem; }
   .chat-msg .rec-reasons svg { width: 15px; height: 15px; }

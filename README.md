@@ -25,6 +25,7 @@
 - Place pages: 7-night forecast, hourly chart, permit status with its source, and a packing checklist saved on your device.
 - Two activities, scored differently: a kashta favours comfort and calm wind; stargazing favours clear, dark skies.
 - An optional Llama 4 Scout assistant turns a sentence into settings and explains the result. It never sets the scores.
+- **Not live yet:** a camping-rules mode for the assistant (permits, fines, fires and firewood, safety) that answers only from official documents (NCVC, the Umm Al-Qura gazette, Ministry of Health) and shows the source page. When the documents don't cover a question, it says so. It runs locally; the live site needs its database first.
 
 What it does **not** do: it doesn't issue permits (it links to [Nabati](https://nabati.ncvc.gov.sa)), it doesn't measure light pollution, and the photos show the region's terrain, not the exact sites.
 
@@ -40,7 +41,9 @@ What it does **not** do: it doesn't issue permits (it links to [Nabati](https://
 - **Weather:** [Open-Meteo](https://open-meteo.com) forecast and air quality (CC BY 4.0), cached for 30 minutes. **Moon and twilight:** [SunCalc](https://github.com/mourner/suncalc).
 - **AI is checked before it is shown:** replies must pass a Zod schema, numbers not in the forecast are removed, and suggested places must be real candidates (`src/lib/ai-guards.ts`).
 
-Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zod · Llama 4 Scout (Cloudflare Workers AI). No database.
+- **Rules answers are retrieval-augmented:** the official documents are split into chunks (`rag/chunk.py`), embedded with bge-m3 (`rag/embed.py`) and stored in Supabase with pgvector (`rag/store.py`). A question is embedded the same way, the closest chunks are found (`src/lib/rag.ts`), and Llama answers from them only. Every citation and number is checked against the cited text (`src/lib/rag-answer.ts`). Test results (`rag/eval/`): 17/30 before tuning and 27/30 after, on questions written before tuning; 8/10 on 10 held-out questions run once with no tuning.
+
+Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zod · Llama 4 Scout and bge-m3 (Cloudflare Workers AI) · Supabase pgvector for the rules index.
 
 ## Run locally
 
@@ -51,6 +54,14 @@ npm run dev                  # http://localhost:3000
 ```
 
 Without AI keys, everything works except the assistant, which says it is not set up.
+
+To build the rules index locally (needs Docker, the Supabase CLI and uv):
+
+```bash
+supabase start                      # local Postgres with pgvector; copy API_URL and SECRET_KEY into .env.local as SUPABASE_URL and SUPABASE_SECRET_KEY
+cd rag && uv run python chunk.py && uv run python embed.py && uv run python store.py
+uv run python eval/run.py           # with npm run dev running: scores the 30 test questions
+```
 
 Checks: `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 
