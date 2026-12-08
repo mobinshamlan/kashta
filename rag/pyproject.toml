@@ -1,0 +1,9 @@
+[project]
+name = "kashta-rag"
+version = "0.1.0"
+description = "Builds KASHTA's camping-rules search index from official documents"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.2",
+  "pypdf>=7.3.0",
+]
