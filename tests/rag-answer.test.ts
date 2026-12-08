@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRulesReply, isRulesQuestion, numbersInRulesText, sourceLink, type Excerpt } from "../src/lib/rag-answer";
+import { checkRulesReply, isRulesQuestion, numbersInRulesText, numberWordsIn, sourceLink, type Excerpt } from "../src/lib/rag-answer";
 
 const fines: Excerpt = {
   sourceTitle: "المخالفات والعقوبات",
@@ -27,8 +27,17 @@ test("a number that is not in the cited excerpt is rejected", () => {
   assert.equal(checkRulesReply({ covered: true, answer: "The fine is 500 SAR.", sources: [2] }, [fines, guide], "fine?"), null);
 });
 
-test("missing or made-up citations are rejected", () => {
-  assert.equal(checkRulesReply({ covered: true, answer: "Keep it small.", sources: [] }, [guide], "fire?"), null);
+test("numbers written as words count as the same number", () => {
+  assert.deepEqual(numberWordsIn("السجن عشر سنوات وغرامة ثلاثين مليون ريال"), [10, 30, 30_000_000]);
+  const law: Excerpt = { ...fines, content: "السجن مدة لا تزيد عن عشر سنوات\nغرامة لا تزيد عن ثلاثين مليون ريال" };
+  assert.ok(checkRulesReply({ covered: true, answer: "Up to 10 years or 30,000,000 SAR.", sources: [1] }, [law], "jail?"));
+});
+
+test("an answer that cites nothing counts as not covered", () => {
+  assert.deepEqual(checkRulesReply({ covered: true, answer: "The excerpts don't say.", sources: [] }, [guide], "fine?"), { covered: false });
+});
+
+test("made-up citations are rejected", () => {
   assert.equal(checkRulesReply({ covered: true, answer: "Keep it small.", sources: [3] }, [guide], "fire?"), null);
   assert.equal(checkRulesReply("not json", [guide], "fire?"), null);
 });
@@ -40,7 +49,9 @@ test("covered: false is passed on as not covered", () => {
 test("rules questions are recognised in Arabic and English", () => {
   assert.ok(isRulesQuestion("كم غرامة التخييم بدون تصريح؟"));
   assert.ok(isRulesQuestion("Can I use local firewood?"));
+  assert.ok(isRulesQuestion("How many cars should we take for a desert trip?"));
   assert.ok(!isRulesQuestion("ليش اخترت هذا المكان؟"));
+  assert.ok(!isRulesQuestion("What does 0% cloud mean for tonight?"));
 });
 
 test("PDF sources link to the cited page", () => {

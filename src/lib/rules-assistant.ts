@@ -25,8 +25,10 @@ export interface RulesAnswer {
 export async function answerRulesQuestion(question: string, locale: Locale): Promise<RulesAnswer> {
   const chunks = await retrieve(question, MAX_EXCERPTS);
   const retrieved = chunks.map((c) => ({ id: c.id, similarity: Math.round(c.similarity * 1000) / 1000 }));
-  const excerpts = chunks.filter((c) => c.similarity >= MIN_SIMILARITY);
-  if (excerpts.length === 0) return { status: "not_covered", answer: NOT_COVERED[locale], sources: [], retrieved };
+  // The gate looks at the best match only: is anything in the documents about this at all?
+  // Which of the excerpts actually answer the question is left to Llama (and checked after).
+  if (!chunks.length || chunks[0].similarity < MIN_SIMILARITY) return { status: "not_covered", answer: NOT_COVERED[locale], sources: [], retrieved };
+  const excerpts = chunks;
 
   const reply = await chatLlama(
     [
