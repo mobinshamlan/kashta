@@ -6,6 +6,8 @@ import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { DRIVE_MAX_HOURS, DRIVE_MIN_HOURS, getDestination } from "@/lib/destinations";
 import { formatNight } from "@/lib/i18n";
+import { nextRulesExchange, type PreviousRulesExchange } from "@/lib/chat-context";
+import { hasPlanChange } from "@/lib/interpretation";
 import { sourceLink, type SourceRef } from "@/lib/rag-answer";
 import { nightReasons, type NightPick } from "@/lib/reasons";
 import type { Explanation, InterpretedPrefs } from "@/lib/schemas";
@@ -77,6 +79,14 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
   // Long examples lead an empty chat; once it's going they fold behind one button.
   const [showExamples, setShowExamples] = useState(true);
   const waiting = useRef<{ key: string } | null>(null);
+  // The last answered rules question, sent with the next message so a follow-up stays on it.
+  const lastRules = useRef<PreviousRulesExchange | null>(null);
+  const planSettingsKey = JSON.stringify([
+    mode, prefs.experience, prefs.city, prefs.date, prefs.groupSize, prefs.maxDriveHours,
+    prefs.tempPref, prefs.windTolerance, prefs.priorities,
+  ]);
+  const chosenKey = chosen ? `${chosen.slug}|${chosen.date}` : null;
+  const previousPlanState = useRef({ settings: planSettingsKey, chosen: chosenKey });
   // Bumped on every apply, so the reply is checked after the page has re-rendered with the change.
   const [applied, setApplied] = useState(0);
   const seq = useRef(0);
@@ -89,6 +99,15 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [msgs, busy]);
+
+  // A changed plan ends the old rules thread. The first plan load isn't a user change.
+  useEffect(() => {
+    const previous = previousPlanState.current;
+    previousPlanState.current = { settings: planSettingsKey, chosen: chosenKey };
+    const settingsChanged = previous.settings !== planSettingsKey;
+    const selectionChanged = Boolean(previous.chosen && chosenKey && previous.chosen !== chosenKey);
+    if (settingsChanged || selectionChanged) lastRules.current = null;
+  }, [planSettingsKey, chosenKey]);
 
   // After a change, report the app's re-ranked pick once the matching data has arrived.
   useEffect(() => {
@@ -105,12 +124,16 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     setBusy("interpret");
     // The plan on screen goes along, so a question is answered from it (the server recomputes the numbers).
     const context = chosen ? { slug: chosen.slug, date: chosen.date, prefs: { ...prefs, date: chosen.date } } : null;
-    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[] } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context }) });
+    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[]; status?: "answered" | "not_covered" | "unchecked"; followUp?: boolean } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context, previous: lastRules.current }) });
     setBusy(null);
     if (!res.ok) return push({ from: "bot", kind: "error", code: res.code, retry: msg });
+    lastRules.current = nextRulesExchange(lastRules.current, msg, res.data);
     if (res.data.redirect) return push({ from: "bot", kind: "text", text: res.data.redirect });
-    // A question is answered and nothing in the plan changes.
-    if ("answer" in res.data) return push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });
+    // Show the answer first; a combined rules question and plan change may also carry prefs.
+    if ("answer" in res.data) {
+      push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });
+      if (!res.data.prefs || !hasPlanChange(res.data.prefs)) return;
+    }
     const got = res.data.prefs;
     if (!got) return push({ from: "bot", kind: "text", text: t.nothingChanged });
     const changed: string[] = [];
@@ -165,6 +188,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     if (unclear.length) notes.push(`${t.notSet} ${unclear.join(sep)}`);
 
     if (!changed.length) return push({ from: "bot", kind: "text", text: t.nothingChanged, notes });
+    lastRules.current = null;
     push({ from: "bot", kind: "set", changed, notes });
     // Wait for the app to re-rank with the new settings, then quote its pick.
     const key = tuneKey(c.experience ?? mode, { city: prefs.city, maxDriveHours: prefs.maxDriveHours, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, priorities: prefs.priorities, ...c.tune });
@@ -175,6 +199,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
 
   const explain = async () => {
     if (!chosen || busy) return;
+    lastRules.current = null;
     const place = getDestination(chosen.slug)?.name[locale] ?? "";
     push({ from: "user", text: `${t.explain}: ${place}` });
     setBusy("explain");

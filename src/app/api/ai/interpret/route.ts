@@ -2,8 +2,8 @@ import { collectNumbers, extractJson, hasInternalKey, isGrounded, normaliseDigit
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
-import { applyInterpretationGuards, chatIntent } from "@/lib/interpretation";
-import { isRulesQuestion } from "@/lib/rag-answer";
+import { applyInterpretationGuards, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale } from "@/lib/interpretation";
+import { isRulesFollowUp, isRulesQuestion } from "@/lib/rag-answer";
 import { ragConfigured } from "@/lib/rag";
 import { answerRulesQuestion } from "@/lib/rules-assistant";
 import { answerFacts, scorePlan } from "@/lib/plan-facts";
@@ -13,7 +13,7 @@ import type { Locale, PlanPrefs } from "@/lib/types";
 const WEEKDAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function systemPrompt(nights: string[], language: string) {
+function systemPrompt(nights: string[], language: string, previousQuestion?: string) {
   const calendar = nights
     .map((d, i) => {
       const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
@@ -24,10 +24,11 @@ function systemPrompt(nights: string[], language: string) {
   return `The user writes in ${language}; any text you write must be in ${language}.
 You are KASHTA's trip assistant for kashta (كشتة) and stargazing trips in Saudi Arabia. Classify the user's message and, when they clearly ask to change their plan, convert it into planner settings.
 Reply with ONE JSON object and nothing else. Only include a field when the user clearly said it; otherwise omit it.
-If the message is a question about KASHTA, set only "question": true. That includes why a place or night was recommended, the selected place, the forecast or what a value means, the drive, permits, ${ragConfigured() ? "camping rules, fines, fires and firewood, safety, " : ""}what to bring, and kashta or stargazing in Saudi Arabia. Another step answers it from the app's data; never answer it yourself and never turn a question into settings.
+If the message is only a question about KASHTA, set only "question": true. That includes why a place or night was recommended, the selected place, the forecast or what a value means, the drive, permits, ${ragConfigured() ? "camping rules, fines, fires and firewood, safety, " : ""}what to bring, and kashta or stargazing in Saudi Arabia. Another step answers it from the app's data; never answer it yourself.
+If the user also clearly asks to change a planner setting in the same message, set "question": true and include only those explicitly stated settings. Do not drop a clear date or group size because the same message asks about a rule.
 Only for messages genuinely unrelated to KASHTA (jokes, other topics), set only "redirect" to one or two short, warm sentences in the user's language that invite them back to planning their kashta or stargazing night. A light Saudi-style joke is fine when it fits; never mock the user.
 For serious safety concerns, set only "redirect" to calm, direct safety guidance in the user's language. Do not joke; if there may be immediate danger, urge the user to move to safety and contact local emergency services.
-When "question" or "redirect" is present, do not include any planning fields.
+When "redirect" is present, do not include any planning fields. When "question" is present, include planning fields only for a separate, explicit plan change in the same message.
 Never infer a preference from the planner's defaults or from the user's activity alone. Only set group size when a headcount is stated, temperature when a temperature preference is stated, and driving hours when a limit is stated.
 
 Fields:
@@ -46,7 +47,7 @@ Fields:
 - "question": true when the user asks about KASHTA rather than asking to change the plan.
 - "redirect": a short same-language response only for unrelated requests or serious safety concerns. Leave it out for anything about KASHTA.
 
-Calendar of the next seven nights (Saudi time):
+${previousQuestion ? `The user's previous message was the question «${previousQuestion}», which was answered. A message that follows up on it ("why?", "what if I want more?", "and for the second time?") is a question, not a plan change. A clear new plan request such as "Friday night, six of us" is still a plan change.\n\n` : ""}Calendar of the next seven nights (Saudi time):
 ${calendar}
 
 Never invent weather, places, permits or numbers. Never add fields that are not listed.`;
@@ -59,10 +60,11 @@ export async function POST(request: Request) {
   if (!llamaConfig().configured) return apiError("ai_not_configured", "No Llama provider is configured");
 
   const nights = upcomingNights();
+  const previous = parsed.data.previous ?? null;
   try {
     const reply = await chatLlama(
       [
-        { role: "system", content: systemPrompt(nights, writesArabic(parsed.data.text, parsed.data.locale) ? "Arabic" : "English") },
+        { role: "system", content: systemPrompt(nights, writesArabic(parsed.data.text, parsed.data.locale) ? "Arabic" : "English", previous?.question) },
         { role: "user", content: parsed.data.text },
       ],
       { maxTokens: 400, temperature: 0 },
@@ -76,13 +78,32 @@ export async function POST(request: Request) {
     }
     const result = interpretedPrefsSchema.safeParse(raw);
     if (!result.success) return apiError("ai_invalid_output", "Llama returned settings in an unexpected shape", result.error.issues);
-    const intent = chatIntent(parsed.data.text, result.data);
+    const guarded = applyInterpretationGuards(parsed.data.text, result.data);
+    const prefs = guarded.prefs;
+    // The planner writes its own summary from guarded settings; Llama's sentence may predate them.
+    prefs.summary = null;
+    // Use the model's raw fields to identify a separate change. The guards may infer the activity
+    // from a rules question like "Can I rent my camp?"; that mention alone must not change the plan.
+    const hasSettings = hasPlanChange(result.data);
+    const canApplySettings = hasExplicitPlanChange(parsed.data.text, result.data);
+    const inferredIntent = chatIntent(parsed.data.text, result.data, { hasPlanChange: hasSettings });
     const lang: Locale = writesArabic(parsed.data.text, parsed.data.locale) ? "ar" : "en";
     // Camping rules, permits, fines, fire and safety are answered from the official documents (RAG).
     // A safety redirect is kept when the documents have nothing on it.
-    if (intent !== "change" && isRulesQuestion(parsed.data.text) && ragConfigured()) {
-      const rules = await answerRulesQuestion(parsed.data.text, lang);
-      if (intent === "question" || rules.status === "answered") return privateJson({ answer: rules.answer, rules });
+    // Right after a rules answer, a follow-up stays on that rule (with the earlier question for context).
+    const followUp = Boolean(previous) && isRulesFollowUp(parsed.data.text, previous?.question);
+    const intent = followUp && !canApplySettings ? "question" : inferredIntent;
+    if (intent !== "change" && (followUp || isRulesQuestion(parsed.data.text)) && ragConfigured()) {
+      const rules = await answerRulesQuestion(parsed.data.text, lang, followUp ? previous : null);
+      if (intent === "question" || rules.status === "answered") {
+        // A rule topic such as firewood or renting a camp must not change the selected activity.
+        if (intent === "question" && canApplySettings && !hasExplicitActivityChoice(parsed.data.text)) prefs.experience = null;
+        return privateJson({
+          answer: rules.answer,
+          rules: { ...rules, followUp },
+          ...(intent === "question" && canApplySettings ? { prefs, unsupported: guarded.unsupported } : {}),
+        });
+      }
     }
     if (intent === "redirect") {
       const redirect = result.data.redirect!;
@@ -92,10 +113,6 @@ export async function POST(request: Request) {
     if (intent === "question" && parsed.data.context && /(?:ليش|ليه|لماذا|\bwhy\b)/iu.test(parsed.data.text)) return privateJson({ answer: null, why: true });
     if (intent === "question") return privateJson({ answer: await answer(parsed.data.text, lang, parsed.data.context ?? null) });
 
-    const guarded = applyInterpretationGuards(parsed.data.text, result.data);
-    const prefs = guarded.prefs;
-    // The planner writes its own summary from the guarded settings; Llama's sentence may predate the guards.
-    prefs.summary = null;
     // Saudi usage: «ليلة الجمعة» is the night before Friday, i.e. the Thursday evening. Settle it from
     // the text itself rather than trusting the model with the convention.
     const laylat = parsed.data.text.match(/ليل(?:ة|ه)\s+(?:يوم\s+)?(الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت)/u);
@@ -120,7 +137,7 @@ const REDIRECT: Record<Locale, string> = {
 };
 
 /** The language the user wrote in; the page's language only when the text has no letters. */
-const writesArabic = (text: string, locale: Locale) => (/[\u0600-\u06FF]/u.test(text) ? true : /[A-Za-z]/u.test(text) ? false : locale === "ar");
+const writesArabic = (text: string, locale: Locale) => messageLocale(text, locale) === "ar";
 const inLanguage = (x: string, locale: Locale) => (locale === "ar" ? /[\u0600-\u06FF]/u.test(x) && !/[A-Za-z]{4,}/u.test(x) : !/[\u0600-\u06FF]/u.test(x));
 
 /**
