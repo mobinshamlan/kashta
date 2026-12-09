@@ -30,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: dict.meta.title, template: `%s · KASHTA كشتة` },
     description: dict.meta.description,
-    icons: { icon: "/icon.svg" },
+    icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: "كشتة", statusBarStyle: "default" },
     openGraph: { type: "website", siteName: "KASHTA كشتة", title: dict.meta.title, description: dict.meta.description, url: "/" },
     twitter: { card: "summary_large_image", title: dict.meta.title, description: dict.meta.description },
   };
