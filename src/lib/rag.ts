@@ -1,5 +1,6 @@
 import "server-only";
 import { neon, NeonDbError } from "@neondatabase/serverless";
+import { matchDocumentSpelling } from "./rag-spelling";
 
 /**
  * Retrieval over official camping documents (NCVC, Civil Defense, …).
@@ -112,5 +113,5 @@ export async function searchChunks(embedding: number[], count = 6): Promise<Chun
 
 export async function retrieve(question: string, count = 6): Promise<Chunk[]> {
   if (!ragConfigured()) throw new RagError("ai_not_configured", "Document search is not configured");
-  return searchChunks(await embedQuestion(question), count);
+  return searchChunks(await embedQuestion(matchDocumentSpelling(question)), count);
 }

@@ -93,7 +93,7 @@ Without AI keys, everything works except the assistant, which says it is not set
 To turn on the rules assistant, add `DATABASE_URL` (a free [Neon](https://neon.com) connection string) to `.env.local`; without it the assistant still handles trips. To build the index (needs uv):
 
 ```bash
-cd rag && uv run python chunk.py && uv run python embed.py && uv run python store.py
+cd rag && uv run python chunk.py && uv run python spelling.py && uv run python embed.py && uv run python store.py
 uv run python eval/run.py           # with the app running: scores the 30 test questions
 ```
 
