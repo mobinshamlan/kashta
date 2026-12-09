@@ -34,21 +34,21 @@ What it does **not** do: it doesn't issue permits (it links to [Nabati](https://
   <img src="docs/screenshots/home-phone-en.png" alt="The home screen on a phone: tonight's best place for a kashta" width="32%">
 </p>
 
-## Camping-rules assistant (built, not live yet)
+## Camping-rules assistant (live)
 
 The trip assistant can also answer questions about camping rules, permits, fines, fires and firewood, and safety. It answers **only from official documents** and shows the source page. When the documents don't cover a question, it says so. Every answer carries a note: it is not official advice, the December 2025 camping regulation is not included, and you should check the official source.
 
-It runs locally today. The live site needs its database first, and until then the assistant behaves as before.
+It is live in the trip assistant at [4kashta.vercel.app](https://4kashta.vercel.app). Try "What's the fine for camping without a permit?" or «كم غرامة التخييم بدون تصريح؟».
 
 <p align="center">
-  <img src="docs/screenshots/rules-chat-ar.png" alt="The trip assistant answering, in Arabic, the fine for camping without a permit in forests or national parks, with a link to the NCVC fines page and a note that this is not official advice (local build)" width="80%">
+  <img src="docs/screenshots/rules-chat-ar.png" alt="The trip assistant answering, in Arabic, the fine for camping without a permit in forests or national parks, with a link to the NCVC fines page and a note that this is not official advice" width="80%">
 </p>
 
 **How it works (retrieval-augmented generation, no frameworks):**
 
 1. **Documents:** 15 official sources (NCVC guides and pages, Umm Al-Qura gazette regulations, Ministry of Health) are split into 410 page-exact chunks. Code: `rag/chunk.py`.
 2. **Embeddings:** each chunk becomes a 1,024-number vector with the multilingual model `bge-m3` on Cloudflare Workers AI, so Arabic questions find English text and the other way round. Code: `rag/embed.py`.
-3. **Storage and search:** vectors are stored in Supabase Postgres with pgvector. One SQL function returns the closest chunks by cosine similarity (`rag/store.py`, `supabase/migrations/`, `src/lib/rag.ts`).
+3. **Storage and search:** vectors are stored in Neon Postgres (free plan) with pgvector. One SQL function returns the closest chunks by cosine similarity (`rag/schema.sql`, `rag/store.py`, `src/lib/rag.ts`).
 4. **Answering:** if even the best match is weak, the assistant says it doesn't know without calling the model. Otherwise Llama answers from the top 8 chunks only. Code: `src/lib/rules-assistant.ts`.
 5. **Checks in code:** every citation must exist, and every number must appear in the cited text. A reply that fails is not shown as an answer. Code: `src/lib/rag-answer.ts`, unit-tested.
 
@@ -58,6 +58,7 @@ It runs locally today. The live site needs its database first, and until then th
 |---|---|
 | 30 questions, before any tuning | 17/30 |
 | Same 30, after general fixes (optimistic: fixes were found on this set) | 28/30 |
+| Same 30, rerun on Neon before going live, no tuning | 28/30 |
 | 10 held-out questions, written without seeing results, run once, never tuned on | **8/10** |
 
 ## How it works
@@ -66,13 +67,14 @@ It runs locally today. The live site needs its database first, and until then th
 - **Weather:** [Open-Meteo](https://open-meteo.com) forecast and air quality (CC BY 4.0), cached for 30 minutes. **Moon and twilight:** [SunCalc](https://github.com/mourner/suncalc).
 - **AI is checked before it is shown:** replies must pass a Zod schema, numbers not in the forecast are removed, and suggested places must be real candidates (`src/lib/ai-guards.ts`).
 
-Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zod · Llama 4 Scout and bge-m3 (Cloudflare Workers AI) · Supabase pgvector (rules index) · Python with uv (document pipeline).
+Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zod · Llama 4 Scout and bge-m3 (Cloudflare Workers AI) · Neon pgvector (rules index) · Python with uv (document pipeline).
 
 ## Known limits
 
 - **Forecasts:** dust forecasts are shorter than weather forecasts, so the last nights often show as "incomplete". Drive times are straight-line estimates.
 - **Permits:** permits are seasonal. Site and permit data were checked on 2026-11-02 against the 2025 guide; confirm on Nabati before you go.
-- **Rules assistant, not live yet:**
+- **AI quota:** the assistant runs on Cloudflare's free daily allowance. When it runs out, the assistant is unavailable until 03:00 Riyadh time (00:00 UTC); the rest of the app keeps working.
+- **Rules assistant:**
   - Its checks catch invented numbers and citations, but not every invented detail in wording.
   - Similar-looking rows of a fines table can rank close together.
   - The December 2025 camping regulation and Civil Defense guidance are not in its documents.
@@ -88,10 +90,9 @@ npm run dev                  # http://localhost:3000
 
 Without AI keys, everything works except the assistant, which says it is not set up.
 
-To build the rules index locally (needs Docker, the Supabase CLI and uv):
+To turn on the rules assistant, add `DATABASE_URL` (a free [Neon](https://neon.com) connection string) to `.env.local`; without it the assistant still handles trips. To build the index (needs uv):
 
 ```bash
-supabase start                      # local Postgres with pgvector; copy API_URL and SECRET_KEY into .env.local as SUPABASE_URL and SUPABASE_SECRET_KEY
 cd rag && uv run python chunk.py && uv run python embed.py && uv run python store.py
 uv run python eval/run.py           # with the app running: scores the 30 test questions
 ```

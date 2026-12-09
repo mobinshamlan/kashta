@@ -7,19 +7,16 @@ Runs the same search as the app: embed the question with bge-m3, then match_rag_
 """
 
 import argparse
-import os
-
-import psycopg
 
 from embed import embed, load_env
-from store import LOCAL_DB
+from store import connect
 
 
 def search(question: str, k: int) -> list[tuple]:
     vector = embed([question])[0]
-    with psycopg.connect(os.environ.get("DATABASE_URL", LOCAL_DB)) as conn:
+    with connect() as conn:
         return conn.execute(
-            "select id, similarity, content from match_rag_chunks(%s::extensions.vector, %s)", (str(vector), k)
+            "select id, similarity, content from match_rag_chunks(%s::vector, %s)", (str(vector), k)
         ).fetchall()
 
 

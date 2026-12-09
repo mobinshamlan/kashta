@@ -1,14 +1,15 @@
 import "server-only";
+import { neon, NeonDbError } from "@neondatabase/serverless";
 
 /**
  * Retrieval over official camping documents (NCVC, Civil Defense, …).
  *
  *  1. embedQuestion: turn the question into 1024 numbers with bge-m3 (Cloudflare Workers AI),
  *     the same model that embedded the document chunks, so both live in the same space.
- *  2. searchChunks: ask Supabase (pgvector) for the chunks whose vectors point the same way.
+ *  2. searchChunks: ask Neon (Postgres with pgvector) for the chunks whose vectors point the same way.
  *
- * Env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (shared with Llama), SUPABASE_URL,
- * SUPABASE_SECRET_KEY. All stay on the server.
+ * Env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (shared with Llama) and DATABASE_URL
+ * (the Neon connection string). All stay on the server.
  */
 
 export const EMBEDDING_MODEL = "@cf/baai/bge-m3";
@@ -36,9 +37,7 @@ export class RagError extends Error {
 }
 
 export function ragConfigured(): boolean {
-  return Boolean(
-    process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY,
-  );
+  return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN && process.env.DATABASE_URL);
 }
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown, what: string): Promise<unknown> {
@@ -88,12 +87,17 @@ interface ChunkRow {
 
 /** The `count` chunks closest in meaning to the question, best first (Postgres function match_rag_chunks). */
 export async function searchChunks(embedding: number[], count = 6): Promise<Chunk[]> {
-  const rows = (await postJson(
-    `${process.env.SUPABASE_URL}/rest/v1/rpc/match_rag_chunks`,
-    { apikey: process.env.SUPABASE_SECRET_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY}` },
-    { query_embedding: embedding, match_count: count },
-    "the document search",
-  )) as ChunkRow[];
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  let rows: ChunkRow[];
+  try {
+    const sql = neon(process.env.DATABASE_URL!, { fetchOptions: { cache: "no-store", signal } });
+    rows = (await sql`select * from match_rag_chunks(${JSON.stringify(embedding)}::vector, ${count}::integer)`) as ChunkRow[];
+  } catch (err) {
+    if (signal.aborted) throw new RagError("timeout", "the document search timed out");
+    // Only the database's error code is logged: a connection error's message can include the link.
+    console.error(`the document search failed: ${err instanceof NeonDbError ? (err.code ?? "no code") : "bad connection string"}`);
+    throw new RagError("ai_failed", "The document search failed");
+  }
   return rows.map((r) => ({
     id: r.id,
     sourceId: r.source_id,
