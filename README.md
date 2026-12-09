@@ -58,6 +58,7 @@ It is live in the trip assistant at [4kashta.vercel.app](https://4kashta.vercel.
 |---|---|
 | 30 questions, before any tuning | 17/30 |
 | Same 30, after general fixes (optimistic: fixes were found on this set) | 28/30 |
+| Same 30, rerun on Neon before going live, no tuning | 28/30 |
 | 10 held-out questions, written without seeing results, run once, never tuned on | **8/10** |
 
 ## How it works
