@@ -22,7 +22,7 @@ export interface RulesAnswer {
  *  3. otherwise ask Llama to answer from those excerpts only, citing them;
  *  4. check the reply (real citations, no numbers that aren't in the cited text) before showing it.
  */
-export async function answerRulesQuestion(question: string, locale: Locale, previous?: { question: string; answer: string } | null): Promise<RulesAnswer> {
+export async function answerRulesQuestion(question: string, locale: Locale, previous?: { question: string; answer: string; status?: "answered" | "not_covered" | "unchecked" } | null): Promise<RulesAnswer> {
   // A follow-up ("what if I want more?") only makes sense with the question before it, for the search too.
   const searchText = previous ? `${previous.question}\n${question}` : question;
   const chunks = await retrieve(searchText, MAX_EXCERPTS);
@@ -38,7 +38,7 @@ export async function answerRulesQuestion(question: string, locale: Locale, prev
       ...(previous
         ? [
             { role: "user" as const, content: previous.question },
-            { role: "assistant" as const, content: JSON.stringify({ covered: true, answer: previous.answer, sources: [] }) },
+            { role: "assistant" as const, content: JSON.stringify({ covered: previous.status !== "not_covered" && previous.status !== "unchecked", answer: previous.answer, sources: [] }) },
           ]
         : []),
       { role: "user", content: question },

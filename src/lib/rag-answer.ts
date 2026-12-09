@@ -32,11 +32,24 @@ export interface SourceRef {
 
 /** Messages about camping rules, permits, fines, fire, firewood or safety. */
 const RULES_TOPIC =
-  /(?:تصريح|تصاريح|ترخيص|تراخيص|رخصة|غرام|مخالف|عقوب|نظام|لائح|قانون|ممنوع|يمنع|منع|مسموح|يسمح|يجوز|يحق|مخيم|حطب|فحم|نار|النار|إشعال|اشعال|شب|احتطاب|شجر|أشجار|نبات|سلامة|أمان|آمن|سيل|سيول|وادي|أودية|الأودية|إسعاف|اسعاف|طوارئ|الدفاع المدني|اختناق|أكسيد|دفاي|شواية|محمية|محميات|نفايات|permit|licen[cs]e|fine[sd]?\b|penalt|violat|rules?\b|regulat|\blaws?\b|legal|allowed|prohibit|\bbann?ed\b|firewood|charcoal|\bfires?\b|campfire|\bwood\b|\btrees?\b|safety|\bsafe\b|flood|valley|wadi|first aid|emergenc|carbon monoxide|heater|grill|reserve|waste|rubbish|trash)/iu;
+  /(?:تصريح|تصاريح|ترخيص|تراخيص|رخصة|غرام|مخالف|عقوب|نظام|لائح|قانون|ممنوع|يمنع|منع|مسموح|يسمح|يجوز|يحق|مخيم|حطب|فحم|نار|النار|إشعال|اشعال|شب|احتطاب|شجر|أشجار|نبات|سلامة|أمان|آمن|سيل|سيول|وادي|أودية|الأودية|إسعاف|اسعاف|طوارئ|الدفاع المدني|اختناق|أكسيد|دفاي|شواية|محمية|محميات|نفايات|موسم\s+التخييم|مدة\s+(?:التخييم|التصريح)|(?:التخييم|المخيم).{0,12}(?:مدة|تصريح|ترخيص)|permit|licen[cs]e|fine[sd]?\b|penalt|violat|rules?\b|regulat|\blaws?\b|legal|allowed|prohibit|\bbann?ed\b|firewood|charcoal|\bfires?\b|campfire|\bwood\b|\btrees?\b|safety|\bsafe\b|flood|valley|wadi|first aid|emergenc|carbon monoxide|heater|grill|reserve|waste|rubbish|trash|camping\s+(?:season|permit|duration))/iu;
 
 /** Questions about the plan on screen: the place, night, forecast, drive or packing list. */
 const PLAN_TOPIC =
-  /(?:ليش|ليه|لماذا|المكان|هالمكان|الليلة|هالليلة|الخطة|توقع|طقس|الجو|حرارة|برد|رياح|هوا|غبار|مطر|غيوم|سحاب|قمر|نجوم|مشوار|قيادة|يبعد|المسافة|أغراض|اغراض|آخذ|اخذ|ناخذ|تقييم|\bwhy\b|this place|the place|tonight|\bnight\b|\bplan\b|forecast|weather|temperature|\bcold\b|\bwarm\b|\bwind|\bdust|\brain\b|cloud|\bmoon|\bstars?\b|\bdrive\b|how far|distance|\bpack\b|\bbring\b|\bscore|rating)/iu;
+  /(?:ليش|ليه|لماذا|المكان|هالمكان|موقع|الموقع|الليلة|هالليلة|الخطة|توقع|متوقع|متى|الأحد|الاحد|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت|طقس|الجو|حرارة|برد|رياح|هوا|غبار|مطر|غيم|غيوم|سحاب|سماء|قمر|نجوم|مشوار|قيادة|يبعد|بعد|المسافة|قريب|بعيد|أغراض|اغراض|آخذ|اخذ|ناخذ|أجيب|اجيب|أحط|احط|أجهز|اجهز|نجهز|شنطة|حقيبة|تقييم|\bwhy\b|this place|the place|location|tonight|\bnight\b|\bplan\b|forecast|weather|temperature|\bwhen\b|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\bcold\b|\bwarm\b|\bwind|\bdust|\brain\b|cloud|\bmoon|\bstars?\b|\bdrive\b|how far|distance|\bpack\b|\bbring\b|\bscore|rating)/iu;
+
+/** Applicability questions can mention tonight/night while still referring to a rule. */
+const RULE_APPLICABILITY = /(?:ينطبق|تنطبق|يسري|تسري|هل\s+.*(?:مسموح|ممنوع|يجوز)|\b(?:does|do)\s+(?:that|this|it)\s+apply\b|\b(?:is|are)\s+(?:that|this|it)\s+allowed\b)/iu;
+/** Short replies whose subject comes from the previous rules exchange, not this message alone. */
+const RULE_FOLLOW_UP = /(?:^|\s)(?:ليش|ليه|لماذا|لمَ|متأكد(?:ة|ين)?|متاكدة|متاكد|صح\s*\?|طيب\s+(?:و)?(?:الثاني|الثانية|الثانيه|الثالث|الثالثة)|(?:و)?المرة\s+(?:الثانية|الثانيه|الثالثة|الثالثه|[٢2])|(?:و)?مره\s+(?:ثانيه|ثالثه|[٢2])|(?:و)?اذا\s+(?:ابي|أبي|نبغى|نبي)|(?:و)?لو\s+(?:ابي|أبي|نبغى|نبي)|what\s+if\b|(?:and\s+)?if\s+(?:i|we)\s+(?:want|need)\s+(?:more|longer)\b|are\s+you\s+sure\b|is\s+that\s+right\b|really\s*\??|(?:and\s+)?(?:the\s+)?(?:first|second|third|next|2nd|3rd)\s+time\b)/iu;
+const SECOND_TIME_FOLLOW_UP = /\b(?:and\s+(?:for\s+)?|what\s+about\s+)?(?:the\s+)?(?:first|second|third|next|2nd|3rd)\s+time\b/iu;
+const RULE_DURATION_FOLLOW_UP = /(?:أكثر|اكثر|أطول|اطول|مدة|شهر|أشهر|اشهر|\bmonths?\b|\byears?\b|\bdays?\b|\blonger\b|\bmore\b|\bextend\w*\b|\brenew\w*\b|تجديد)/iu;
+/** Short references with a plan context usually refer to the selected place or night. */
+const PLAN_FOLLOW_UP = /(?:متأكد(?:ة|ين)?|متاكد|متاكدة|صح\s*\?|(?:طيب\s*)?(?:و)?(?:الثاني|الثانية|الثانيه|الثالث|الثالثة)|(?:و)?المرة\s+(?:الثانية|الثانيه|الثالثة|الثالثه)|(?:و)?مره\s+(?:ثانيه|ثالثه)|are\s+you\s+sure\b|is\s+that\s+right\b|really\s*\??|(?:and\s+)?(?:the\s+)?(?:first|second|third|next)\s+time\b|(?:what\s+)?if\s+(?:i|we)\s+(?:want|need)\s+(?:more|longer)\b)/iu;
+
+const PLAN_CORE_SUBJECT =
+  /(?:المكان|هالمكان|موقع|الموقع|الخطة|توقع|متوقع|طقس|الجو|حرارة|برد|رياح|هوا|غبار|مطر|غيم|غيوم|سحاب|سماء|قمر|نجوم|مشوار|قيادة|يبعد|بعد|المسافة|قريب|بعيد|أغراض|اغراض|آخذ|اخذ|ناخذ|أجيب|اجيب|أحط|احط|أجهز|اجهز|نجهز|شنطة|حقيبة|تقييم|اخترت|اختار|اخترنا|رشحت|رشح|أفضل|الأفضل|سبب|this place|the place|location|\bplan\b|forecast|weather|temperature|\bcold\b|\bwarm\b|\bwind|\bdust|\brain\b|cloud|\bmoon|\bstars?\b|\bdrive\b|how far|distance|\bpack\b|\bbring\b|\bpick(?:ed)?\b|\bchoose\b|\bchose\b|\bselected\b|\brecommend(?:ed)?\b|\bbest\b|\bscore|rating)/iu;
+const PLAN_TIME_SUBJECT = /(?:الليلة|هالليلة|ليلة|متى|الأحد|الاحد|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت|tonight|\bnight\b|\bwhen\b|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)/iu;
 
 /**
  * Which questions go to the documents: anything about rules, permits, fines, fire or safety, and
@@ -44,18 +57,22 @@ const PLAN_TOPIC =
  * they don't). Plan questions stay with the plan's own facts.
  */
 export function isRulesQuestion(text: string): boolean {
-  return RULES_TOPIC.test(text) || !PLAN_TOPIC.test(text);
+  if (RULES_TOPIC.test(text) || RULE_APPLICABILITY.test(text)) return true;
+  if (PLAN_FOLLOW_UP.test(text) || SECOND_TIME_FOLLOW_UP.test(text)) return false;
+  return !PLAN_TOPIC.test(text);
 }
-
-/** The plan topics without the bare "why" words, which start rules follow-ups just as often. */
-const PLAN_SUBJECT = new RegExp(PLAN_TOPIC.source.replace("ليش|ليه|لماذا|", "").replace("|\\bwhy\\b", ""), "iu");
 
 /**
  * After a rules answer, a question stays on that rule unless it names something in the plan
- * («ليش ٣ شهور بس؟» is about the permit; «ليش هالمكان؟» is about the plan).
+ * («ليش ٣ شهور بس؟» is about the permit; «ليش هالمكان؟» is about the plan). Applicability
+ * questions may mention a night and still refer to the previous rule.
  */
-export function isRulesFollowUp(text: string): boolean {
-  return RULES_TOPIC.test(text) || !PLAN_SUBJECT.test(text);
+export function isRulesFollowUp(text: string, previousQuestion?: string): boolean {
+  if (RULES_TOPIC.test(text) || RULE_APPLICABILITY.test(text)) return true;
+  const contextualFollowUp = RULE_FOLLOW_UP.test(text) || SECOND_TIME_FOLLOW_UP.test(text) || RULE_DURATION_FOLLOW_UP.test(text);
+  if (PLAN_CORE_SUBJECT.test(text) && !RULE_DURATION_FOLLOW_UP.test(text)) return false;
+  if (PLAN_TIME_SUBJECT.test(text) && !RULE_DURATION_FOLLOW_UP.test(text)) return Boolean(previousQuestion) && contextualFollowUp;
+  return contextualFollowUp;
 }
 
 /** Where a citation links: PDFs open at the cited page. */
@@ -73,6 +90,8 @@ export function rulesPrompt(excerpts: Excerpt[], locale: Locale): string {
 - Copy amounts, durations and distances exactly as the excerpts write them, with their units (ريال/ر.س, SAR, days, months, metres).
 - Keep every condition the excerpt attaches to a rule: where it applies (for example «في الغابات أو المتنزهات الوطنية» / "in forests or national parks"), who it applies to, what each amount is per (per camp, per tree, per cubic metre), and which offence it is (first, second, third). Never state a rule more broadly than the excerpt does.
 - Never add a rule, number, place, price or advice that is not in the excerpts, and never answer from general knowledge.
+- For a safety question asking whether to do something, answer yes or no directly first. If the excerpts advise avoiding it, start with "No" / "لا" and state the hazard; call it safety advice unless the document says it is prohibited.
+- For a follow-up asking why or asking for a reason, give only a reason the excerpts state. A rule that says what is allowed does not explain why. If the message asks only why and the excerpts do not give a reason, reply with "covered": false, an empty "answer" and empty "sources". If it also asks something the excerpts answer, answer that part and say the documents do not explain why. Never present the earlier rule as if it were the reason.
 - If the excerpts only answer part of the question, answer that part and say the rest is not in the documents.
 - If the excerpts do not answer the question at all, reply with "covered": false, an empty "answer" and empty "sources".
 - Excerpts may be in Arabic or English; answer in ${language} either way.

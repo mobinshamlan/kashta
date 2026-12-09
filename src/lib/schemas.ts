@@ -31,7 +31,11 @@ export const interpretRequestSchema = z.object({
   /** The plan on screen, so a question about it can be answered from the app's own data. */
   context: z.object({ slug: z.string().min(1).max(80), date: dateString, prefs: planPrefsSchema }).nullish(),
   /** The last camping-rules question and its answer, so a follow-up ("why only that?") stays on it. */
-  previous: z.object({ question: z.string().trim().min(1).max(600), answer: z.string().trim().min(1).max(1500) }).nullish(),
+  previous: z.object({
+    question: z.string().trim().min(1).max(600),
+    answer: z.string().trim().min(1).max(1500),
+    status: z.enum(["answered", "not_covered", "unchecked"]).optional(),
+  }).nullish(),
 });
 
 const isBlank = (value: unknown) => value === 0 || (typeof value === "string" && value.trim() === "");
