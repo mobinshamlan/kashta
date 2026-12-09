@@ -77,6 +77,8 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
   // Long examples lead an empty chat; once it's going they fold behind one button.
   const [showExamples, setShowExamples] = useState(true);
   const waiting = useRef<{ key: string } | null>(null);
+  // The last answered rules question, sent with the next message so a follow-up stays on it.
+  const lastRules = useRef<{ question: string; answer: string } | null>(null);
   // Bumped on every apply, so the reply is checked after the page has re-rendered with the change.
   const [applied, setApplied] = useState(0);
   const seq = useRef(0);
@@ -105,9 +107,12 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     setBusy("interpret");
     // The plan on screen goes along, so a question is answered from it (the server recomputes the numbers).
     const context = chosen ? { slug: chosen.slug, date: chosen.date, prefs: { ...prefs, date: chosen.date } } : null;
-    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[] } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context }) });
+    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[]; status?: string; followUp?: boolean } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context, previous: lastRules.current }) });
     setBusy(null);
     if (!res.ok) return push({ from: "bot", kind: "error", code: res.code, retry: msg });
+    // Only a checked rules answer starts a thread; anything else ends it.
+    const ruled = res.data.rules?.status === "answered" && res.data.answer;
+    lastRules.current = ruled ? { question: lastRules.current && res.data.rules?.followUp ? `${lastRules.current.question} / ${msg}`.slice(0, 600) : msg, answer: res.data.answer!.slice(0, 1500) } : null;
     if (res.data.redirect) return push({ from: "bot", kind: "text", text: res.data.redirect });
     // A question is answered and nothing in the plan changes.
     if ("answer" in res.data) return push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });

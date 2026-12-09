@@ -3,7 +3,7 @@ import { apiError, fromException, privateJson, rateLimited, readJson } from "@/l
 import { chatLlama, llamaConfig } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
 import { applyInterpretationGuards, chatIntent } from "@/lib/interpretation";
-import { isRulesQuestion } from "@/lib/rag-answer";
+import { isRulesFollowUp, isRulesQuestion } from "@/lib/rag-answer";
 import { ragConfigured } from "@/lib/rag";
 import { answerRulesQuestion } from "@/lib/rules-assistant";
 import { answerFacts, scorePlan } from "@/lib/plan-facts";
@@ -13,7 +13,7 @@ import type { Locale, PlanPrefs } from "@/lib/types";
 const WEEKDAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function systemPrompt(nights: string[], language: string) {
+function systemPrompt(nights: string[], language: string, previousQuestion?: string) {
   const calendar = nights
     .map((d, i) => {
       const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
@@ -46,7 +46,7 @@ Fields:
 - "question": true when the user asks about KASHTA rather than asking to change the plan.
 - "redirect": a short same-language response only for unrelated requests or serious safety concerns. Leave it out for anything about KASHTA.
 
-Calendar of the next seven nights (Saudi time):
+${previousQuestion ? `The user's previous message was the question «${previousQuestion}», which was answered. A message that follows up on it ("why?", "what if I want more?", "and for the second time?") is a question, not a plan change.\n\n` : ""}Calendar of the next seven nights (Saudi time):
 ${calendar}
 
 Never invent weather, places, permits or numbers. Never add fields that are not listed.`;
@@ -59,10 +59,11 @@ export async function POST(request: Request) {
   if (!llamaConfig().configured) return apiError("ai_not_configured", "No Llama provider is configured");
 
   const nights = upcomingNights();
+  const previous = parsed.data.previous ?? null;
   try {
     const reply = await chatLlama(
       [
-        { role: "system", content: systemPrompt(nights, writesArabic(parsed.data.text, parsed.data.locale) ? "Arabic" : "English") },
+        { role: "system", content: systemPrompt(nights, writesArabic(parsed.data.text, parsed.data.locale) ? "Arabic" : "English", previous?.question) },
         { role: "user", content: parsed.data.text },
       ],
       { maxTokens: 400, temperature: 0 },
@@ -80,9 +81,11 @@ export async function POST(request: Request) {
     const lang: Locale = writesArabic(parsed.data.text, parsed.data.locale) ? "ar" : "en";
     // Camping rules, permits, fines, fire and safety are answered from the official documents (RAG).
     // A safety redirect is kept when the documents have nothing on it.
-    if (intent !== "change" && isRulesQuestion(parsed.data.text) && ragConfigured()) {
-      const rules = await answerRulesQuestion(parsed.data.text, lang);
-      if (intent === "question" || rules.status === "answered") return privateJson({ answer: rules.answer, rules });
+    // Right after a rules answer, a follow-up stays on that rule (with the earlier question for context).
+    const followUp = Boolean(previous) && isRulesFollowUp(parsed.data.text);
+    if (intent !== "change" && (followUp || isRulesQuestion(parsed.data.text)) && ragConfigured()) {
+      const rules = await answerRulesQuestion(parsed.data.text, lang, followUp ? previous : null);
+      if (intent === "question" || rules.status === "answered") return privateJson({ answer: rules.answer, rules: { ...rules, followUp } });
     }
     if (intent === "redirect") {
       const redirect = result.data.redirect!;

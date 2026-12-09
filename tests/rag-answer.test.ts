@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRulesReply, isRulesQuestion, numbersInRulesText, numberWordsIn, rulesPrompt, sourceLink, type Excerpt } from "../src/lib/rag-answer";
+import { checkRulesReply, isRulesFollowUp, isRulesQuestion, numbersInRulesText, numberWordsIn, rulesPrompt, sourceLink, type Excerpt } from "../src/lib/rag-answer";
 import { matchDocumentSpelling } from "../src/lib/rag-spelling";
 
 const fines: Excerpt = {
@@ -70,4 +70,11 @@ test("everyday Arabic spelling is matched to the documents' spelling", () => {
   assert.equal(matchDocumentSpelling("كم غرامه التخييم بدون تصريح"), "كم غرامة التخييم بدون تصريح");
   assert.equal(matchDocumentSpelling("كم الغرامه على اشعال النار"), "كم الغرامة على إشعال النار");
   for (const same of ["كم غرامة التخييم بدون تصريح؟", "أهلي معي في خيمته", "camping permit"]) assert.equal(matchDocumentSpelling(same), same);
+});
+
+test("after a rules answer, a why or what-if follow-up stays on the rule", () => {
+  assert.ok(isRulesFollowUp("ليش 3 شهور بس؟ واذا ابي اكثر؟"));
+  assert.ok(isRulesFollowUp("Why only 3 months? What if I want longer?"));
+  assert.ok(!isRulesFollowUp("ليش اخترت هالمكان؟"));
+  assert.ok(!isRulesFollowUp("Why is the wind so strong tonight?"));
 });

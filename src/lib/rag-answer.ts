@@ -47,6 +47,17 @@ export function isRulesQuestion(text: string): boolean {
   return RULES_TOPIC.test(text) || !PLAN_TOPIC.test(text);
 }
 
+/** The plan topics without the bare "why" words, which start rules follow-ups just as often. */
+const PLAN_SUBJECT = new RegExp(PLAN_TOPIC.source.replace("ليش|ليه|لماذا|", "").replace("|\\bwhy\\b", ""), "iu");
+
+/**
+ * After a rules answer, a question stays on that rule unless it names something in the plan
+ * («ليش ٣ شهور بس؟» is about the permit; «ليش هالمكان؟» is about the plan).
+ */
+export function isRulesFollowUp(text: string): boolean {
+  return RULES_TOPIC.test(text) || !PLAN_SUBJECT.test(text);
+}
+
 /** Where a citation links: PDFs open at the cited page. */
 export function sourceLink(url: string, page: number | null): string {
   return page ? `${url}#page=${page}` : url;
