@@ -9,14 +9,18 @@ import "server-only";
  *  - OpenRouter: LLAMA_PROVIDER=openrouter, OPENROUTER_API_KEY, optional LLAMA_MODEL
  *      (default meta-llama/llama-4-scout)
  *
- * With Cloudflare as the provider, OPENROUTER_API_KEY (optional OPENROUTER_MODEL) is a backup:
- * used only when Cloudflare's daily allocation runs out or it isn't configured.
+ * Otherwise the chat goes to the first of these that is set, and moves to the next when one is
+ * over its limit:
+ *  1. Groq (GROQ_API_KEY, optional GROQ_MODEL): free daily limit, Llama 4 Scout. Used first so
+ *     Cloudflare's allocation stays free for the rules search embeddings.
+ *  2. Cloudflare (above).
+ *  3. OpenRouter (OPENROUTER_API_KEY, optional OPENROUTER_MODEL): paid backup.
  *
  * Keys stay on the server. When nothing is configured the AI routes answer
  * `ai_not_configured` and the UI says so; there is no mock response.
  */
 
-export type LlamaProvider = "cloudflare" | "openrouter";
+export type LlamaProvider = "groq" | "cloudflare" | "openrouter";
 
 export class LlamaError extends Error {
   constructor(
@@ -36,26 +40,23 @@ const TIMEOUT_MS = 30_000;
 
 const OPENROUTER_DEFAULT_MODEL = "meta-llama/llama-4-scout";
 
-const cloudflareReady = () => Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
-const openRouterReady = () => Boolean(process.env.OPENROUTER_API_KEY);
+/** The providers to try, in order, with the model each one serves. */
+function providerChain(): { provider: LlamaProvider; model: string }[] {
+  if (process.env.LLAMA_PROVIDER === "openrouter") {
+    return process.env.OPENROUTER_API_KEY ? [{ provider: "openrouter", model: process.env.LLAMA_MODEL || OPENROUTER_DEFAULT_MODEL }] : [];
+  }
+  const chain: { provider: LlamaProvider; model: string }[] = [];
+  if (process.env.GROQ_API_KEY) chain.push({ provider: "groq", model: process.env.GROQ_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct" });
+  if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+    chain.push({ provider: "cloudflare", model: process.env.LLAMA_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct" });
+  }
+  if (process.env.OPENROUTER_API_KEY) chain.push({ provider: "openrouter", model: process.env.OPENROUTER_MODEL || OPENROUTER_DEFAULT_MODEL });
+  return chain;
+}
 
 export function llamaConfig() {
-  const provider: LlamaProvider =
-    process.env.LLAMA_PROVIDER === "openrouter" ? "openrouter" : "cloudflare";
-  if (provider === "openrouter") {
-    return {
-      provider,
-      configured: openRouterReady(),
-      model: process.env.LLAMA_MODEL || OPENROUTER_DEFAULT_MODEL,
-      backup: null,
-    };
-  }
-  return {
-    provider,
-    configured: cloudflareReady() || openRouterReady(),
-    model: process.env.LLAMA_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct",
-    backup: openRouterReady() ? process.env.OPENROUTER_MODEL || OPENROUTER_DEFAULT_MODEL : null,
-  };
+  const chain = providerChain();
+  return { configured: chain.length > 0, provider: chain[0]?.provider ?? null, model: chain[0]?.model ?? null };
 }
 
 async function post(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
@@ -92,37 +93,41 @@ export async function chatLlama(
   messages: ChatMessage[],
   opts: { maxTokens?: number; temperature?: number } = {},
 ): Promise<{ content: string; model: string; provider: LlamaProvider }> {
-  const cfg = llamaConfig();
-  if (!cfg.configured) throw new LlamaError("ai_not_configured", "No Llama provider is configured");
+  const chain = providerChain();
+  if (!chain.length) throw new LlamaError("ai_not_configured", "No Llama provider is configured");
   const maxTokens = opts.maxTokens ?? 900;
   const temperature = opts.temperature ?? 0.2;
 
-  if (cfg.provider === "openrouter") return chatOpenRouter(cfg.model, messages, maxTokens, temperature);
-  if (!cloudflareReady()) return chatOpenRouter(cfg.backup!, messages, maxTokens, temperature);
-  try {
-    return await chatCloudflare(cfg.model, messages, maxTokens, temperature);
-  } catch (err) {
-    // Cloudflare's free daily allocation ran out: the backup keeps the assistant answering.
-    if (err instanceof LlamaError && err.code === "rate_limited" && cfg.backup) {
-      return chatOpenRouter(cfg.backup, messages, maxTokens, temperature);
+  let lastError: unknown;
+  for (const { provider, model } of chain) {
+    try {
+      if (provider === "cloudflare") return await chatCloudflare(model, messages, maxTokens, temperature);
+      return await chatOpenAiCompatible(provider, model, messages, maxTokens, temperature);
+    } catch (err) {
+      // Over its limit or too slow: the next provider keeps the assistant answering.
+      if (err instanceof LlamaError && (err.code === "rate_limited" || err.code === "timeout")) {
+        lastError = err;
+        continue;
+      }
+      throw err;
     }
-    throw err;
   }
+  throw lastError;
 }
 
-async function chatOpenRouter(model: string, messages: ChatMessage[], maxTokens: number, temperature: number) {
-  const data = (await post(
-    // Any OpenAI-compatible host serving Llama works (LLAMA_BASE_URL); defaults to OpenRouter.
-    `${process.env.LLAMA_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`,
-    {
-      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-      "X-Title": "KASHTA",
-    },
-    { model, messages, max_tokens: maxTokens, temperature },
-  )) as { choices?: { message?: { content?: string } }[] };
+async function chatOpenAiCompatible(provider: "groq" | "openrouter", model: string, messages: ChatMessage[], maxTokens: number, temperature: number) {
+  const url =
+    provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : // Any OpenAI-compatible host serving Llama works (LLAMA_BASE_URL); defaults to OpenRouter.
+        `${process.env.LLAMA_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`;
+  const key = provider === "groq" ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY;
+  const data = (await post(url, { Authorization: `Bearer ${key}`, ...(provider === "openrouter" ? { "X-Title": "KASHTA" } : {}) }, { model, messages, max_tokens: maxTokens, temperature })) as {
+    choices?: { message?: { content?: string } }[];
+  };
   const content = data.choices?.[0]?.message?.content;
   if (typeof content !== "string" || !content.trim()) throw new LlamaError("ai_failed", "Empty Llama response");
-  return { content, model, provider: "openrouter" as const };
+  return { content, model, provider };
 }
 
 async function chatCloudflare(model: string, messages: ChatMessage[], maxTokens: number, temperature: number) {
