@@ -32,11 +32,19 @@ export const interpretRequestSchema = z.object({
   context: z.object({ slug: z.string().min(1).max(80), date: dateString, prefs: planPrefsSchema }).nullish(),
 });
 
+const isBlank = (value: unknown) => value === 0 || (typeof value === "string" && value.trim() === "");
+
+function dropBlanks(reply: unknown): unknown {
+  if (typeof reply !== "object" || reply === null || Array.isArray(reply)) return reply;
+  return Object.fromEntries(Object.entries(reply).filter(([, value]) => !isBlank(value)));
+}
+
 /**
  * What Llama must return when it reads a free-text description. Every field is optional:
- * Llama only fills what the user actually said. Unknown keys are dropped.
+ * Llama only fills what the user actually said. Unknown keys are dropped. Llama sometimes sends "" or 0
+ * for a field nobody mentioned; those count as left out rather than failing the whole reply.
  */
-export const interpretedPrefsSchema = z.object({
+export const interpretedPrefsSchema = z.preprocess(dropBlanks, z.object({
   redirect: z.string().trim().min(1).max(350).nullish(),
   question: z.boolean().nullish(),
   experience: z.enum(["kashta", "stars"]).nullish(),
@@ -49,7 +57,7 @@ export const interpretedPrefsSchema = z.object({
   priorities: z.array(factorSchema).max(3).nullish(),
   summary: z.string().max(300).nullish(),
   unclear: z.array(z.string().max(160)).max(5).nullish(),
-});
+}));
 
 export type InterpretedPrefs = z.infer<typeof interpretedPrefsSchema>;
 
