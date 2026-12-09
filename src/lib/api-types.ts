@@ -36,6 +36,7 @@ export type ApiErrorCode =
   | "ai_not_configured"
   | "ai_failed"
   | "ai_invalid_output"
+  | "ai_busy"
   | "too_many_requests"
   | "internal";
 
