@@ -73,3 +73,9 @@ test("unverified destination checklist does not claim a permit is required", () 
   assert.match(permit.label.en, /Verify/);
   assert.doesNotMatch(permit.label.en, /permit from Nabati/i);
 });
+
+test("blank settings from Llama count as left out, but wrong ones still fail", () => {
+  const blanks = { experience: "", city: "", groupSize: 6, tempPref: "", windTolerance: "", maxDriveHours: 0, date: "2026-12-11", redirect: "" };
+  assert.deepEqual(interpretedPrefsSchema.parse(blanks), { groupSize: 6, date: "2026-12-11" });
+  assert.equal(interpretedPrefsSchema.safeParse({ city: "atlantis" }).success, false);
+});
