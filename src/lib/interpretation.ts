@@ -1,5 +1,5 @@
 import type { InterpretedPrefs } from "./schemas";
-import type { CityId } from "./types";
+import type { CityId, Locale } from "./types";
 
 export type UnsupportedInterpretation = "moon_viewing";
 
@@ -149,7 +149,13 @@ export function applyInterpretationGuards(
 }
 
 // "Why", "what does … mean", "what should I bring", "how far": the user is asking, not changing the plan.
-const ASKS_QUESTION = /(?:ليش|ليه|لماذا|لمَ|وش\s+يعني|ايش\s+يعني|إيش\s+يعني|يعني\s+(?:وش|ايش|إيش)|وش\s+معنى|ما\s+معنى|معنى|وش\s+(?:أحتاج|احتاج|نحتاج|آخذ|اخذ|ناخذ)|ايش\s+(?:أحتاج|احتاج|نحتاج|آخذ|اخذ|ناخذ)|كم\s+(?:يبعد|تبعد|المسافة|المشوار|ساعة)|اشرح|\bwhy\b|\bwhat\s+(?:does|do|is|are|'s)\b|\bwhat's\b|\bhow\s+(?:far|long|cold|windy)\b|\bdo\s+(?:i|we)\s+need\b|\bwhat\s+should\s+(?:i|we)\s+(?:bring|pack|take)\b|\bexplain\b)/iu;
+const ASKS_QUESTION = /(?:هل|متى|ليش|ليه|لماذا|لمَ|وش\s+يعني|ايش\s+يعني|إيش\s+يعني|يعني\s+(?:وش|ايش|إيش)|وش\s+معنى|ما\s+معنى|معنى|(?:وش|ايش|إيش)\s+(?:أحتاج|احتاج|نحتاج|آخذ|اخذ|ناخذ|أجيب|اجيب|أحط|احط|أجهز|اجهز|نجهز)|كم\s+(?:يبعد|تبعد|المسافة|المشوار|ساعة)|(?:هل\s+)?(?:ينطبق|تنطبق|يسري|تسري)|متأكد(?:ة|ين)?|متاكد|متاكدة|صح\s*[؟?]|(?:طيب\s*)?(?:و)?(?:الثاني|الثانية|الثانيه|الثالث|الثالثة|المرة\s+(?:الثانية|الثانيه))\s*[؟?]|(?:و)?المرة\s+الثانية\s*[؟?]|اشرح|\bwhy\b|\bwhen\b|\bwhat\s+(?:does|do|is|are|'s)\b|\bwhat's\b|\bhow\s+(?:far|long|cold|windy|much)\b|\bdo\s+(?:i|we)\s+need\b|\bwhat\s+should\s+(?:i|we)\s+(?:bring|pack|take)\b|\b(?:and\s+)?if\s+(?:i|we)\s+(?:want|need)\s+(?:more|longer)\b|\bare\s+you\s+sure\b|\bis\s+that\s+right\b|\breally\s*[?]?|\b(?:and\s+)?(?:the\s+)?(?:first|second|third|next)\s+time\s*[?]?|\bexplain\b)/iu;
+const SECOND_TIME_QUESTION = /\b(?:and\s+(?:for\s+)?|what\s+about\s+)?(?:the\s+)?(?:first|second|third|next|2nd|3rd)\s+time\b/iu;
+const RULES_EXTENSION_QUESTION = /(?:و)?(?:اذا|إذا|لو)\s+(?:ابي|أبي|ابغى|أبغى|نبي|نبغى)\s+(?:اكثر|أكثر|اطول|أطول|مدة)/iu;
+const RULES_QUESTION = /(?:كم\s+(?:غرام|مدة|مده|أقصى|اقصى|مخالفة|مخالفه)|(?:غرامة|غرامه|مخالفة|مخالفه).{0,24}[؟?]|(?:هل|ينفع|أقدر|اقدر|مسموح|يجوز|يحق)\s*.{0,60}(?:تصريح|ترخيص|غرام|مخالفة|حطب|نار|وادي|مخيم|تخييم)|\b(?:can\s+(?:i|we)|am\s+i\s+allowed\s+to|is\s+it\s+legal\s+to)\b.{0,100}\b(?:rent|camp|permit|licen[cs]e|fine|firewood|fire|camping)\b)/iu;
+const RULE_APPLICABILITY_QUESTION = /(?:هل\s+.*(?:ينطبق|تنطبق|يسري|تسري)|\bdo(?:es)?\b.{0,40}\bapply\b|\bis\b.{0,40}\b(?:valid|applicable|in\s+effect|in\s+force)\b)/iu;
+const PLAN_CHANGE_COMMAND = /(?:\b(?:let's|lets|set|change|switch|move|choose|pick|go\s+with|we\s+should|we(?:'re|\s+are)\s+going|we(?:'ll|\s+will)\s+go|plan\s+for)\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا)\s+(?:نطلع|نروح|نكشت|نخيم|نرصد|ليلة|الليلة|الخطة|الطلعة|الموعد|الجمعة|الخميس|السبت|الأحد|الاحد|الاثنين|الثلاثاء|الأربعاء|الاربعاء)|(?:خلنا|خلينا|حط|غير|بدل|اختار)\b)/iu;
+const EXPLICIT_ACTIVITY_CHOICE = /(?:\b(?:let's|lets|we\s+should|i\s+want\s+to|we\s+want\s+to|we(?:'re|\s+are)\s+going\s+to|plan\s+to\s+go)\s+(?:go\s+|do\s+)?(?:camp(?:ing)?|stargaz(?:e|ing))\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا|خلنا|خلينا)\s+(?:نكشت|نخيم|نتخيم|نرصد|نشوف\s+(?:ال)?نجوم|كشتة|كشته|تخييم|ليلة\s+(?:نجوم|رصد)))/iu;
 // Words that tie a message to KASHTA's plan, forecast, places or activities.
 const KASHTA_TOPIC = /(?:مكان|المكان|موقع|ليلة|الليلة|خطة|الخطة|تقييم|توقع|طقس|جو|غيم|غيوم|سحاب|هوا|هواء|رياح|حرارة|برد|مطر|غبار|قمر|نجوم|درب\s+التبانة|كشت|تخييم|تصريح|نباتي|مشوار|قيادة|أغراض|اغراض|قائمة|place|spot|site|night|plan|score|forecast|weather|cloud|wind|temperature|cold|rain|dust|moon|stars?|stargaz|milky\s+way|kashta|camp|permit|drive|checklist|pack|bring)/iu;
 
@@ -159,10 +165,53 @@ export type ChatIntent = "change" | "question" | "redirect";
  * Settles whether a chat message changes the plan, asks about it, or is off-topic. The text
  * decides first: a question never changes preferences, and a KASHTA question is never redirected.
  */
-export function chatIntent(text: string, model: { question?: boolean | null; redirect?: string | null }): ChatIntent {
+export function chatIntent(
+  text: string,
+  model: { question?: boolean | null; redirect?: string | null },
+  options: { hasPlanChange?: boolean } = {},
+): ChatIntent {
   const normalized = normalizeText(text);
-  if (ASKS_QUESTION.test(normalized)) return "question";
+  if (ASKS_QUESTION.test(normalized) || SECOND_TIME_QUESTION.test(normalized) || RULES_EXTENSION_QUESTION.test(normalized) || RULES_QUESTION.test(normalized)) return "question";
+  // Explicit settings in the user's words take precedence over a model that mistakes a
+  // continuation like "Friday night, six of us" for a question about the previous exchange.
+  if (options.hasPlanChange) return "change";
   if (model.question) return "question";
   if (model.redirect) return KASHTA_TOPIC.test(normalized) ? "question" : "redirect";
   return "change";
+}
+
+/** Whether an interpretation contains a planner setting rather than a question/redirect only. */
+export function hasPlanChange(prefs: InterpretedPrefs): boolean {
+  return Boolean(
+    prefs.experience || prefs.city || prefs.groupSize || prefs.date || prefs.tempPref ||
+    prefs.windTolerance || prefs.maxDriveHours || prefs.priorities?.length,
+  );
+}
+
+/**
+ * Settings mentioned inside a rule question are often context ("does it apply tonight?"), not
+ * a request to change the plan. Allow a mixed answer to update the plan only when the text makes
+ * a clear plan statement or uses a planning command.
+ */
+export function hasExplicitPlanChange(text: string, prefs: InterpretedPrefs): boolean {
+  if (!hasPlanChange(prefs)) return false;
+  const normalized = normalizeText(text);
+  if (PLAN_CHANGE_COMMAND.test(normalized)) return true;
+  if (RULE_APPLICABILITY_QUESTION.test(normalized)) return false;
+  if (extractGroupSize(text) !== null && SPECIFIC_DATE_OR_NIGHT.test(normalized)) return true;
+  if (ASKS_QUESTION.test(normalized) || SECOND_TIME_QUESTION.test(normalized) || RULES_QUESTION.test(normalized) || /[?؟]/u.test(normalized)) return false;
+  return true;
+}
+
+/** An activity named as a rule topic does not by itself request an activity change. */
+export function hasExplicitActivityChoice(text: string): boolean {
+  return EXPLICIT_ACTIVITY_CHOICE.test(normalizeText(text));
+}
+
+/** Choose the language of the words the user wrote; the selected UI language breaks ties. */
+export function messageLocale(text: string, fallback: Locale): Locale {
+  const arabicWords = text.match(/[\u0600-\u06FF]+/gu)?.length ?? 0;
+  const latinWords = text.match(/[A-Za-z]+/gu)?.length ?? 0;
+  if (arabicWords === latinWords) return fallback;
+  return arabicWords > latinWords ? "ar" : "en";
 }

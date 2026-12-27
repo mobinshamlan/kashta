@@ -22,8 +22,10 @@ export interface RulesAnswer {
  *  3. otherwise ask Llama to answer from those excerpts only, citing them;
  *  4. check the reply (real citations, no numbers that aren't in the cited text) before showing it.
  */
-export async function answerRulesQuestion(question: string, locale: Locale): Promise<RulesAnswer> {
-  const chunks = await retrieve(question, MAX_EXCERPTS);
+export async function answerRulesQuestion(question: string, locale: Locale, previous?: { question: string; answer: string; status?: "answered" | "not_covered" | "unchecked" } | null): Promise<RulesAnswer> {
+  // A follow-up ("what if I want more?") only makes sense with the question before it, for the search too.
+  const searchText = previous ? `${previous.question}\n${question}` : question;
+  const chunks = await retrieve(searchText, MAX_EXCERPTS);
   const retrieved = chunks.map((c) => ({ id: c.id, similarity: Math.round(c.similarity * 1000) / 1000 }));
   // The gate looks at the best match only: is anything in the documents about this at all?
   // Which of the excerpts actually answer the question is left to Llama (and checked after).
@@ -33,6 +35,12 @@ export async function answerRulesQuestion(question: string, locale: Locale): Pro
   const reply = await chatLlama(
     [
       { role: "system", content: rulesPrompt(excerpts, locale) },
+      ...(previous
+        ? [
+            { role: "user" as const, content: previous.question },
+            { role: "assistant" as const, content: JSON.stringify({ covered: previous.status !== "not_covered" && previous.status !== "unchecked", answer: previous.answer, sources: [] }) },
+          ]
+        : []),
       { role: "user", content: question },
     ],
     { maxTokens: 450, temperature: 0 },
@@ -43,7 +51,7 @@ export async function answerRulesQuestion(question: string, locale: Locale): Pro
   } catch {
     // Falls through to "unchecked" below.
   }
-  const checked = checkRulesReply(raw, excerpts, question);
+  const checked = checkRulesReply(raw, excerpts, searchText);
   if (checked?.covered === false) return { status: "not_covered", answer: NOT_COVERED[locale], sources: [], retrieved };
   if (!checked) return { status: "unchecked", answer: UNCHECKED[locale], sources: sourceRefs(excerpts.slice(0, 2)), retrieved };
   return { status: "answered", answer: checked.answer, sources: sourceRefs(checked.cited), retrieved };

@@ -14,6 +14,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   ai_not_configured: 503,
   ai_failed: 502,
   ai_invalid_output: 502,
+  ai_busy: 503,
   too_many_requests: 429,
   internal: 500,
 };
@@ -31,7 +32,8 @@ export function privateJson(body: unknown) {
 
 export function fromException(err: unknown) {
   if (err instanceof WeatherError) return apiError(err.code, err.message);
-  if (err instanceof LlamaError) return apiError(err.code, err.message);
+  // The weather service has its own rate_limited; an AI limit gets its own wording.
+  if (err instanceof LlamaError) return apiError(err.code === "rate_limited" ? "ai_busy" : err.code, err.message);
   if (err instanceof RagError) return apiError(err.code, err.message);
   console.error(err);
   return apiError("internal", "Unexpected server error");

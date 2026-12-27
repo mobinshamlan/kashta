@@ -10,7 +10,8 @@ import { matchDocumentSpelling } from "./rag-spelling";
  *  2. searchChunks: ask Neon (Postgres with pgvector) for the chunks whose vectors point the same way.
  *
  * Env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (shared with Llama) and DATABASE_URL
- * (the Neon connection string). All stay on the server.
+ * (the Neon connection string). OPENROUTER_API_KEY is a backup that serves the same bge-m3 model
+ * when Cloudflare's daily allocation runs out. All stay on the server.
  */
 
 export const EMBEDDING_MODEL = "@cf/baai/bge-m3";
@@ -30,15 +31,17 @@ export interface Chunk {
 
 export class RagError extends Error {
   constructor(
-    public code: "ai_not_configured" | "ai_failed" | "timeout",
+    public code: "ai_not_configured" | "ai_failed" | "timeout" | "ai_busy",
     message: string,
   ) {
     super(message);
   }
 }
 
+const cloudflareReady = () => Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
+
 export function ragConfigured(): boolean {
-  return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN && process.env.DATABASE_URL);
+  return Boolean(process.env.DATABASE_URL && (cloudflareReady() || process.env.OPENROUTER_API_KEY));
 }
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown, what: string): Promise<unknown> {
@@ -56,6 +59,7 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
     if (name === "TimeoutError" || name === "AbortError") throw new RagError("timeout", `${what} timed out`);
     throw new RagError("ai_failed", `Could not reach ${what}`);
   }
+  if (res.status === 429 || res.status === 402) throw new RagError("ai_busy", `${what} is over its limit`);
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     console.error(`${what} answered ${res.status}: ${text.slice(0, 300)}`);
@@ -66,11 +70,35 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
 
 /** The question as a vector, from the same model that embedded the documents. */
 export async function embedQuestion(text: string): Promise<number[]> {
+  if (!cloudflareReady()) return embedWithOpenRouter(text);
+  try {
+    return await embedWithCloudflare(text);
+  } catch (err) {
+    if (err instanceof RagError && err.code === "ai_busy" && process.env.OPENROUTER_API_KEY) return embedWithOpenRouter(text);
+    throw err;
+  }
+}
+
+async function embedWithCloudflare(text: string): Promise<number[]> {
   const url = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/${EMBEDDING_MODEL}`;
   const data = (await postJson(url, { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` }, { text: [text] }, "the embedding model")) as {
     result?: { data?: number[][] };
   };
-  const vector = data.result?.data?.[0];
+  return checkVector(data.result?.data?.[0]);
+}
+
+/** The same bge-m3 model through OpenRouter, so the vectors match the stored document vectors. */
+async function embedWithOpenRouter(text: string): Promise<number[]> {
+  const data = (await postJson(
+    "https://openrouter.ai/api/v1/embeddings",
+    { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "X-Title": "KASHTA" },
+    { model: "baai/bge-m3", input: [text] },
+    "the backup embedding model",
+  )) as { data?: { embedding?: number[] }[] };
+  return checkVector(data.data?.[0]?.embedding);
+}
+
+function checkVector(vector: number[] | undefined): number[] {
   if (!vector || vector.length !== 1024) throw new RagError("ai_failed", "The embedding model returned no vector");
   return vector;
 }

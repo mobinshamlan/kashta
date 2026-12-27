@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyInterpretationGuards, chatIntent, extractGroupSize, extractCity } from "../src/lib/interpretation";
+import { applyInterpretationGuards, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale } from "../src/lib/interpretation";
 import type { InterpretedPrefs } from "../src/lib/schemas";
 
 const parsed: InterpretedPrefs = {
@@ -101,6 +101,47 @@ test("questions about the plan are answered, never applied or redirected", () =>
   assert.equal(chatIntent("Is the permit needed here", { redirect: "I only plan trips." }), "question");
   assert.equal(chatIntent("Tell me a joke", { redirect: "Ha! Let's plan a night out instead." }), "redirect");
   assert.equal(chatIntent("نبيها ليلة الجمعة، وحنا ستة", {}), "change");
+});
+
+test("short contextual follow-ups are questions, while a clear plan change stays a change", () => {
+  for (const text of ["طيب والثانية؟", "والمرة الثانية؟", "واذا ابي اكثر؟", "متأكد؟", "and the second time?", "and for the second time?", "what about the second time?", "And if I want longer?", "Are you sure?"]) {
+    assert.equal(chatIntent(text, {}), "question", text);
+  }
+  assert.equal(chatIntent("Friday night, six of us", { question: true }, { hasPlanChange: true }), "change");
+  assert.equal(chatIntent("Friday night, six of us, and how much is the firewood fine?", { question: true }, { hasPlanChange: true }), "question");
+  assert.equal(chatIntent("Can I rent my camp out to other people?", {}), "question");
+  assert.equal(chatIntent("كم غرامة نقل الحطب بالسيارة؟", {}), "question");
+  assert.equal(chatIntent("وكم يبعد؟", {}), "question");
+  assert.equal(chatIntent("وايش آخذ معي؟", {}), "question");
+  assert.equal(chatIntent("وايش أجيب معي؟", {}), "question");
+});
+
+test("a time reference in a rules follow-up does not apply inferred planner settings", () => {
+  const inferredDate = { date: "2026-12-11" };
+  assert.equal(hasExplicitPlanChange("هل ينطبق هالشي الليلة؟", inferredDate), false);
+  assert.equal(hasExplicitPlanChange("Does that apply Friday night for six people?", { ...inferredDate, groupSize: 6 }), false);
+  assert.equal(hasExplicitPlanChange("Does the three-month rule apply tonight for six people?", { ...inferredDate, groupSize: 6 }), false);
+  assert.equal(hasExplicitPlanChange("Set the plan to Friday night; does that rule apply?", inferredDate), true);
+  assert.equal(hasExplicitPlanChange("نبيها ليلة الجمعة، وهل ينطبق الحكم؟", { date: "2026-12-10" }), true);
+  assert.equal(hasExplicitPlanChange("Friday night, six of us. What is the firewood fine?", { ...inferredDate, groupSize: 6, experience: "kashta" }), true);
+  assert.equal(hasExplicitPlanChange("Friday night, six of us", { ...inferredDate, groupSize: 6 }), true);
+});
+
+test("a rules topic does not choose the trip activity without an explicit activity request", () => {
+  assert.equal(hasExplicitActivityChoice("Friday night, six of us. What is the firewood fine?"), false);
+  assert.equal(hasExplicitActivityChoice("Can I rent my camp out to other people?"), false);
+  assert.equal(hasExplicitActivityChoice("Let's go camping Friday night. What is the fine for firewood?"), true);
+  assert.equal(hasExplicitActivityChoice("نبيها كشتة ليلة الجمعة، وكم غرامة الحطب؟"), true);
+  assert.equal(hasExplicitActivityChoice("نبي نكشت ليلة الجمعة، وكم غرامة الحطب؟"), true);
+});
+
+test("the wording, rather than an Arabic place name or the selected UI language, sets reply language", () => {
+  assert.equal(messageLocale("Can I camp in وادي الدواسر tonight?", "ar"), "en");
+  assert.equal(messageLocale("متى أقدر camp هالليلة؟", "en"), "ar");
+  assert.equal(messageLocale("Why this place?", "ar"), "en");
+  assert.equal(messageLocale("ليش هالمكان؟", "en"), "ar");
+  assert.equal(messageLocale("12345", "en"), "en");
+  assert.equal(messageLocale("12345", "ar"), "ar");
 });
 
 test("the start city comes only from where the user says they set out", () => {
