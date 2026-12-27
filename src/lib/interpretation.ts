@@ -5,7 +5,10 @@ export type UnsupportedInterpretation = "moon_viewing";
 
 const WEEK_PHRASE = /(?:هال(?:أ|ا)سبوع|(?:هذا|هاذا)\s+(?:الأسبوع|الاسبوع)|(?:الأسبوع|الاسبوع)\s+(?:هذا|هاذا)|this\s+week)/iu;
 const WEEK_PHRASE_GLOBAL = /(?:هال(?:أ|ا)سبوع|(?:هذا|هاذا)\s+(?:الأسبوع|الاسبوع)|(?:الأسبوع|الاسبوع)\s+(?:هذا|هاذا)|this\s+week)/giu;
-const SPECIFIC_DATE_OR_NIGHT = /(?:\b\d{4}-\d{2}-\d{2}\b|الليلة|اليوم|بكرة|بكره|غدًا|غدا|الأحد|الاحد|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/iu;
+const SPECIFIC_DATE_OR_NIGHT = /(?:\b\d{4}-\d{2}-\d{2}\b|الليلة|الليله|اليوم|بكرة|بكره|بكرا|غدًا|غدا|(?:ال|ليل[ةه]\s+)(?:[أا]حد|[أإا]ثنين|ثلاثا|[أا]ربعا|خميس|جمع[ةه]|سبت)|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/iu;
+/** A weekday however it is commonly typed, for text whose letters went through foldLetters. */
+const FOLDED_DAYS = ["احد", "اثنين", "ثلاثا", "اربعا", "خميس", "جمعه", "سبت"];
+const NIGHT_OF = /(?<!\p{L})(?:(ل|(?:الي|ل)\s+)|[وفب])?ليله\s+(?:يوم\s+)?(?:ال)?(احد|اثنين|ثلاثا|اربعا|خميس|جمعه|سبت)ء?(?!\p{L})/gu;
 const POSITIVE_MOON_VIEWING = /(?:(?:نبي|نبغى|أبي|ابغى|أبغى|ابي|ودي|أود)\s+)?(?:نشوف|نشاهد|نرى|أشوف|اشوف|أشاهد|اشاهد)\s+(?:القمر|قمر)|\b(?:see|watch|view)\s+(?:the\s+)?moon\b/iu;
 const EXPLICIT_DARK_SKY = /(?:ظلام|سماء\s+(?:مظلمة|داكنة)|بدون\s+(?:ضوء\s+)?القمر|ما\s+نبي\s+(?:ضوء\s+)?القمر|مانبي\s+(?:ضوء\s+)?القمر|moonless|no\s+moon(?:light)?|dark\s+sky|avoid\s+moonlight)/iu;
 const GROUP_SIZE_MENTION = /(?:(?:حنا|احنا|إحنا|نحن|معنا|عددنا)\s*(?:عدد)?\s*(?:[0-9٠-٩]+|واحد|واحدة|أحد|احد|اثنين|اثنتين|ثلاث|ثلاثة|أربع|أربعة|اربع|اربعة|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة)|(?:[0-9٠-٩]+|واحد|واحدة|أحد|احد|اثنين|اثنتين|ثلاث|ثلاثة|أربع|أربعة|اربع|اربعة|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:أشخاص|اشخاص|شخص|نفر|people|persons|of\s+us)|(?:we\s+are|we're|group\s+of|party\s+of)\s+(?:[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))/iu;
@@ -74,6 +77,39 @@ export function extractCity(text: string): CityId | null {
 
 function normalizeText(value: string) {
   return value.normalize("NFKC").replace(/[\u064B-\u065F\u0670]/gu, "").replace(/\s+/gu, " ").trim();
+}
+
+/** One spelling for the letters people swap when typing: أ/إ/آ and ا, ة and ه, ى and ي. */
+function foldLetters(value: string) {
+  return normalizeText(value).replace(/[أإآ]/gu, "ا").replace(/ة/gu, "ه").replace(/ى/gu, "ي");
+}
+
+const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+
+/**
+ * The night the user asked for, as one of the nights we can forecast (or "flexible"/null).
+ * Saudi usage: «ليلة الجمعة» is the night before Friday, i.e. the Thursday evening. That is settled
+ * from the text itself rather than trusting the model with the convention.
+ */
+export function settleNight(text: string, modelDate: string | null | undefined, nights: string[]): string | null {
+  const date = modelDate === "flexible" || (modelDate && nights.includes(modelDate)) ? modelDate : null;
+  const folded = foldLetters(text);
+  const named = [...folded.matchAll(NIGHT_OF)].map((m) => {
+    const day = FOLDED_DAYS.indexOf(m[2]);
+    return { day, target: Boolean(m[1]), eve: nights.find((d) => weekday(d) === (day + 6) % 7) ?? null };
+  });
+  if (!named.length) return date;
+  // "From ليلة السبت to ليلة الجمعة": the one after "to" is the choice.
+  const target = named.find((n) => n.target);
+  if (target) return target.eve;
+  if (named.length > 1 && named.some((n) => n.eve === date)) return date;
+  // The model took the day itself for the night before it.
+  const mistaken = named.find((n) => date && date !== "flexible" && weekday(date) === n.day);
+  if (mistaken) return mistaken.eve;
+  // "Not ليلة الجمعة, make it Saturday": another day is named, so the model's choice stands.
+  const rest = folded.replace(NIGHT_OF, " ");
+  if (date && date !== "flexible" && FOLDED_DAYS.some((d) => new RegExp(`(?<!\\p{L})[وفبل]?ال${d}ء?(?!\\p{L})`, "u").test(rest))) return date;
+  return named.at(-1)!.eve;
 }
 
 export function applyInterpretationGuards(
@@ -154,7 +190,9 @@ const SECOND_TIME_QUESTION = /\b(?:and\s+(?:for\s+)?|what\s+about\s+)?(?:the\s+)
 const RULES_EXTENSION_QUESTION = /(?:و)?(?:اذا|إذا|لو)\s+(?:ابي|أبي|ابغى|أبغى|نبي|نبغى)\s+(?:اكثر|أكثر|اطول|أطول|مدة)/iu;
 const RULES_QUESTION = /(?:كم\s+(?:غرام|مدة|مده|أقصى|اقصى|مخالفة|مخالفه)|(?:غرامة|غرامه|مخالفة|مخالفه).{0,24}[؟?]|(?:هل|ينفع|أقدر|اقدر|مسموح|يجوز|يحق)\s*.{0,60}(?:تصريح|ترخيص|غرام|مخالفة|حطب|نار|وادي|مخيم|تخييم)|\b(?:can\s+(?:i|we)|am\s+i\s+allowed\s+to|is\s+it\s+legal\s+to)\b.{0,100}\b(?:rent|camp|permit|licen[cs]e|fine|firewood|fire|camping)\b)/iu;
 const RULE_APPLICABILITY_QUESTION = /(?:هل\s+.*(?:ينطبق|تنطبق|يسري|تسري)|\bdo(?:es)?\b.{0,40}\bapply\b|\bis\b.{0,40}\b(?:valid|applicable|in\s+effect|in\s+force)\b)/iu;
-const PLAN_CHANGE_COMMAND = /(?:\b(?:let's|lets|set|change|switch|move|choose|pick|go\s+with|we\s+should|we(?:'re|\s+are)\s+going|we(?:'ll|\s+will)\s+go|plan\s+for)\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا)\s+(?:نطلع|نروح|نكشت|نخيم|نرصد|ليلة|الليلة|الخطة|الطلعة|الموعد|الجمعة|الخميس|السبت|الأحد|الاحد|الاثنين|الثلاثاء|الأربعاء|الاربعاء)|(?:خلنا|خلينا|حط|غير|بدل|اختار)\b)/iu;
+/** "Make it …", «خلها …»: words that only ever ask for a change. */
+const CHANGE_REQUEST = /(?:\b(?:let's|lets|make\s+it|(?:set|switch|change|move)\s+(?:it|the\s+(?:plan|date|night|trip)))\b|(?<!\p{L})[وف]?(?:خلنا|خلينا|خلها|خليها|خله|خليه|حطها|حطه|غيرها|غيره|بدلها|اختار|(?:حط|غير|بدل)\s+(?:الموعد|الليلة|الخطة|الطلعة|اليوم|التاريخ))(?!\p{L}))/iu;
+const PLAN_CHANGE_COMMAND = /(?:\b(?:let's|lets|set|change|switch|move|choose|pick|go\s+with|we\s+should|we(?:'re|\s+are)\s+going|we(?:'ll|\s+will)\s+go|plan\s+for)\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا)\s+(?:نطلع|نروح|نكشت|نخيم|نرصد|ليلة|الليلة|الخطة|الطلعة|الموعد|الجمع[ةه]|الخميس|السبت|ال[أا]حد|ال[أإا]ثنين|الثلاثا|ال[أا]ربعا))/iu;
 const EXPLICIT_ACTIVITY_CHOICE = /(?:\b(?:let's|lets|we\s+should|i\s+want\s+to|we\s+want\s+to|we(?:'re|\s+are)\s+going\s+to|plan\s+to\s+go)\s+(?:go\s+|do\s+)?(?:camp(?:ing)?|stargaz(?:e|ing))\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا|خلنا|خلينا)\s+(?:نكشت|نخيم|نتخيم|نرصد|نشوف\s+(?:ال)?نجوم|كشتة|كشته|تخييم|ليلة\s+(?:نجوم|رصد)))/iu;
 // Words that tie a message to KASHTA's plan, forecast, places or activities.
 const KASHTA_TOPIC = /(?:مكان|المكان|موقع|ليلة|الليلة|خطة|الخطة|تقييم|توقع|طقس|جو|غيم|غيوم|سحاب|هوا|هواء|رياح|حرارة|برد|مطر|غبار|قمر|نجوم|درب\s+التبانة|كشت|تخييم|تصريح|نباتي|مشوار|قيادة|أغراض|اغراض|قائمة|place|spot|site|night|plan|score|forecast|weather|cloud|wind|temperature|cold|rain|dust|moon|stars?|stargaz|milky\s+way|kashta|camp|permit|drive|checklist|pack|bring)/iu;
@@ -196,11 +234,16 @@ export function hasPlanChange(prefs: InterpretedPrefs): boolean {
 export function hasExplicitPlanChange(text: string, prefs: InterpretedPrefs): boolean {
   if (!hasPlanChange(prefs)) return false;
   const normalized = normalizeText(text);
-  if (PLAN_CHANGE_COMMAND.test(normalized)) return true;
+  if (PLAN_CHANGE_COMMAND.test(normalized) || CHANGE_REQUEST.test(normalized)) return true;
   if (RULE_APPLICABILITY_QUESTION.test(normalized)) return false;
   if (extractGroupSize(text) !== null && SPECIFIC_DATE_OR_NIGHT.test(normalized)) return true;
   if (ASKS_QUESTION.test(normalized) || SECOND_TIME_QUESTION.test(normalized) || RULES_QUESTION.test(normalized) || /[?؟]/u.test(normalized)) return false;
   return true;
+}
+
+/** A question about the plan («ليش هالمكان؟ وخلها ليلة السبت») changes it only when a change is asked for in so many words. */
+export function asksForChangeToo(text: string, prefs: InterpretedPrefs): boolean {
+  return hasPlanChange(prefs) && CHANGE_REQUEST.test(normalizeText(text));
 }
 
 /** An activity named as a rule topic does not by itself request an activity change. */

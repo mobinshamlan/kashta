@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyInterpretationGuards, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale } from "../src/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale, settleNight } from "../src/lib/interpretation";
 import type { InterpretedPrefs } from "../src/lib/schemas";
 
 const parsed: InterpretedPrefs = {
@@ -152,4 +152,48 @@ test("the start city comes only from where the user says they set out", () => {
   assert.equal(extractCity("نبي كشتة هالأسبوع"), null);
   // A city named without "من/في/from" is not taken as the start.
   assert.equal(extractCity("كشتة قريبة جدة؟"), null);
+});
+
+// Sunday 27 December 2026 to Saturday 2 January 2027.
+const NIGHTS = ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
+const THURSDAY = "2026-12-31", FRIDAY = "2027-01-01", SATURDAY = "2027-01-02";
+
+test("«ليلة الجمعة» is the Thursday evening, also beside a rules question and in common spellings", () => {
+  for (const text of [
+    "خلها ليلة الجمعة واحنا ستة", "كم غرامة الحطب؟ وخلها ليلة الجمعة واحنا ستة", "وخلها ليله الجمعه", "ليلة جمعة",
+    "لَيْلة الجُمعة", "ليلة يوم الجمعة", "نبي نطلع بليلة الجمعة",
+  ]) assert.equal(settleNight(text, FRIDAY, NIGHTS), THURSDAY, text);
+  assert.equal(settleNight("ليلة الجمعة", null, NIGHTS), THURSDAY);
+  for (const [text, night] of [["ليلة الاحد", SATURDAY], ["ليلة الإثنين", "2026-12-27"], ["ليلة الأثنين", "2026-12-27"], ["ليلة الثلاثا", "2026-12-28"], ["ليله الاربعا", "2026-12-29"], ["ليلة الأربعاء", "2026-12-29"], ["ليلة الخميس", "2026-12-30"], ["ليلة السبت", FRIDAY]])
+    assert.equal(settleNight(text, null, NIGHTS), night, text);
+});
+
+test("a day's own evening, a flexible week and dates we cannot forecast are kept apart", () => {
+  assert.equal(settleNight("يوم الجمعة", FRIDAY, NIGHTS), FRIDAY);
+  assert.equal(settleNight("Friday night, six of us", FRIDAY, NIGHTS), FRIDAY);
+  assert.equal(settleNight("هالأسبوع", "flexible", NIGHTS), "flexible");
+  assert.equal(settleNight("Friday", "2027-01-08", NIGHTS), null);
+});
+
+test("with two nights named, the one the user moves to wins", () => {
+  assert.equal(settleNight("غيرها من ليلة السبت إلى ليلة الجمعة", FRIDAY, NIGHTS), THURSDAY);
+  assert.equal(settleNight("غيرها من ليلة الجمعة لليلة السبت", SATURDAY, NIGHTS), FRIDAY);
+  assert.equal(settleNight("مو ليلة الجمعة، خلها ليلة السبت", FRIDAY, NIGHTS), FRIDAY);
+  assert.equal(settleNight("مو ليلة الجمعة، خلها يوم السبت", SATURDAY, NIGHTS), SATURDAY);
+});
+
+test("common spellings of a day keep the date, and a change beside a rules question is applied", () => {
+  for (const text of ["خلها ليلة الجمعه", "نطلع الإثنين", "نطلع الاربعا", "نطلع بكرا", "ليلة جمعة"])
+    assert.equal(applyInterpretationGuards(text, { date: THURSDAY }).prefs.date, THURSDAY, text);
+  for (const text of ["كم غرامة الحطب؟ وخلها ليلة الجمعة", "كم غرامة الحطب؟ وغير الموعد ليوم السبت", "خلينا نطلع الخميس، وكم غرامة الحطب؟"])
+    assert.equal(hasExplicitPlanChange(text, { date: THURSDAY }), true, text);
+  for (const text of ["هل الحطب غير مسموح ليلة الجمعة؟", "وين أحط الحطب ليلة الجمعة؟", "كم غرامة الحطب ليلة الجمعة؟"])
+    assert.equal(hasExplicitPlanChange(text, { date: THURSDAY }), false, text);
+});
+
+test("a question about the plan changes it only when a change is asked for", () => {
+  for (const text of ["ليش هالمكان؟ وخلها ليلة السبت", "Why this place? And make it Friday"])
+    assert.equal(asksForChangeToo(text, { date: FRIDAY }), true, text);
+  for (const text of ["ليش اخترت ليلة السبت؟", "Why did you pick Friday?", "كيف الجو ليلة الجمعة؟"])
+    assert.equal(asksForChangeToo(text, { date: FRIDAY }), false, text);
 });

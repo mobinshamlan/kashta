@@ -2,7 +2,7 @@ import { collectNumbers, extractJson, hasInternalKey, isGrounded, normaliseDigit
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
-import { applyInterpretationGuards, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale } from "@/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, settleNight } from "@/lib/interpretation";
 import { isRulesFollowUp, isRulesQuestion } from "@/lib/rag-answer";
 import { ragConfigured } from "@/lib/rag";
 import { answerRulesQuestion } from "@/lib/rules-assistant";
@@ -82,6 +82,9 @@ export async function POST(request: Request) {
     const prefs = guarded.prefs;
     // The planner writes its own summary from guarded settings; Llama's sentence may predate them.
     prefs.summary = null;
+    // Settled here so every reply that carries settings, also one that answers a question too, has the right night.
+    prefs.date = settleNight(parsed.data.text, prefs.date, nights);
+    if (prefs.priorities) prefs.priorities = [...new Set(prefs.priorities)];
     // Use the model's raw fields to identify a separate change. The guards may infer the activity
     // from a rules question like "Can I rent my camp?"; that mention alone must not change the plan.
     const hasSettings = hasPlanChange(result.data);
@@ -105,25 +108,16 @@ export async function POST(request: Request) {
         });
       }
     }
+    // «ليش هالمكان؟ وخلها ليلة السبت»: answer it, and pass the change along as well.
+    if (intent === "question" && !hasExplicitActivityChoice(parsed.data.text)) prefs.experience = null;
+    const change = intent === "question" && asksForChangeToo(parsed.data.text, prefs) ? { prefs, unsupported: guarded.unsupported } : {};
     if (intent === "redirect") {
       const redirect = result.data.redirect!;
       return privateJson({ redirect: inLanguage(redirect, lang) ? redirect : REDIRECT[lang] });
     }
     // "Why this place" is answered from the app's own reasons (the same ones the plan card shows), not prose.
-    if (intent === "question" && parsed.data.context && /(?:ليش|ليه|لماذا|\bwhy\b)/iu.test(parsed.data.text)) return privateJson({ answer: null, why: true });
-    if (intent === "question") return privateJson({ answer: await answer(parsed.data.text, lang, parsed.data.context ?? null) });
-
-    // Saudi usage: «ليلة الجمعة» is the night before Friday, i.e. the Thursday evening. Settle it from
-    // the text itself rather than trusting the model with the convention.
-    const laylat = parsed.data.text.match(/ليل(?:ة|ه)\s+(?:يوم\s+)?(الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت)/u);
-    if (laylat) {
-      const day = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"].indexOf(laylat[1].replace("الاحد", "الأحد").replace("الإثنين", "الاثنين").replace("الاربعاء", "الأربعاء"));
-      const eve = nights.find((d) => new Date(`${d}T12:00:00Z`).getUTCDay() === (day + 6) % 7);
-      if (day >= 0) prefs.date = eve ?? null;
-    }
-    // A date must be one of the seven nights we can forecast; anything else is discarded.
-    if (prefs.date && prefs.date !== "flexible" && !nights.includes(prefs.date)) prefs.date = null;
-    if (prefs.priorities) prefs.priorities = [...new Set(prefs.priorities)];
+    if (intent === "question" && parsed.data.context && /(?:ليش|ليه|لماذا|\bwhy\b)/iu.test(parsed.data.text)) return privateJson({ answer: null, why: true, ...change });
+    if (intent === "question") return privateJson({ answer: await answer(parsed.data.text, lang, parsed.data.context ?? null), ...change });
 
     return privateJson({ prefs, unsupported: guarded.unsupported, model: reply.model, provider: reply.provider });
   } catch (err) {
