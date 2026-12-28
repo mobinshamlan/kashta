@@ -1,9 +1,9 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { Star, Thermometer } from "lucide-react";
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import type { NightSummary, ScoreRow } from "@/lib/api-types";
-import type { NightPick } from "@/lib/reasons";
+import { tempValues, type NightPick } from "@/lib/reasons";
 import { getDestination } from "@/lib/destinations";
 import { formatNight, formatWeekday, formatWeekdayShort } from "@/lib/i18n";
 import { rating, type Rating } from "@/lib/score";
@@ -122,6 +122,8 @@ export function SevenNights({
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const sep = locale === "ar" ? "، " : ", ";
   const focusIndex = Math.max(0, nights.findIndex((n) => n.night === selected));
+  // Each rated night shows its pick's temperatures; the key below names them once.
+  const temps = nights.map((n) => (n.best ? tempValues(metricsFor(n.night)) : null));
 
   const onKey = (e: KeyboardEvent<HTMLOListElement>) => {
     const rtl = document.documentElement.dir === "rtl";
@@ -169,6 +171,7 @@ export function SevenNights({
               dict.rating[r],
               place,
               ...(limit ? [locale === "ar" ? `يحدّ منها: ${dict.factor[limit]}` : `held back by ${dict.factor[limit].toLowerCase()}`] : []),
+              ...(temps[i] ? [dict.reasons.detail.temp(temps[i]!)] : []),
               ...(moon ? [`${dict.detail.moon} ${dict.detail.moonLit(Math.round(moon.illumination * 100))}`] : []),
               ...(isBest ? [dict.home.sevenBest] : []),
             ]
@@ -233,6 +236,12 @@ export function SevenNights({
                 </span>
                 <span className="sky-dd num">{Number(night.slice(8))}</span>
                 <span className="sky-rt" data-r={best ? r : "unknown"}>{best ? dict.rating[r] : dict.home.sky.unscored}</span>
+                {temps[i] && (
+                  <span className="sky-tp num">
+                    <bdi dir="ltr">{temps[i]!.evening}°</bdi>
+                    {temps[i]!.coldest !== undefined && <><span className="sky-tp-sep">/</span><bdi dir="ltr">{temps[i]!.coldest}°</bdi></>}
+                  </span>
+                )}
               </span>
               <span className="sky-ring" aria-hidden />
             </button>
@@ -240,6 +249,12 @@ export function SevenNights({
         );
       })}
     </ol>
+    {temps.some(Boolean) && (
+      <p className="sky-tkey">
+        <Thermometer aria-hidden size={13} />
+        <span>{dict.home.sky.tempKey}</span>
+      </p>
+    )}
     </SkyBand>
   );
 }

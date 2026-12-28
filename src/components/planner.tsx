@@ -21,7 +21,7 @@ import { CityPicker } from "./city-picker";
 import { PlacesMap } from "./places-map";
 import { NightScene } from "./night-scene";
 import { NightWindow } from "./night-window";
-import { PlanRail } from "./plan-rail";
+import { PlanRail, StepKicker, nightBrief } from "./plan-rail";
 import { RecommendationCard, ReasonList } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
 import { ErrorState, FactorBars, RATING_COLOR, Skeleton } from "./ui";
@@ -342,9 +342,20 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     goTo(1);
   };
 
+  /** Open a step: its heading comes up under the rail and takes focus, so the change is felt and heard. */
   const goTo = (next: 1 | 2 | 3 | 4) => {
     setStep(next);
-    requestAnimationFrame(() => stepRef.current?.focus());
+    requestAnimationFrame(() => {
+      const head = stepRef.current;
+      if (!head) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Only move the page when the heading is out of view (or hidden under the rail).
+      const block = head.closest<HTMLElement>(".plan-step-head") ?? head;
+      const top = block.getBoundingClientRect().top;
+      const rail = document.querySelector(".plan-page .plan-rail")?.getBoundingClientRect().bottom ?? 0;
+      if (top < rail || top > window.innerHeight * 0.6) block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      head.focus({ preventScroll: true });
+    });
   };
   /** A new start city changes every drive, so the week is scored again; the night stays if it still can. */
   const changeCity = ({ city, origin }: { city: CityId; origin: LatLon | null }) => {
@@ -368,13 +379,6 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     { n: 3, label: t.steps.place, value: chosenDest?.name[locale] ?? "—" },
   ] as const;
   const stepTitle = { 1: t.activityTitle, 2: t.nightTitle, 3: t.placeTitle, 4: t.planReady }[step];
-  // What is already chosen, shown under the step counter so the context never has to be remembered.
-  const sep = " · ";
-  const context = [
-    step > 1 ? dict.experience[prefs.experience] : null,
-    step > 2 && chosenNight ? formatNight(chosenNight, locale, { short: true }) : null,
-    step > 3 && chosenDest ? chosenDest.name[locale] : null,
-  ].filter(Boolean).join(sep);
   // The helper: one visible, optional panel that follows the step. Steps 1–2 read a description
   // into the same settings this page offers; steps 3–4 explain the chosen place and night from the
   // server's own numbers. It never picks a place, changes a score or speaks for permits.
@@ -462,110 +466,108 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
           step={step}
           onStep={goTo}
           steps={[
-            { n: 1, label: t.steps.activity, value: STEPS[0].value, reachable: true },
-            { n: 2, label: t.steps.night, value: STEPS[1].value, reachable: true },
+            { n: 1, label: t.steps.activity, value: STEPS[0].value, brief: dict.experience[prefs.experience], reachable: true },
+            { n: 2, label: t.steps.night, value: STEPS[1].value, brief: chosenNight ? nightBrief(chosenNight, locale) : undefined, reachable: true },
             { n: 3, label: t.steps.place, value: STEPS[2].value, reachable: !!data },
             { n: 4, label: t.steps.plan, reachable: !!data && !!chosenRow },
           ]}
         />
-      <div className="plan-tools">
-        <button type="button" className="btn-quiet" aria-expanded={adjustOpen} aria-controls={panelId} onClick={() => setAdjustOpen((v) => !v)}>
-          <SlidersHorizontal aria-hidden size={16} />
-          {t.more}
-          <ChevronDown aria-hidden size={16} className={`transition-transform ${adjustOpen ? "rotate-180" : ""}`} />
-        </button>
-      </div>
 
-      <form id={panelId} hidden={!adjustOpen} onSubmit={onSubmit} noValidate className="adjust-panel mt-3 flex flex-col gap-7" aria-label={t.adjustTitle}>
-        <div>
-          <label htmlFor={`${formId}-drive`} className={`${legend} flex justify-between gap-4`}>
-            <span>
-              {t.driveLabel}
-              <AppliedTag on={applied.has("maxDriveHours")} label={t.applied} />
-            </span>
-            <span className="num">{approxHours(prefs.maxDriveHours, locale)}</span>
-          </label>
-          <input
-            id={`${formId}-drive`}
-            type="range"
-            min={DRIVE_MIN_HOURS}
-            max={DRIVE_MAX_HOURS}
-            step={0.5}
-            value={prefs.maxDriveHours}
-            aria-valuetext={approxHours(prefs.maxDriveHours, locale)}
-            onChange={(e) => update("maxDriveHours", Number(e.target.value))}
-            className="range h-11 w-full"
-          />
-          <p className="small muted">{t.driveFrom(startName(dict, prefs, { near: false }))}. {dict.common.estimateNote}.</p>
-        </div>
-
-        <details className="disclosure" open={applied.has("tempPref") || applied.has("windTolerance") || applied.has("priorities") || undefined}>
-          <summary>{t.more}</summary>
-          <div className="disclosure-body flex flex-col gap-7">
-            <fieldset>
-              <legend className={legend}>
-                {t.tempLabel}
-                <AppliedTag on={applied.has("tempPref")} label={t.applied} />
-              </legend>
-              <div className="grid grid-cols-3 gap-2">
-                {(["cool", "mild", "warm"] as const).map((x) => (
-                  <label key={x} className="choice justify-center">
-                    <input type="radio" name="temp" checked={prefs.tempPref === x} onChange={() => update("tempPref", x)} />
-                    {dict.temp[x]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className={legend}>
-                {t.windLabel}
-                <AppliedTag on={applied.has("windTolerance")} label={t.applied} />
-              </legend>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {(["low", "medium", "high"] as const).map((x) => (
-                  <label key={x} className="choice justify-center text-center">
-                    <input type="radio" name="wind" checked={prefs.windTolerance === x} onChange={() => update("windTolerance", x)} />
-                    {dict.wind[x]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset aria-describedby={`${formId}-priorities-hint`}>
-              <legend className={legend}>
-                {t.prioritiesLabel}
-                <AppliedTag on={applied.has("priorities")} label={t.applied} />
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {PRIORITY_OPTIONS.map((f) => {
-                  const on = prefs.priorities.includes(f);
-                  const full = !on && prefs.priorities.length >= 3;
-                  return (
-                    <label key={f} className={`choice ${full ? "opacity-50" : ""}`}>
-                      <input type="checkbox" checked={on} disabled={full} onChange={() => update("priorities", on ? prefs.priorities.filter((p) => p !== f) : [...prefs.priorities, f])} />
-                      {dict.factor[f]}
-                    </label>
-                  );
-                })}
-              </div>
-              <p id={`${formId}-priorities-hint`} className="small muted mt-3" role="status">{prefs.priorities.length === 3 ? t.prioritiesLimit : t.prioritiesCount(prefs.priorities.length)}</p>
-            </fieldset>
+      <div className="plan-step-top">
+        <div className="plan-step-head">
+          <div className="min-w-0">
+            <StepKicker n={step} label={[t.steps.activity, t.steps.night, t.steps.place, t.steps.plan][step - 1]} />
+            <h2 ref={stepRef} tabIndex={-1} className="sec-title mt-1 outline-none">{stepTitle}</h2>
           </div>
-        </details>
+          <button type="button" className="btn-quiet plan-tools-btn" aria-expanded={adjustOpen} aria-controls={panelId} onClick={() => setAdjustOpen((v) => !v)}>
+            <SlidersHorizontal aria-hidden size={16} />
+            <span className="plan-tools-text">{t.more}</span>
+            <ChevronDown aria-hidden size={16} className={`transition-transform ${adjustOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <form id={panelId} hidden={!adjustOpen} onSubmit={onSubmit} noValidate className="adjust-panel mt-4 flex flex-col gap-7" aria-label={t.adjustTitle}>
+          <div>
+            <label htmlFor={`${formId}-drive`} className={`${legend} flex justify-between gap-4`}>
+              <span>
+                {t.driveLabel}
+                <AppliedTag on={applied.has("maxDriveHours")} label={t.applied} />
+              </span>
+              <span className="num">{approxHours(prefs.maxDriveHours, locale)}</span>
+            </label>
+            <input
+              id={`${formId}-drive`}
+              type="range"
+              min={DRIVE_MIN_HOURS}
+              max={DRIVE_MAX_HOURS}
+              step={0.5}
+              value={prefs.maxDriveHours}
+              aria-valuetext={approxHours(prefs.maxDriveHours, locale)}
+              onChange={(e) => update("maxDriveHours", Number(e.target.value))}
+              className="range h-11 w-full"
+            />
+            <p className="small muted">{t.driveFrom(startName(dict, prefs, { near: false }))}. {dict.common.estimateNote}.</p>
+          </div>
 
-        <button type="submit" className="btn-main w-full sm:w-auto sm:self-start" disabled={busy}>
-          {busy ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : <Compass aria-hidden size={18} />}
-          {busy ? t.submitting : t.apply}
-        </button>
-      </form>
+          <details className="disclosure" open={applied.has("tempPref") || applied.has("windTolerance") || applied.has("priorities") || undefined}>
+            <summary>{t.more}</summary>
+            <div className="disclosure-body flex flex-col gap-7">
+              <fieldset>
+                <legend className={legend}>
+                  {t.tempLabel}
+                  <AppliedTag on={applied.has("tempPref")} label={t.applied} />
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["cool", "mild", "warm"] as const).map((x) => (
+                    <label key={x} className="choice justify-center">
+                      <input type="radio" name="temp" checked={prefs.tempPref === x} onChange={() => update("tempPref", x)} />
+                      {dict.temp[x]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className={legend}>
+                  {t.windLabel}
+                  <AppliedTag on={applied.has("windTolerance")} label={t.applied} />
+                </legend>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {(["low", "medium", "high"] as const).map((x) => (
+                    <label key={x} className="choice justify-center text-center">
+                      <input type="radio" name="wind" checked={prefs.windTolerance === x} onChange={() => update("windTolerance", x)} />
+                      {dict.wind[x]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset aria-describedby={`${formId}-priorities-hint`}>
+                <legend className={legend}>
+                  {t.prioritiesLabel}
+                  <AppliedTag on={applied.has("priorities")} label={t.applied} />
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {PRIORITY_OPTIONS.map((f) => {
+                    const on = prefs.priorities.includes(f);
+                    const full = !on && prefs.priorities.length >= 3;
+                    return (
+                      <label key={f} className={`choice ${full ? "opacity-50" : ""}`}>
+                        <input type="checkbox" checked={on} disabled={full} onChange={() => update("priorities", on ? prefs.priorities.filter((p) => p !== f) : [...prefs.priorities, f])} />
+                        {dict.factor[f]}
+                      </label>
+                    );
+                  })}
+                </div>
+                <p id={`${formId}-priorities-hint`} className="small muted mt-3" role="status">{prefs.priorities.length === 3 ? t.prioritiesLimit : t.prioritiesCount(prefs.priorities.length)}</p>
+              </fieldset>
+            </div>
+          </details>
 
-
+          <button type="submit" className="btn-main w-full sm:w-auto sm:self-start" disabled={busy}>
+            {busy ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : <Compass aria-hidden size={18} />}
+            {busy ? t.submitting : t.apply}
+          </button>
+        </form>
+      </div>
       <div ref={resultsRef} data-state={plan.s} className="planner-results min-w-0" aria-live="polite" aria-busy={busy}>
-        <p className="plan-step-kicker">
-          <span className="num">{t.stepOf(step, 4)}</span>
-          {context && <span className="text-star-2">{context}</span>}
-          {step > 1 && <button type="button" className="quiet-link" onClick={() => goTo((step - 1) as 1 | 2 | 3)}>{t.back}</button>}
-        </p>
-        <h2 ref={stepRef} tabIndex={-1} className="sec-title mt-1 outline-none">{stepTitle}</h2>
 
         {plan.s === "ok" && shareNotice?.nightOutsideCoverage && (
           <p role="status" className="notice small mt-3">{t.shareNightOutsideCoverage(formatNight(shareNotice.night, locale))}</p>
@@ -578,177 +580,180 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
         )}
         {plan.s === "ok" && plan.refreshError && <div role="status" className="mt-3"><p className="small muted mb-2">{dict.detail.refreshFailed}</p><ErrorState code={plan.refreshError} onRetry={() => submit(prefs)} /></div>}
 
-        {/* 1 · Activity: two scenes, not two paragraphs. */}
-        {step === 1 && (
-          <fieldset className="mt-6">
-            <legend className="sr-only">{t.activityTitle}</legend>
-            <div className="grid grid-cols-2 gap-3 md:gap-4">
-              {(["kashta", "stars"] as const).map((x) => (
-                <label key={x} className="mode-tile" data-mode={x}>
-                  <input type="radio" name="plan-activity" value={x} checked={prefs.experience === x} onChange={() => pickMode(x)} onClick={() => prefs.experience === x && goTo(2)} />
-                  <span className="mode-tile-art" aria-hidden><NightScene mode={x} tile /></span>
-                  <span className="mode-tile-text">
-                    <span className="mode-tile-name">
-                      {x === "kashta" ? <Flame aria-hidden size={18} /> : <Sparkles aria-hidden size={18} />}
-                      {dict.experience[x]}
+        {/* Each step arrives gently; the rail above already says which one it is. */}
+        <div key={step} className="plan-step-in">
+          {/* 1 · Activity: two scenes, not two paragraphs. */}
+          {step === 1 && (
+            <fieldset className="mt-6">
+              <legend className="sr-only">{t.activityTitle}</legend>
+              <div className="grid grid-cols-2 gap-3 md:gap-4">
+                {(["kashta", "stars"] as const).map((x) => (
+                  <label key={x} className="mode-tile" data-mode={x}>
+                    <input type="radio" name="plan-activity" value={x} checked={prefs.experience === x} onChange={() => pickMode(x)} onClick={() => prefs.experience === x && goTo(2)} />
+                    <span className="mode-tile-art" aria-hidden><NightScene mode={x} tile /></span>
+                    <span className="mode-tile-text">
+                      <span className="mode-tile-name">
+                        {x === "kashta" ? <Flame aria-hidden size={18} /> : <Sparkles aria-hidden size={18} />}
+                        {dict.experience[x]}
+                      </span>
                     </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <CityPicker className="mt-5" tone="sand" value={prefs.city} origin={prefs.origin} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
-            {/* The main way forward comes first; the helper is optional. */}
-            <div className="plan-actions">
-              <button type="button" className="btn-main" onClick={() => goTo(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
-              {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="quiet-link" onClick={() => goTo(4)}>{t.takeBest}</button>}
-            </div>
-            {helper}
-          </fieldset>
-        )}
+                  </label>
+                ))}
+              </div>
+              <CityPicker className="mt-5" tone="sand" value={prefs.city} origin={prefs.origin} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
+              {/* The main way forward comes first; the helper is optional. */}
+              <div className="plan-actions">
+                <button type="button" className="btn-main" onClick={() => goTo(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
+                {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="quiet-link" onClick={() => goTo(4)}>{t.takeBest}</button>}
+              </div>
+              {helper}
+            </fieldset>
+          )}
 
-        {step > 1 && !data && plan.s !== "error" && (
-          <div className="mt-6 grid gap-3" aria-hidden>
-            <p className="small muted flex items-center gap-2"><LoaderCircle aria-hidden size={16} className="animate-spin" />{dict.common.loading}</p>
-            {step === 2 ? <div className="sky-host plan-sky"><SevenNightsLoading mode={prefs.experience} /></div> : <Skeleton className="h-44 !rounded-[18px]" />}
-          </div>
-        )}
-        {step > 1 && plan.s === "error" && <ErrorState className="mt-6" code={plan.code} onRetry={() => submit(prefs)} />}
-        {step > 1 && data && data.considered.length === 0 && (
-          <NoneInRange prefs={plan.s === "ok" ? plan.prefs : prefs} currentPrefs={prefs} onAdjustDrive={(maxDriveHours) => {
-            const next = { ...prefs, maxDriveHours };
-            update("maxDriveHours", maxDriveHours);
-            void submit(next);
-          }} />
-        )}
-
-        {/* 2 · Night: the week as bars; numbers only for the chosen night's pick. */}
-        {step === 2 && data && data.considered.length > 0 && (
-          <div className="mt-6">
-            {/* The same sky as the homepage, edge to edge: one window per night. */}
-            <div className="sky-host plan-sky">
-              <SevenNights mode={prefs.experience} nights={perNight} metricsFor={metricsFor} selected={chosenNight} bestNight={bestNight && rating(perNight.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null} onSelect={(n) => { setNight(n); setSelected(null); }} />
+          {step > 1 && !data && plan.s !== "error" && (
+            <div className="mt-6 grid gap-3" aria-hidden>
+              <p className="small muted flex items-center gap-2"><LoaderCircle aria-hidden size={16} className="animate-spin" />{dict.common.loading}</p>
+              {step === 2 ? <div className="sky-host plan-sky"><SevenNightsLoading mode={prefs.experience} /></div> : <Skeleton className="h-44 !rounded-[18px]" />}
             </div>
-            {chosenNight && <p className="plan-chosen">{formatNight(chosenNight, locale)}{pickForNight && <span className="muted"> · {getDestination(pickForNight.slug)?.name[locale]} · {dict.rating[rating(pickForNight.score)]}</span>}</p>}
-            {/* Same legend as the homepage: what "incomplete" means. */}
-            <WeekLegend className="sky-missing" nights={perNight} />
-            {!data.airQuality.available && <p className="small muted mt-3">{t.airDown}</p>}
-            <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => goTo(3) } : undefined} />
-            {helper}
-            <details className="disclosure mt-8">
-              <summary>{t.matrixToggle}</summary>
-              <Matrix data={data} selected={selected} onSelect={(k) => { setSelected(k); setNight(k.split("|")[1]); }} />
-            </details>
-          </div>
-        )}
+          )}
+          {step > 1 && plan.s === "error" && <ErrorState className="mt-6" code={plan.code} onRetry={() => submit(prefs)} />}
+          {step > 1 && data && data.considered.length === 0 && (
+            <NoneInRange prefs={plan.s === "ok" ? plan.prefs : prefs} currentPrefs={prefs} onAdjustDrive={(maxDriveHours) => {
+              const next = { ...prefs, maxDriveHours };
+              update("maxDriveHours", maxDriveHours);
+              void submit(next);
+            }} />
+          )}
 
-        {/* 3 · Place: a short set, one reason each; details and map on request. */}
-        {step === 3 && data && data.considered.length > 0 && (
-          <div className="mt-6">
-            {nightRows.length === 0 && <p className="state-card">{dict.home.placesNone}</p>}
-            {nightRows.length > 0 && (
-              <fieldset>
-                <legend className="sr-only">{t.placeTitle}</legend>
-                <div className="grid gap-2 md:grid-cols-2">
-                  {placeRows.map((r) => {
-                    const d = getDestination(r.slug)!;
-                    const rt = rating(r.score);
-                    const on = chosenRow?.slug === r.slug;
-                    const reason = nightReasons(r, data.metrics[`${r.slug}|${r.date}`], 1);
-                    return (
-                      <label key={r.slug} className="place-option !items-start">
-                        <input type="radio" name="plan-place" value={r.slug} checked={on} onChange={() => setSelected(`${r.slug}|${r.date}`)} />
-                        <span className="place-num num" aria-hidden data-rating={rt}>{placeRank(r.slug)}</span>
-                        <span className="min-w-0">
-                          <span className="place-option-name">
-                            {d.name[locale]}
-                            {pickForNight?.slug === r.slug && <span className="tag tag--accent">{dict.home.bestForNight}</span>}
+          {/* 2 · Night: the week as bars; numbers only for the chosen night's pick. */}
+          {step === 2 && data && data.considered.length > 0 && (
+            <div className="mt-6">
+              {/* The same sky as the homepage, edge to edge: one window per night. */}
+              <div className="sky-host plan-sky">
+                <SevenNights mode={prefs.experience} nights={perNight} metricsFor={metricsFor} selected={chosenNight} bestNight={bestNight && rating(perNight.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null} onSelect={(n) => { setNight(n); setSelected(null); }} />
+              </div>
+              {chosenNight && <p className="plan-chosen">{formatNight(chosenNight, locale)}{pickForNight && <span className="muted"> · {getDestination(pickForNight.slug)?.name[locale]} · {dict.rating[rating(pickForNight.score)]}</span>}</p>}
+              {/* Same legend as the homepage: what "incomplete" means. */}
+              <WeekLegend className="sky-missing" nights={perNight} />
+              {!data.airQuality.available && <p className="small muted mt-3">{t.airDown}</p>}
+              <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => goTo(3) } : undefined} />
+              {helper}
+              <details className="disclosure mt-8">
+                <summary>{t.matrixToggle}</summary>
+                <Matrix data={data} selected={selected} onSelect={(k) => { setSelected(k); setNight(k.split("|")[1]); }} />
+              </details>
+            </div>
+          )}
+
+          {/* 3 · Place: a short set, one reason each; details and map on request. */}
+          {step === 3 && data && data.considered.length > 0 && (
+            <div className="mt-6">
+              {nightRows.length === 0 && <p className="state-card">{dict.home.placesNone}</p>}
+              {nightRows.length > 0 && (
+                <fieldset>
+                  <legend className="sr-only">{t.placeTitle}</legend>
+                  <div className="grid gap-2 md:grid-cols-2">
+                    {placeRows.map((r) => {
+                      const d = getDestination(r.slug)!;
+                      const rt = rating(r.score);
+                      const on = chosenRow?.slug === r.slug;
+                      const reason = nightReasons(r, data.metrics[`${r.slug}|${r.date}`], 1);
+                      return (
+                        <label key={r.slug} className="place-option !items-start">
+                          <input type="radio" name="plan-place" value={r.slug} checked={on} onChange={() => setSelected(`${r.slug}|${r.date}`)} />
+                          <span className="place-num num" aria-hidden data-rating={rt}>{placeRank(r.slug)}</span>
+                          <span className="min-w-0">
+                            <span className="place-option-name">
+                              {d.name[locale]}
+                              {pickForNight?.slug === r.slug && <span className="tag tag--accent">{dict.home.bestForNight}</span>}
+                            </span>
+                            <ReasonList className="small mt-2" reasons={reason} />
+                            <span className="small muted mt-2 flex flex-wrap gap-x-3">
+                              <span title={dict.common.estimateNote}><bdi className="num">{approxHours(estimateDrive(d, startOf(prefs)).hours, locale)}</bdi></span>
+                              <span>{dict.permit.short[d.permit.status]}</span>
+                            </span>
                           </span>
-                          <ReasonList className="small mt-2" reasons={reason} />
-                          <span className="small muted mt-2 flex flex-wrap gap-x-3">
-                            <span title={dict.common.estimateNote}><bdi className="num">{approxHours(estimateDrive(d, startOf(prefs)).hours, locale)}</bdi></span>
-                            <span>{dict.permit.short[d.permit.status]}</span>
-                          </span>
-                        </span>
-                        <span className="rec-rating" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
-            {chosenRow && (
-              <details className="disclosure mt-6">
-                <summary>{dict.home.nightDetails}: {chosenDest?.name[locale]}</summary>
-                <div className="disclosure-body grid gap-5 md:grid-cols-2" data-mode={prefs.experience}>
-                  {chosenDest && hoursFor(chosenRow) && <NightWindow date={chosenRow.date} lat={chosenDest.lat} lon={chosenDest.lon} hours={hoursFor(chosenRow)!} mode={prefs.experience} />}
-                  <ul className="grid content-start gap-2">
-                    {modeFacts(prefs.experience, data.metrics[`${chosenRow.slug}|${chosenRow.date}`], locale).map((f) => (
-                      <li key={f.label} className="flex justify-between gap-4"><span className="muted">{f.label}</span><bdi className="num font-medium">{f.value}</bdi></li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            )}
-            {nightRows.length > 0 && (
-              <details className="disclosure">
-                <summary>{t.onMap}</summary>
-                <div className="disclosure-body">
-                  <PlacesMap
-                    city={prefs.city}
-                    start={prefs.origin}
-                    mode={prefs.experience}
-                    scores={Object.fromEntries(nightRows.map((r) => [r.slug, r.score]))}
-                    numbered={placeRows.map((r) => r.slug)}
-                    ranks={Object.fromEntries(placeRows.map((r) => [r.slug, placeRank(r.slug)]))}
-                    selected={chosenRow?.slug ?? null}
-                    hovered={mapHover}
-                    onSelect={(slug) => chosenNight && setSelected(`${slug}|${chosenNight}`)}
-                    onHover={setMapHover}
-                    label={t.onMap}
-                  />
-                </div>
-              </details>
-            )}
-            <StepNav onBack={() => goTo(2)} backLabel={t.back} next={chosenRow ? { label: t.toPlan, onClick: () => { setSelected(`${chosenRow.slug}|${chosenRow.date}`); goTo(4); } } : undefined} />
-            {helper}
-          </div>
-        )}
-
-        {/* 4 · Plan: the answer, the next action, and the rest folded away. */}
-        {step === 4 && data && chosenRow && chosenDest && (
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
-            <RecommendationCard
-              city={prefs.city}
-              origin={prefs.origin}
-              row={chosenRow}
-              metrics={data.metrics[`${chosenRow.slug}|${chosenRow.date}`]}
-              experience={prefs.experience}
-              kicker={dict.experience[prefs.experience]}
-              hours={hoursFor(chosenRow)}
-              actions={
-                <>
-                  <Link href={`${placeHref(chosenRow)}#checklist-heading`} className="btn btn-accent">
-                    {dict.home.openFull}
-                    <ArrowUpLeft aria-hidden size={18} className="direction-arrow" />
-                  </Link>
-                  <SharePlanButton slug={chosenRow.slug} night={chosenRow.date} prefs={prefs} dark />
-                </>
-              }
-            />
-            <div className="min-w-0">
-              <details className="disclosure">
-                <summary>{t.scoreBreakdown}</summary>
-                <div className="disclosure-body">
-                  {chosenRow.assessment === "incomplete" && <p className="notice small mb-4">{t.incompleteNote} {chosenRow.missing.map((m) => dict.factor[m]).join(locale === "ar" ? "، " : ", ")}</p>}
-                  <FactorBars factors={chosenRow.factors} dealbreakers={chosenRow.dealbreakers} />
-                </div>
-              </details>
-              <div className="mt-6">{helper}</div>
-              <button type="button" className="quiet-link mt-4" onClick={startOver}>{dict.home.startOver}</button>
+                          <span className="rec-rating" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+              {chosenRow && (
+                <details className="disclosure mt-6">
+                  <summary>{dict.home.nightDetails}: {chosenDest?.name[locale]}</summary>
+                  <div className="disclosure-body grid gap-5 md:grid-cols-2" data-mode={prefs.experience}>
+                    {chosenDest && hoursFor(chosenRow) && <NightWindow date={chosenRow.date} lat={chosenDest.lat} lon={chosenDest.lon} hours={hoursFor(chosenRow)!} mode={prefs.experience} />}
+                    <ul className="grid content-start gap-2">
+                      {modeFacts(prefs.experience, data.metrics[`${chosenRow.slug}|${chosenRow.date}`], locale).map((f) => (
+                        <li key={f.label} className="flex justify-between gap-4"><span className="muted">{f.label}</span><bdi className="num font-medium">{f.value}</bdi></li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              )}
+              {nightRows.length > 0 && (
+                <details className="disclosure">
+                  <summary>{t.onMap}</summary>
+                  <div className="disclosure-body">
+                    <PlacesMap
+                      city={prefs.city}
+                      start={prefs.origin}
+                      mode={prefs.experience}
+                      scores={Object.fromEntries(nightRows.map((r) => [r.slug, r.score]))}
+                      numbered={placeRows.map((r) => r.slug)}
+                      ranks={Object.fromEntries(placeRows.map((r) => [r.slug, placeRank(r.slug)]))}
+                      selected={chosenRow?.slug ?? null}
+                      hovered={mapHover}
+                      onSelect={(slug) => chosenNight && setSelected(`${slug}|${chosenNight}`)}
+                      onHover={setMapHover}
+                      label={t.onMap}
+                    />
+                  </div>
+                </details>
+              )}
+              <StepNav onBack={() => goTo(2)} backLabel={t.back} next={chosenRow ? { label: t.toPlan, onClick: () => { setSelected(`${chosenRow.slug}|${chosenRow.date}`); goTo(4); } } : undefined} />
+              {helper}
             </div>
-          </div>
-        )}
-        {step === 4 && data && !chosenRow && data.considered.length > 0 && <p className="state-card mt-6">{dict.home.placesNone}</p>}
+          )}
+
+          {/* 4 · Plan: the answer, the next action, and the rest folded away. */}
+          {step === 4 && data && chosenRow && chosenDest && (
+            <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
+              <RecommendationCard
+                city={prefs.city}
+                origin={prefs.origin}
+                row={chosenRow}
+                metrics={data.metrics[`${chosenRow.slug}|${chosenRow.date}`]}
+                experience={prefs.experience}
+                kicker={dict.experience[prefs.experience]}
+                hours={hoursFor(chosenRow)}
+                actions={
+                  <>
+                    <Link href={`${placeHref(chosenRow)}#checklist-heading`} className="btn btn-accent">
+                      {dict.home.openFull}
+                      <ArrowUpLeft aria-hidden size={18} className="direction-arrow" />
+                    </Link>
+                    <SharePlanButton slug={chosenRow.slug} night={chosenRow.date} prefs={prefs} dark />
+                  </>
+                }
+              />
+              <div className="min-w-0">
+                <details className="disclosure">
+                  <summary>{t.scoreBreakdown}</summary>
+                  <div className="disclosure-body">
+                    {chosenRow.assessment === "incomplete" && <p className="notice small mb-4">{t.incompleteNote} {chosenRow.missing.map((m) => dict.factor[m]).join(locale === "ar" ? "، " : ", ")}</p>}
+                    <FactorBars factors={chosenRow.factors} dealbreakers={chosenRow.dealbreakers} />
+                  </div>
+                </details>
+                <div className="mt-6">{helper}</div>
+                <button type="button" className="quiet-link mt-4" onClick={startOver}>{dict.home.startOver}</button>
+              </div>
+            </div>
+          )}
+          {step === 4 && data && !chosenRow && data.considered.length > 0 && <p className="state-card mt-6">{dict.home.placesNone}</p>}
+        </div>
 
         {data && (
           <p className="small mt-10 text-star-3">
