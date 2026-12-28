@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, LoaderCircle, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { ChevronDown, ExternalLink, MessageCircle, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
@@ -298,30 +298,31 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
           <div className="chat-msg chat-msg--bot"><p>{t.hello}</p></div>
           {msgs.map((m) => (m.from === "user" ? (
             <div key={m.id} className="chat-msg chat-msg--user"><p dir="auto">{m.text}</p></div>
+          ) : m.kind === "set" ? (
+            // A change to the settings is the app's own notice, not a reply: it sits apart as a small card.
+            <div key={m.id} className="chat-notice" role="status">
+              <p className="chat-notice-title"><SlidersHorizontal aria-hidden size={15} />{t.changed}</p>
+              <ul className="chat-chips mt-1.5">{m.changed.map((c) => <li key={c}>{c}</li>)}</ul>
+              {m.notes.map((n) => <p key={n} className="small muted mt-1.5">{n}</p>)}
+            </div>
+          ) : m.kind === "error" ? (
+            <ErrorState key={m.id} code={m.code} className="chat-error" onRetry={m.retry ? () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void send(m.retry!); } : () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void explain(); }} />
           ) : (
             <div key={m.id} className="chat-msg chat-msg--bot">
               {m.kind === "text" && <><p dir="auto">{m.text}</p>{m.notes?.map((n) => <p key={n} className="small muted mt-1">{n}</p>)}</>}
               {m.kind === "answer" && <AnswerMsg text={m.text} why={m.why} slug={m.slug} date={m.date} sources={m.sources} plan={data} />}
-              {m.kind === "set" && (
-                <>
-                  <p className="font-medium">{t.changed}</p>
-                  <ul className="chat-chips mt-1.5">{m.changed.map((c) => <li key={c}>{c}</li>)}</ul>
-                  {m.notes.map((n) => <p key={n} className="small muted mt-1.5">{n}</p>)}
-                </>
-              )}
               {m.kind === "result" && <ResultMsg slug={m.slug} date={m.date} current={chosen?.slug === m.slug && chosen.date === m.date} data={data} onUse={onUse} onPick={onPick} />}
               {m.kind === "explain" && <ExplainMsg slug={m.slug} date={m.date} data={m.data} plan={data} />}
-              {m.kind === "error" && <ErrorState code={m.code} className="!bg-transparent !p-0" onRetry={m.retry ? () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void send(m.retry!); } : () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void explain(); }} />}
             </div>
           )))}
           {busy && (
-            <div className="chat-msg chat-msg--bot" aria-busy="true">
-              <p className="flex items-center gap-2 muted"><LoaderCircle aria-hidden size={15} className="animate-spin" />{t.thinking}</p>
+            <div className="chat-msg chat-msg--bot chat-thinking" aria-busy="true">
+              <p><span className="chat-dots" aria-hidden><i /><i /><i /></span>{t.thinking}</p>
             </div>
           )}
         </div>
 
-        {ai === false && <p className="small px-4 pb-2 text-[#f2b8a4]">{dict.errors.ai_not_configured}</p>}
+        {ai === false && <p className="notice small mx-4 mb-2">{dict.errors.ai_not_configured}</p>}
 
         <div className="trip-chat-foot">
           <div className="trip-chat-examples" role="group" aria-label={t.examplesLabel}>

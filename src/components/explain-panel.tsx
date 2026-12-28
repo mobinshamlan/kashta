@@ -101,7 +101,7 @@ function ExplainPanelContent({
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
-          className={compact ? "helper-chip helper-ask" : "btn"}
+          className={compact ? "helper-chip helper-ask" : "btn-quiet"}
           onClick={run}
           disabled={ai !== true || state.s === "loading"}
           aria-describedby={ai === false ? `ai-off-${slug}` : undefined}
@@ -135,9 +135,9 @@ function ExplanationView({ data, dark, locale, city, compact = false }: { data: 
   const muted = dark ? "text-star-2" : "text-ink-2";
   const alt = e.alternative ? getDestination(e.alternative.slug) : undefined;
   return (
-    <article className={`${compact ? "mt-4 rounded-xl p-4" : "mt-6 p-6"} ${dark ? "bg-night-2" : "bg-sand-2"}`} lang={locale}>
-      <h3 className={compact ? "font-medium" : "lead font-light"}>{dict.plan.explainTitle}</h3>
-      {e.summary && <p className={`${compact ? "mt-2" : "lead mt-3"} max-w-[56ch]`}>{e.summary}</p>}
+    <article className={`helper-result ${compact ? "mt-4" : "mt-6"}`} lang={locale}>
+      <h3 className="font-medium">{dict.plan.explainTitle}</h3>
+      {e.summary && <p className="mt-2 max-w-[56ch]">{e.summary}</p>}
       <div className={`${compact ? "mt-4 grid gap-4" : "mt-6 grid gap-6 md:grid-cols-2"}`}>
         <ExplainList title={dict.plan.reasons} items={e.reasons} />
         <ExplainList title={dict.plan.cautions} items={e.cautions} />

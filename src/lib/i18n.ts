@@ -835,7 +835,7 @@ const en: Dict = {
       legend: { kashta: "Comparing wind, temperature and rain", stars: "Comparing cloud, moon and dust" },
       label: "The next seven nights, choose one",
       goBest: "Go to the best night",
-      unscored: "Incomplete",
+      unscored: "Unrated",
     },
     rules: {
       eyebrow: "Rules assistant",

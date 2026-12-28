@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { RotateCcw } from "lucide-react";
 import { useI18n } from "@/components/locale-provider";
+import { LoneNight } from "@/components/ui";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { dict } = useI18n();
@@ -9,9 +11,11 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     console.error(error);
   }, [error]);
   return (
-    <div className="frame flex min-h-[60svh] flex-col justify-center py-20" role="alert">
-      <h1 className="head max-w-[18ch]">{dict.errors.internal}</h1>
-      <button type="button" className="btn mt-8 self-start" onClick={reset}>
+    <div className="frame quiet-page" role="alert">
+      <LoneNight />
+      <h1 className="page-title">{dict.errors.internal}</h1>
+      <button type="button" className="btn-main" onClick={reset}>
+        <RotateCcw aria-hidden size={18} />
         {dict.common.retry}
       </button>
     </div>

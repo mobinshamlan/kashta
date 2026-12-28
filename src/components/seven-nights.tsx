@@ -104,6 +104,7 @@ export function SevenNights({
   bestNight,
   onSelect,
   mode,
+  selectAll = false,
 }: {
   nights: NightPick[];
   /** The forecast summary behind each night's pick. */
@@ -114,6 +115,8 @@ export function SevenNights({
   bestNight: string | null;
   onSelect: (night: string) => void;
   mode: Experience;
+  /** Let unscored nights be chosen too (a place page still has their hourly forecast to show). */
+  selectAll?: boolean;
 }) {
   const { locale, dict } = useI18n();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -133,7 +136,7 @@ export function SevenNights({
     e.preventDefault();
     refs.current[next]?.focus();
     const n = nights[next];
-    if (n?.best) onSelect(n.night);
+    if (n && (n.best || selectAll)) onSelect(n.night);
   };
 
   return (
@@ -182,9 +185,9 @@ export function SevenNights({
               aria-pressed={isSel}
               aria-label={`${formatNight(night, locale)}: ${parts.join(sep)}`}
               // Unscored nights stay focusable so their label (what's missing) can be read.
-              aria-disabled={!best || undefined}
+              aria-disabled={(!best && !selectAll) || undefined}
               tabIndex={i === focusIndex ? 0 : -1}
-              onClick={() => best && onSelect(night)}
+              onClick={() => (best || selectAll) && onSelect(night)}
             >
               <span className="sky-window" aria-hidden style={{ "--veil": cloud === null ? 0 : Math.min(0.6, cloud / 140) } as CSSProperties}>
                 <span className="sky-beam" />

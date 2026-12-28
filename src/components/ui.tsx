@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { CircleAlert, RotateCcw } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { ClientErrorCode } from "@/lib/client-api";
 import { rating, type Rating } from "@/lib/score";
@@ -12,7 +12,7 @@ export function CoverageNotice({ nights }: { nights: string[] }) {
   const { locale, dict } = useI18n();
   const dates = [...new Set(nights)];
   if (!dates.length) return null;
-  return <p className="coverage-notice small my-4 border-s-2 border-olive ps-3 text-ink-2">{dict.plan.coverageNotice(dates.map(date => formatDayMonth(date, locale)).join(locale === "ar" ? "، " : ", "))}</p>;
+  return <p className="notice small mt-3">{dict.plan.coverageNotice(dates.map(date => formatDayMonth(date, locale)).join(locale === "ar" ? "، " : ", "))}</p>;
 }
 
 export const RATING_COLOR: Record<Rating, string> = {
@@ -34,11 +34,11 @@ export function ErrorState({
 }) {
   const { dict } = useI18n();
   return (
-    <div role="alert" className={`flex flex-wrap items-center gap-4 bg-sand-2 p-5 ${className}`}>
-      <p className="flex-1 basis-60">{dict.errors[code] ?? dict.errors.internal}</p>
+    <div role="alert" className={`state-card ${className}`}>
+      <p><CircleAlert aria-hidden size={18} /><span>{dict.errors[code] ?? dict.errors.internal}</span></p>
       {onRetry && (
         <button type="button" className="btn-quiet" onClick={onRetry}>
-          <RotateCcw aria-hidden size={18} />
+          <RotateCcw aria-hidden size={16} />
           {dict.common.retry}
         </button>
       )}
@@ -80,41 +80,41 @@ export function FactorBars({
   dark?: boolean;
 }) {
   const { locale, dict } = useI18n();
-  const track = dark ? "bg-night-3" : "bg-sand-3";
-  const fill = dark ? "bg-star" : "bg-ink";
+  const track = dark ? "bg-night-3" : "bg-white/[0.06]";
+  const fill = dark ? "bg-star" : "bg-star-2";
   return (
     <div>
     <ul className="flex flex-col gap-4">
       {factors.map((f) => (
         <li key={f.factor}>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-medium">
+            <span>
               {dict.factor[f.factor]}
               {dealbreakers.includes(f.factor) && (
-                <span className="ms-2 small font-medium text-poor" style={dark ? { color: "#f0a08a" } : undefined}>
+                <span className="ms-2 small text-caution">
                   {dict.plan.dealbreaker}
                 </span>
               )}
             </span>
-            <span className={`small num ${dark ? "text-star-2" : "text-ink-2"}`} dir="ltr">
+            <span className="small num muted" dir="ltr">
               {f.value === null ? "—" : locale === "ar" ? f.value.replaceAll("km/h", "كم/س").replaceAll("°C", "°").replaceAll("μg/m³", "ميكروغرام/م³") : f.value}
             </span>
           </div>
           <div className="mt-1.5 flex items-center gap-3">
-            <div className={`h-2 flex-1 ${track}`} aria-hidden>
-              {f.score !== null && <div key={f.score} className={`factor-fill h-full ${fill}`} style={{ width: `${f.score}%` }} />}
+            <div className={`h-1.5 flex-1 overflow-hidden rounded-full ${track}`} aria-hidden>
+              {f.score !== null && <div key={f.score} className={`factor-fill h-full rounded-full ${fill}`} style={{ width: `${f.score}%` }} />}
             </div>
-            <span className="small num min-w-16 whitespace-nowrap text-end">
+            <span className="small num muted min-w-16 whitespace-nowrap text-end">
               {f.score === null ? dict.plan.missing : `${f.score}/100`}
             </span>
           </div>
         </li>
       ))}
     </ul>
-    <details className="small mt-5 border-t border-current/20 pt-3">
-      <summary className="min-h-11 py-2 font-medium">{dict.plan.weightDetails}</summary>
-      <ul className={`mt-3 space-y-3 ${dark ? "text-star-2" : "text-ink-2"}`}>
-        {factors.map(factor => <li key={factor.factor}><span className="font-medium">{dict.factor[factor.factor]} · {Math.round(factor.weight * 100)}%</span><p>{dict.factorHint[factor.factor]}</p></li>)}
+    <details className="small mt-5 border-t border-line pt-1">
+      <summary className="quiet-link">{dict.plan.weightDetails}</summary>
+      <ul className="mt-2 space-y-3 text-star-2">
+        {factors.map(factor => <li key={factor.factor}><span className="text-star">{dict.factor[factor.factor]} · <bdi className="num">{Math.round(factor.weight * 100)}%</bdi></span><p>{dict.factorHint[factor.factor]}</p></li>)}
       </ul>
     </details>
     </div>
@@ -133,12 +133,24 @@ export function MoonGlyph({ illumination, waxing, size = 40 }: { illumination: n
   const d = `M ${r} 0 A ${r} ${r} 0 0 ${sweepOuter} ${r} ${2 * r} A ${k} ${r} 0 0 ${sweepInner} ${r} 0 Z`;
   return (
     <svg width={size} height={size} viewBox="-2 -2 44 44" aria-hidden className="shrink-0">
-      <circle cx={r} cy={r} r={r} fill="#3a3f48" />
-      {illumination > 0.02 && <path d={d} fill="#e8e7e4" />}
+      <circle cx={r} cy={r} r={r} fill="rgb(239 230 214 / 12%)" />
+      {illumination > 0.02 && <path d={d} fill="#f3ead6" />}
     </svg>
   );
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div aria-hidden className={`skeleton ${className}`} />;
+}
+
+/** A quiet night for pages with nothing to show: one star over a dune and an empty, dashed window. */
+export function LoneNight() {
+  return (
+    <svg className="lone-night" viewBox="0 0 240 120" aria-hidden focusable="false">
+      <rect x="92" y="14" width="56" height="78" rx="14" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="4 5" />
+      <circle className="lone-night-star" cx="120" cy="40" r="2.6" fill="var(--accent, #ef9152)" />
+      <path d="M0 104 C 60 84, 110 86, 150 96 S 220 108, 240 100 L 240 120 L 0 120 Z" fill="currentColor" fillOpacity="0.07" />
+      <path d="M0 104 C 60 84, 110 86, 150 96 S 220 108, 240 100" fill="none" stroke="currentColor" strokeOpacity="0.22" />
+    </svg>
+  );
 }

@@ -22,7 +22,7 @@ import { NightScene } from "./night-scene";
 import { NightWindow } from "./night-window";
 import { PlanRail } from "./plan-rail";
 import { RecommendationCard, ReasonList } from "./recommendation-card";
-import { SevenNights, WeekLegend } from "./seven-nights";
+import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
 import { ErrorState, FactorBars, RATING_COLOR, Skeleton } from "./ui";
 
 type Field = keyof PlanPrefs;
@@ -52,6 +52,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
   const { locale, dict } = useI18n();
   const t = dict.plan;
   const ai = useAiStatus();
+  const Forward = locale === "ar" ? ChevronLeft : ChevronRight;
   const formId = useId();
 
   const [prefs, setPrefs] = useState<PlanPrefs>(initialShare?.prefs ?? DEFAULT_PREFS);
@@ -378,15 +379,15 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
   const explainStep = step >= 3;
   const samples = step === 2 ? h.prompts.night : h.prompts.activity;
   const helper = (
-    <aside className="trip-helper mt-6" data-mode={prefs.experience} aria-labelledby={helperId}>
+    <aside className="trip-helper" data-mode={prefs.experience} aria-labelledby={helperId}>
       <div className="flex items-center gap-3">
         <span className="helper-mark" aria-hidden />
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold" id={helperId}>{h.name}</span>
-            <span className="trip-helper-tag">{h.optional}</span>
+            <span className="trip-helper-name" id={helperId}>{h.name}</span>
+            <span className="tag">{h.optional}</span>
           </p>
-          <p className="small text-ink-2">{explainStep ? (step === 3 ? h.explainPlace : h.explainPlan) : h.describeWhatFull}</p>
+          <p className="small muted">{explainStep ? (step === 3 ? h.explainPlace : h.explainPlan) : h.describeWhatFull}</p>
         </div>
       </div>
       {explainStep ? (
@@ -394,8 +395,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
           <div className="mt-3">
             {resultSettingsMatch
               ? <ExplainPanel compact label={step === 3 ? h.askPlace : h.askPlan} slug={chosenRow.slug} date={chosenRow.date} prefs={prefs} forecastKey={JSON.stringify([data.forecastFetchedAt, data.metrics[`${chosenRow.slug}|${chosenRow.date}`]])} />
-              : <p className="small text-ink-2">{t.explainNeedsPlan}</p>}
-            <p className="small mt-3 text-ink-2">{h.limitExplain}</p>
+              : <p className="small muted">{t.explainNeedsPlan}</p>}
+            <p className="small muted mt-3">{h.limitExplain}</p>
           </div>
         ) : null
       ) : (
@@ -411,38 +412,38 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
             onChange={(e) => { setText(e.target.value); setInterpretReply(null); setUnderstood(null); }}
             aria-invalid={interpret.s === "error" && interpret.code === "invalid_input"}
           />
-          <p className="small mt-2 text-ink-2">{h.try}</p>
-          <div className="mt-1 flex flex-wrap gap-2">
+          <p className="small muted mt-3">{h.try}</p>
+          <div className="chips !mt-1">
             {samples.map((sample) => (
-              <button key={sample} type="button" className="helper-chip" onClick={() => setText(sample)}>{sample}</button>
+              <button key={sample} type="button" className="chip" aria-pressed={text === sample} onClick={() => setText(sample)}>{sample}</button>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-1 flex flex-wrap items-center gap-3">
             <button type="button" className="btn-quiet" onClick={runInterpret} disabled={ai !== true || interpret.s === "loading" || text.trim().length === 0}>
               {interpret.s === "loading" ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : <Wand2 aria-hidden size={18} />}
               {interpret.s === "loading" ? t.describing : h.submit}
             </button>
           </div>
-          {ai === false && <p className="small mt-3 text-ink-2">{dict.errors.ai_not_configured}</p>}
+          {ai === false && <p className="small muted mt-3">{dict.errors.ai_not_configured}</p>}
           <div aria-live="polite">
             {interpret.s === "error" && <ErrorState className="mt-4" code={interpret.code} />}
-            {interpretReply && <p role="status" className="small mt-3 rounded-xl bg-sand-2 p-3">{interpretReply}</p>}
+            {interpretReply && <p role="status" className="helper-result small mt-3">{interpretReply}</p>}
             {understood && (
-              <div className="small mt-3 rounded-xl bg-sand-2 p-3">
-                <p><span className="font-medium">{h.understood}</span> {interpretedSummary(understood.prefs)}</p>
+              <div className="helper-result small mt-3">
+                <p><span className="text-star">{h.understood}</span> {interpretedSummary(understood.prefs)}</p>
                 {applied.size > 0 && (
                   <p className="mt-1">
-                    <span className="font-medium">{h.filled}</span>{" "}
+                    <span className="text-star">{h.filled}</span>{" "}
                     {[...applied].map((f) => appliedLabel(f)).filter(Boolean).join(locale === "ar" ? "، " : ", ")}
                   </p>
                 )}
-                {understood.unsupported?.includes("moon_viewing") && <p role="status" className="mt-2 text-ink-2">{t.moonViewingUnsupported}</p>}
-                {!!understood.unclear?.length && <p className="mt-2 text-ink-2">{t.unclear} {understood.unclear.join(locale === "ar" ? "، " : ", ")}</p>}
+                {understood.unsupported?.includes("moon_viewing") && <p role="status" className="mt-2 muted">{t.moonViewingUnsupported}</p>}
+                {!!understood.unclear?.length && <p className="mt-2 muted">{t.unclear} {understood.unclear.join(locale === "ar" ? "، " : ", ")}</p>}
                 <button type="button" className="btn-quiet mt-3" onClick={() => { savePrefs(prefs); void submit(prefs); goTo(understood.prefs.date && understood.prefs.date !== "flexible" ? 3 : 2); }}>{t.apply}</button>
               </div>
             )}
           </div>
-          <p className="small mt-3 text-ink-2">{h.limitDescribe}</p>
+          <p className="small muted mt-3">{h.limitDescribe}</p>
         </div>
       )}
     </aside>
@@ -452,6 +453,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     <div data-mode={prefs.experience}>
       {/* Where you are, and how to step back. */}
       <PlanRail
+          variant="night"
           label={t.title}
           step={step}
           onStep={goTo}
@@ -462,15 +464,15 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
             { n: 4, label: t.steps.plan, reachable: !!data && !!chosenRow },
           ]}
         />
-      <div className="mt-4 flex justify-end">
+      <div className="plan-tools">
         <button type="button" className="btn-quiet" aria-expanded={adjustOpen} aria-controls={panelId} onClick={() => setAdjustOpen((v) => !v)}>
-          <SlidersHorizontal aria-hidden size={18} />
+          <SlidersHorizontal aria-hidden size={16} />
           {t.more}
           <ChevronDown aria-hidden size={16} className={`transition-transform ${adjustOpen ? "rotate-180" : ""}`} />
         </button>
       </div>
 
-      <form id={panelId} hidden={!adjustOpen} onSubmit={onSubmit} noValidate className="adjust-panel mt-5 flex flex-col gap-7 p-5 md:p-7" aria-label={t.adjustTitle}>
+      <form id={panelId} hidden={!adjustOpen} onSubmit={onSubmit} noValidate className="adjust-panel mt-3 flex flex-col gap-7" aria-label={t.adjustTitle}>
         <div>
           <label htmlFor={`${formId}-drive`} className={`${legend} flex justify-between gap-4`}>
             <span>
@@ -488,14 +490,14 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
             value={prefs.maxDriveHours}
             aria-valuetext={approxHours(prefs.maxDriveHours, locale)}
             onChange={(e) => update("maxDriveHours", Number(e.target.value))}
-            className="h-11 w-full accent-[var(--color-clay)]"
+            className="range h-11 w-full"
           />
-          <p className="small text-ink-2">{t.driveFrom(dict.common.cities[prefs.city])}. {dict.common.estimateNote}.</p>
+          <p className="small muted">{t.driveFrom(dict.common.cities[prefs.city])}. {dict.common.estimateNote}.</p>
         </div>
 
-        <details className="faq-item" open={applied.has("tempPref") || applied.has("windTolerance") || applied.has("priorities") || undefined}>
+        <details className="disclosure" open={applied.has("tempPref") || applied.has("windTolerance") || applied.has("priorities") || undefined}>
           <summary>{t.more}</summary>
-          <div className="flex flex-col gap-7 pb-5 pt-3">
+          <div className="disclosure-body flex flex-col gap-7">
             <fieldset>
               <legend className={legend}>
                 {t.tempLabel}
@@ -541,36 +543,36 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                   );
                 })}
               </div>
-              <p id={`${formId}-priorities-hint`} className="small mt-3 text-ink-2" role="status">{prefs.priorities.length === 3 ? t.prioritiesLimit : t.prioritiesCount(prefs.priorities.length)}</p>
+              <p id={`${formId}-priorities-hint`} className="small muted mt-3" role="status">{prefs.priorities.length === 3 ? t.prioritiesLimit : t.prioritiesCount(prefs.priorities.length)}</p>
             </fieldset>
           </div>
         </details>
 
-        <button type="submit" className="btn w-full sm:w-auto sm:self-start" disabled={busy}>
-          {busy ? <LoaderCircle aria-hidden size={19} className="animate-spin" /> : <Compass aria-hidden size={19} />}
+        <button type="submit" className="btn-main w-full sm:w-auto sm:self-start" disabled={busy}>
+          {busy ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : <Compass aria-hidden size={18} />}
           {busy ? t.submitting : t.apply}
         </button>
       </form>
 
 
-      <div ref={resultsRef} data-state={plan.s} className="planner-results mt-8 min-w-0" aria-live="polite" aria-busy={busy}>
-        <p className="small flex flex-wrap items-center gap-x-3 text-ink-2">
-          {t.stepOf(step, 4)}
-          {context && <span className="text-ink">{context}</span>}
-          {step > 1 && <button type="button" className="link min-h-11" onClick={() => goTo((step - 1) as 1 | 2 | 3)}>{t.back}</button>}
+      <div ref={resultsRef} data-state={plan.s} className="planner-results min-w-0" aria-live="polite" aria-busy={busy}>
+        <p className="plan-step-kicker">
+          <span className="num">{t.stepOf(step, 4)}</span>
+          {context && <span className="text-star-2">{context}</span>}
+          {step > 1 && <button type="button" className="quiet-link" onClick={() => goTo((step - 1) as 1 | 2 | 3)}>{t.back}</button>}
         </p>
-        <h2 ref={stepRef} tabIndex={-1} className="sub mt-1 outline-none">{stepTitle}</h2>
+        <h2 ref={stepRef} tabIndex={-1} className="sec-title mt-1 outline-none">{stepTitle}</h2>
 
         {plan.s === "ok" && shareNotice?.nightOutsideCoverage && (
-          <p role="status" className="small mt-3 border-s-2 border-clay bg-sand-2 p-3">{t.shareNightOutsideCoverage(formatNight(shareNotice.night, locale))}</p>
+          <p role="status" className="notice small mt-3">{t.shareNightOutsideCoverage(formatNight(shareNotice.night, locale))}</p>
         )}
         {plan.s === "ok" && shareNotice?.nightUnscored && (
-          <p role="status" className="small mt-3 border-s-2 border-clay bg-sand-2 p-3">{t.shareNightUnscored(formatNight(shareNotice.night, locale))}</p>
+          <p role="status" className="notice small mt-3">{t.shareNightUnscored(formatNight(shareNotice.night, locale))}</p>
         )}
         {plan.s === "ok" && shareNotice?.destinationUnavailable && (
-          <p role="status" className="small mt-3 border-s-2 border-clay bg-sand-2 p-3">{t.shareDestinationUnavailable}</p>
+          <p role="status" className="notice small mt-3">{t.shareDestinationUnavailable}</p>
         )}
-        {plan.s === "ok" && plan.refreshError && <div role="status" className="mt-3"><p className="small mb-2 text-ink-2">{dict.detail.refreshFailed}</p><ErrorState className="!bg-sand-2" code={plan.refreshError} onRetry={() => submit(prefs)} /></div>}
+        {plan.s === "ok" && plan.refreshError && <div role="status" className="mt-3"><p className="small muted mb-2">{dict.detail.refreshFailed}</p><ErrorState code={plan.refreshError} onRetry={() => submit(prefs)} /></div>}
 
         {/* 1 · Activity: two scenes, not two paragraphs. */}
         {step === 1 && (
@@ -582,8 +584,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                   <input type="radio" name="plan-activity" value={x} checked={prefs.experience === x} onChange={() => pickMode(x)} onClick={() => prefs.experience === x && goTo(2)} />
                   <span className="mode-tile-art" aria-hidden><NightScene mode={x} tile /></span>
                   <span className="mode-tile-text">
-                    <span className="flex items-center gap-2 lead font-medium">
-                      {x === "kashta" ? <Flame aria-hidden size={20} /> : <Sparkles aria-hidden size={20} />}
+                    <span className="mode-tile-name">
+                      {x === "kashta" ? <Flame aria-hidden size={18} /> : <Sparkles aria-hidden size={18} />}
                       {dict.experience[x]}
                     </span>
                   </span>
@@ -592,18 +594,18 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
             </div>
             <CityPicker className="mt-5" tone="sand" value={prefs.city} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
             {/* The main way forward comes first; the helper is optional. */}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="button" className="btn plan-go" onClick={() => goTo(2)}>{t.toNight}</button>
-              {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="btn-quiet" onClick={() => goTo(4)}>{t.takeBest}</button>}
+            <div className="plan-actions">
+              <button type="button" className="btn-main" onClick={() => goTo(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
+              {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="quiet-link" onClick={() => goTo(4)}>{t.takeBest}</button>}
             </div>
             {helper}
           </fieldset>
         )}
 
         {step > 1 && !data && plan.s !== "error" && (
-          <div className="mt-6 grid gap-2" aria-hidden>
-            <p className="small flex items-center gap-2 text-olive"><LoaderCircle aria-hidden size={17} className="animate-spin" />{dict.common.loading}</p>
-            <Skeleton className="h-44 !rounded-[18px]" />
+          <div className="mt-6 grid gap-3" aria-hidden>
+            <p className="small muted flex items-center gap-2"><LoaderCircle aria-hidden size={16} className="animate-spin" />{dict.common.loading}</p>
+            {step === 2 ? <div className="sky-host plan-sky"><SevenNightsLoading mode={prefs.experience} /></div> : <Skeleton className="h-44 !rounded-[18px]" />}
           </div>
         )}
         {step > 1 && plan.s === "error" && <ErrorState className="mt-6" code={plan.code} onRetry={() => submit(prefs)} />}
@@ -618,16 +620,17 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
         {/* 2 · Night: the week as bars; numbers only for the chosen night's pick. */}
         {step === 2 && data && data.considered.length > 0 && (
           <div className="mt-6">
-            <div className="on-night on-dark rounded-[18px] p-4 md:p-6">
+            {/* The same sky as the homepage, edge to edge: one window per night. */}
+            <div className="sky-host plan-sky">
               <SevenNights mode={prefs.experience} nights={perNight} metricsFor={metricsFor} selected={chosenNight} bestNight={bestNight && rating(perNight.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null} onSelect={(n) => { setNight(n); setSelected(null); }} />
-              {chosenNight && <p className="small mt-4 muted">{formatNight(chosenNight, locale)}</p>}
             </div>
-            {/* Same legend as the homepage: what a tall bar and "incomplete" mean. */}
-            <WeekLegend className="mt-3 text-ink-2" nights={perNight} />
-            {!data.airQuality.available && <p className="small mt-3 text-ink-2">{t.airDown}</p>}
-            {helper}
+            {chosenNight && <p className="plan-chosen">{formatNight(chosenNight, locale)}{pickForNight && <span className="muted"> · {getDestination(pickForNight.slug)?.name[locale]} · {dict.rating[rating(pickForNight.score)]}</span>}</p>}
+            {/* Same legend as the homepage: what "incomplete" means. */}
+            <WeekLegend className="sky-missing" nights={perNight} />
+            {!data.airQuality.available && <p className="small muted mt-3">{t.airDown}</p>}
             <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => goTo(3) } : undefined} />
-            <details className="faq-item mt-8">
+            {helper}
+            <details className="disclosure mt-8">
               <summary>{t.matrixToggle}</summary>
               <Matrix data={data} selected={selected} onSelect={(k) => { setSelected(k); setNight(k.split("|")[1]); }} />
             </details>
@@ -637,11 +640,11 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
         {/* 3 · Place: a short set, one reason each; details and map on request. */}
         {step === 3 && data && data.considered.length > 0 && (
           <div className="mt-6">
-            {nightRows.length === 0 && <p className="bg-sand-2 p-4">{dict.home.placesNone}</p>}
+            {nightRows.length === 0 && <p className="state-card">{dict.home.placesNone}</p>}
             {nightRows.length > 0 && (
               <fieldset>
                 <legend className="sr-only">{t.placeTitle}</legend>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-2 md:grid-cols-2">
                   {placeRows.map((r) => {
                     const d = getDestination(r.slug)!;
                     const rt = rating(r.score);
@@ -652,17 +655,17 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                         <input type="radio" name="plan-place" value={r.slug} checked={on} onChange={() => setSelected(`${r.slug}|${r.date}`)} />
                         <span className="place-num num" aria-hidden data-rating={rt}>{placeRank(r.slug)}</span>
                         <span className="min-w-0">
-                          <span className="flex flex-wrap items-center gap-2 font-medium">
+                          <span className="place-option-name">
                             {d.name[locale]}
-                            {pickForNight?.slug === r.slug && <span className="small rounded-full bg-sky px-2 py-0.5 text-[var(--accent)]">{dict.home.bestForNight}</span>}
+                            {pickForNight?.slug === r.slug && <span className="tag tag--accent">{dict.home.bestForNight}</span>}
                           </span>
                           <ReasonList className="small mt-2" reasons={reason} />
-                          <span className="small mt-2 flex flex-wrap gap-x-3 text-ink-2">
+                          <span className="small muted mt-2 flex flex-wrap gap-x-3">
                             <span title={dict.common.estimateNote}><bdi className="num">{approxHours(estimateDrive(d, prefs.city).hours, locale)}</bdi></span>
                             <span>{dict.permit.short[d.permit.status]}</span>
                           </span>
                         </span>
-                        <span className="rating-pill" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>
+                        <span className="rec-rating" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>
                       </label>
                     );
                   })}
@@ -670,9 +673,9 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               </fieldset>
             )}
             {chosenRow && (
-              <details className="faq-item mt-5">
+              <details className="disclosure mt-6">
                 <summary>{dict.home.nightDetails}: {chosenDest?.name[locale]}</summary>
-                <div className="on-night grid gap-5 rounded-[14px] p-4 md:grid-cols-2 md:p-5" data-mode={prefs.experience}>
+                <div className="disclosure-body grid gap-5 md:grid-cols-2" data-mode={prefs.experience}>
                   {chosenDest && hoursFor(chosenRow) && <NightWindow date={chosenRow.date} lat={chosenDest.lat} lon={chosenDest.lon} hours={hoursFor(chosenRow)!} mode={prefs.experience} />}
                   <ul className="grid content-start gap-2">
                     {modeFacts(prefs.experience, data.metrics[`${chosenRow.slug}|${chosenRow.date}`], locale).map((f) => (
@@ -683,9 +686,9 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               </details>
             )}
             {nightRows.length > 0 && (
-              <details className="faq-item">
+              <details className="disclosure">
                 <summary>{t.onMap}</summary>
-                <div className="pb-5">
+                <div className="disclosure-body">
                   <PlacesMap
                     city={prefs.city}
                     mode={prefs.experience}
@@ -701,8 +704,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                 </div>
               </details>
             )}
-            {helper}
             <StepNav onBack={() => goTo(2)} backLabel={t.back} next={chosenRow ? { label: t.toPlan, onClick: () => { setSelected(`${chosenRow.slug}|${chosenRow.date}`); goTo(4); } } : undefined} />
+            {helper}
           </div>
         )}
 
@@ -726,22 +729,22 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               }
             />
             <div className="min-w-0">
-              <details className="faq-item border-t border-ink/15">
+              <details className="disclosure">
                 <summary>{t.scoreBreakdown}</summary>
-                <div className="pb-5">
-                  {chosenRow.assessment === "incomplete" && <p className="mb-4 bg-sand-2 p-3">{t.incompleteNote} {chosenRow.missing.map((m) => dict.factor[m]).join(locale === "ar" ? "، " : ", ")}</p>}
+                <div className="disclosure-body">
+                  {chosenRow.assessment === "incomplete" && <p className="notice small mb-4">{t.incompleteNote} {chosenRow.missing.map((m) => dict.factor[m]).join(locale === "ar" ? "، " : ", ")}</p>}
                   <FactorBars factors={chosenRow.factors} dealbreakers={chosenRow.dealbreakers} />
                 </div>
               </details>
-              {helper}
-              <button type="button" className="link small mt-4 min-h-11" onClick={startOver}>{dict.home.startOver}</button>
+              <div className="mt-6">{helper}</div>
+              <button type="button" className="quiet-link mt-4" onClick={startOver}>{dict.home.startOver}</button>
             </div>
           </div>
         )}
-        {step === 4 && data && !chosenRow && data.considered.length > 0 && <p className="mt-6 bg-sand-2 p-4">{dict.home.placesNone}</p>}
+        {step === 4 && data && !chosenRow && data.considered.length > 0 && <p className="state-card mt-6">{dict.home.placesNone}</p>}
 
         {data && (
-          <p className="small mt-10 text-ink-2">
+          <p className="small mt-10 text-star-3">
             {data.forecastFetchedAt ? <>{dict.common.updated} <time className="num" dateTime={data.forecastFetchedAt}>{new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-nu-latn" : "en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Riyadh" }).format(new Date(data.forecastFetchedAt))}</time></> : t.resultsTimestampMissing}
             {plan.s === "ok" && !resultSettingsMatch && <> · {t.resultsUsePreviousSettings}</>}
           </p>
@@ -752,7 +755,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
 }
 
 function AppliedTag({ on, label }: { on: boolean; label: string }) {
-  return on ? <span className="small ms-2 bg-clay px-1.5 py-0.5 text-clay-ink">{label}</span> : null;
+  return on ? <span className="tag tag--accent ms-2">{label}</span> : null;
 }
 
 function StepNav({ onBack, backLabel, next }: { onBack?: () => void; backLabel?: string; next?: { label: string; onClick: () => void } }) {
@@ -760,14 +763,14 @@ function StepNav({ onBack, backLabel, next }: { onBack?: () => void; backLabel?:
   // Forward points along the reading direction: left in Arabic, right in English.
   const Forward = locale === "ar" ? ChevronLeft : ChevronRight;
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
+    <div className="plan-actions">
       {next && (
-        <button type="button" className="btn plan-go" onClick={next.onClick}>
+        <button type="button" className="btn-main" onClick={next.onClick}>
           {next.label}
           <Forward aria-hidden size={18} />
         </button>
       )}
-      {onBack && <button type="button" className="btn-quiet" onClick={onBack}>{backLabel}</button>}
+      {onBack && <button type="button" className="quiet-link" onClick={onBack}>{backLabel}</button>}
     </div>
   );
 }
@@ -797,10 +800,10 @@ function NoneInRange({ prefs, currentPrefs, onAdjustDrive }: { prefs: PlanPrefs;
   const nearestRaw = reachable.length ? Math.ceil(Math.min(...reachable) * 2) / 2 : null;
   const nearestHours = nearestRaw !== null && nearestRaw > prefs.maxDriveHours && nearestRaw <= DRIVE_MAX_HOURS ? Math.max(DRIVE_MIN_HOURS, nearestRaw) : null;
   return (
-    <div className="mt-6 bg-sand-2 p-6" role="status">
-      <p className="lead">{t.noneInRange}</p>
+    <div className="state-card mt-6" role="status">
+      <p>{t.noneInRange}</p>
       {samePlanPrefs(prefs, currentPrefs) && nearestHours !== null && (
-        <button type="button" className="btn mt-5" onClick={() => onAdjustDrive(nearestHours)}>{t.widenDrive(nearestHours)}</button>
+        <button type="button" className="btn-main" onClick={() => onAdjustDrive(nearestHours)}>{t.widenDrive(nearestHours)}</button>
       )}
     </div>
   );
@@ -832,10 +835,10 @@ function SharePlanButton({ slug, night, prefs, dark = false }: { slug: string; n
       <button type="button" className={dark ? "btn-ghost-night" : "btn-quiet min-h-11"} onClick={copyLink}>
         {dict.plan.shareLink}
       </button>
-      {status === "copied" && <p role="status" className={`small ${dark ? "muted" : "text-olive"}`}>{dict.plan.shareCopied}</p>}
+      {status === "copied" && <p role="status" className="small muted">{dict.plan.shareCopied}</p>}
       {status === "manual" && (
         <div className="w-full basis-full">
-          <p className={`small mb-2 ${dark ? "muted" : "text-ink-2"}`}>{dict.plan.shareManual}</p>
+          <p className="small muted mb-2">{dict.plan.shareManual}</p>
           <input
             aria-label={dict.plan.shareManual}
             className="field min-w-0 w-full text-start"
@@ -847,7 +850,7 @@ function SharePlanButton({ slug, night, prefs, dark = false }: { slug: string; n
           />
         </div>
       )}
-      {status === "invalid" && <p role="alert" className="small" style={{ color: dark ? "#f2b8a4" : "var(--color-poor)" }}>{dict.plan.shareInvalid}</p>}
+      {status === "invalid" && <p role="alert" className="small text-caution">{dict.plan.shareInvalid}</p>}
     </>
   );
 }
@@ -860,20 +863,20 @@ function Matrix({ data, selected, onSelect }: { data: PlanResponse; selected: st
     return best(b) - best(a);
   });
   const cell = (r: ScoreRow | undefined) => {
-    if (!r || r.score === null) return { bg: "transparent", fg: "var(--color-ink-2)" };
+    if (!r || r.score === null) return { bg: "transparent", fg: "var(--color-star-3)" };
     const rt = rating(r.score);
-    if (rt === "excellent") return { bg: "var(--color-ink)", fg: "var(--color-sand)" };
-    if (rt === "good") return { bg: "var(--color-sand-3)", fg: "var(--color-ink)" };
-    return { bg: "transparent", fg: "var(--color-ink-2)" };
+    if (rt === "excellent") return { bg: "color-mix(in srgb, var(--accent) 22%, transparent)", fg: "var(--color-star)" };
+    if (rt === "good") return { bg: "rgb(239 230 214 / 7%)", fg: "var(--color-star)" };
+    return { bg: "transparent", fg: "var(--color-star-3)" };
   };
   return (
     <section className="pb-6" aria-labelledby="matrix-heading">
       <h3 id="matrix-heading" className="sr-only">
         {dict.plan.matrixTitle}
       </h3>
-      <p className="small text-ink-2">{dict.plan.matrixCaption}</p>
+      <p className="small muted">{dict.plan.matrixCaption}</p>
       {data.results.some((r) => r.dealbreakers.length > 0) && (
-        <p className="small mt-1 text-ink-2">{dict.plan.matrixCapLegend}</p>
+        <p className="small muted mt-1">{dict.plan.matrixCapLegend}</p>
       )}
       <div className="mt-4 overflow-x-auto">
         <table className="num w-full min-w-[40rem] border-separate border-spacing-1 text-center">
@@ -881,7 +884,7 @@ function Matrix({ data, selected, onSelect }: { data: PlanResponse; selected: st
             <tr>
               <th className="sr-only">{dict.nav.destinations}</th>
               {data.nights.map((n, i) => (
-                <th key={n} scope="col" className="small px-1 font-normal text-ink-2">
+                <th key={n} scope="col" className="small px-1 font-normal text-star-3">
                   {i === 0 ? dict.common.tonight : formatWeekday(n, locale)}
                 </th>
               ))}
@@ -909,7 +912,7 @@ function Matrix({ data, selected, onSelect }: { data: PlanResponse; selected: st
                           disabled={!r}
                           aria-pressed={isSelected}
                           aria-label={`${d.name[locale]} ${formatNight(n, locale)}: ${r?.score ?? dict.rating.unknown}${capped ? `, ${dict.plan.matrixCapped}` : ""}`}
-                          className="night-matrix-choice small h-10 w-full transition-opacity hover:opacity-80"
+                          className="night-matrix-choice small h-10 w-full rounded-lg transition-opacity hover:opacity-80"
                           style={{ background: c.bg, color: c.fg }}
                         >
                           {r?.score ?? "·"}{capped && <sup aria-hidden="true">†</sup>}

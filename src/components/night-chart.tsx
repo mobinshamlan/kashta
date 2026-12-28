@@ -8,7 +8,7 @@ import { useI18n } from "./locale-provider";
  * Time runs left to right in both languages, like a clock face; a data table follows for
  * screen readers and anyone who prefers numbers.
  */
-export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?: boolean }) {
+export function NightChart({ hours }: { hours: HourPoint[]; dark?: boolean }) {
   const { locale, dict } = useI18n();
   if (hours.length === 0) return null;
 
@@ -34,9 +34,10 @@ export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?:
     .filter(Boolean)
     .join(" ");
 
-  const ink = dark ? "#e8e7e4" : "#1f1d1a";
-  const soft = dark ? "#b9b3a7" : "#4b453d";
-  const bar = dark ? "#6b7280" : "#a4492a";
+  // The whole app sits on the night ground now: cream line, quiet grey gust bars.
+  const ink = "#efe6d6";
+  const soft = "#a8a1a6";
+  const bar = "#4d4859";
 
   return (
     <figure data-ui>
@@ -44,7 +45,7 @@ export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?:
         {hours.map((h, i) =>
           h.gust === null ? null : (
             <g key={`g${h.time}`}>
-              <rect x={x(i) - step * 0.3} y={barBase - barH(h.gust)} width={step * 0.6} height={barH(h.gust)} fill={bar} opacity={0.85} />
+              <rect x={x(i) - step * 0.3} y={barBase - barH(h.gust)} width={step * 0.6} height={barH(h.gust)} rx={2} fill={bar} />
               {i % 2 === 0 && (
                 <text x={x(i)} y={barBase - barH(h.gust) - 5} textAnchor="middle" fontSize="12" fill={soft}>
                   {Math.round(h.gust)}
@@ -53,13 +54,13 @@ export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?:
             </g>
           ),
         )}
-        <polyline points={line} fill="none" stroke={ink} strokeWidth={2.5} strokeLinejoin="round" />
+        <polyline points={line} fill="none" stroke={ink} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
         {hours.map((h, i) =>
           h.temp === null ? null : (
             <g key={`t${h.time}`}>
-              <circle cx={x(i)} cy={y(h.temp)} r={3.5} fill={ink} />
+              <circle cx={x(i)} cy={y(h.temp)} r={2.75} fill={ink} />
               {i % 2 === 0 && (
-                <text x={x(i)} y={y(h.temp) - 10} textAnchor="middle" fontSize="13" fill={ink} fontWeight={500}>
+                <text x={x(i)} y={y(h.temp) - 10} textAnchor="middle" fontSize="13" fill={ink}>
                   {Math.round(h.temp)}°
                 </text>
               )}
@@ -76,7 +77,7 @@ export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?:
         <text x={4} y={tempTop - 8} fontSize="12" fill={soft}>{locale === "ar" ? "°م" : "°C"}</text>
         <text x={4} y={barTop - 4} fontSize="12" fill={soft}>{locale === "ar" ? "كم/س" : "km/h"}</text>
       </svg>
-      <figcaption className={`small mt-2 flex flex-wrap gap-x-6 gap-y-1 ${dark ? "text-star-2" : "text-ink-2"}`}>
+      <figcaption className="small muted mt-2 flex flex-wrap gap-x-6 gap-y-1">
         <span className="inline-flex items-center gap-2">
           <span aria-hidden className="inline-block h-0.5 w-5" style={{ background: ink }} />
           {dict.detail.tempLine} ({locale === "ar" ? "°م" : "°C"})
@@ -87,11 +88,11 @@ export function NightChart({ hours, dark = false }: { hours: HourPoint[]; dark?:
         </span>
       </figcaption>
       <details className="small mt-3">
-        <summary className="inline-flex min-h-11 items-center font-medium">{dict.common.showNumbers}</summary>
+        <summary className="quiet-link">{dict.common.showNumbers}</summary>
         <div className="overflow-x-auto">
           <table className="num mt-2 w-full min-w-[34rem] text-start">
             <thead>
-              <tr className={dark ? "text-star-2" : "text-ink-2"}>
+              <tr className="muted">
                 <th className="py-1 text-start font-normal">⏱</th>
                 <th className="py-1 text-start font-normal">{dict.factor.temp} {locale === "ar" ? "°م" : "°C"}</th>
                 <th className="py-1 text-start font-normal">{dict.factor.wind} {locale === "ar" ? "كم/س" : "km/h"}</th>

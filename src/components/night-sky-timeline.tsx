@@ -62,8 +62,8 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
   const cloudUnit = locale === "ar" ? "٪" : "%";
 
   return (
-    <div className="on-dark mt-5 min-w-0 bg-night p-4 text-star sm:p-6">
-      <p className="lead font-light">{t.timelineLead}</p>
+    <div className="fc-panel mt-5 min-w-0">
+      <p className="fc-sub">{t.timelineLead}</p>
       <div className="small mt-2 flex flex-wrap gap-x-5 gap-y-2 text-star-2">
         <span>{t.forecastLegend} · Open-Meteo</span>
         <span>{t.calculatedLegend}</span>
@@ -74,8 +74,8 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
           <div className="min-w-0" dir="ltr">
             <svg viewBox="0 0 720 132" className="h-auto w-full" role="img" aria-label={ariaLabel}>
               <rect x="24" y="34" width="672" height="29" rx="4" fill="var(--color-night-2)" />
-              <rect x="24" y="34" width={Math.max(0, mapX(dusk) - 24)} height="29" rx="4" fill="var(--color-clay)" opacity="0.82" />
-              <rect x={mapX(dusk)} y="34" width={Math.max(0, 696 - mapX(dusk))} height="29" rx="4" fill="var(--color-olive)" />
+              <rect x="24" y="34" width={Math.max(0, mapX(dusk) - 24)} height="29" rx="4" fill="var(--color-ember)" opacity="0.55" />
+              <rect x={mapX(dusk)} y="34" width={Math.max(0, 696 - mapX(dusk))} height="29" rx="4" fill="var(--color-starlight)" opacity="0.4" />
 
               {readings.map(({ point, epoch }) => {
                 const x = mapX(epoch);
@@ -110,12 +110,12 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
 
           <figcaption className="small mt-3 flex flex-wrap gap-x-5 gap-y-2 text-star-2">
             <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-star" />{t.forecastLegend}</span>
-            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 bg-clay" />{t.twilightBand}</span>
-            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 bg-olive" />{t.darkBand}</span>
+            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-ember/55" />{t.twilightBand}</span>
+            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-starlight/40" />{t.darkBand}</span>
             <span className="inline-flex items-center gap-2"><span aria-hidden className="h-1 w-5 rounded-full bg-star" />{t.moonAbove}</span>
           </figcaption>
 
-          <dl className="small num mt-5 grid grid-cols-3 gap-3 border-t border-white/15 pt-4">
+          <dl className="small num mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
             <div>
               <dt className="text-star-2">{dict.detail.sunset}</dt>
               <dd className="mt-1" dir="ltr">{clockLabel(calculation.sunset, locale)}</dd>
@@ -132,10 +132,10 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
           <p className="small mt-4 text-star-2">{t.calculatedLegend}. {t.moonAbove}; {calculation.moonAboveHorizon.length === 0 ? t.moonBelow : t.moonCaveat}</p>
         </figure>
       ) : (
-        <p role="status" className="small mt-5 border-s-2 border-star-2 bg-night-2 p-3 text-star-2">{t.skyCalculationUnavailable}</p>
+        <p role="status" className="notice small mt-5">{t.skyCalculationUnavailable}</p>
       )}
 
-      <div className="mt-6 border-t border-white/15 pt-5">
+      <div className="mt-6 border-t border-line pt-5">
         <p className="small text-star-2">
           {t.forecastLegend} · {dict.factor.temp} {tempUnit} · {dict.factor.wind} {windUnit.trim()} · {dict.factor.clouds} {cloudUnit}
         </p>
@@ -160,7 +160,7 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
                   type="button"
                   aria-label={label}
                   aria-pressed={active}
-                  className={`min-w-0 border p-3 text-start transition-colors ${active ? "border-star bg-olive text-star" : "border-white/15 bg-night-2 text-star hover:border-star-2"}`}
+                  className="hour-chip"
                   onClick={() => setSelectedTime(point.time)}
                 >
                   <time className="num block text-start font-medium" dateTime={point.time} dir="ltr">{clockLabel(epoch, locale)}</time>
@@ -174,7 +174,7 @@ export function NightSkyTimeline({ metrics, lat, lon }: { metrics: NightMetrics;
             })}
           </div>
         ) : (
-          <p role="status" className="small mt-3 border-s-2 border-star-2 bg-night-2 p-3 text-star-2">{t.noHourlyReadings}</p>
+          <p role="status" className="notice small mt-3">{t.noHourlyReadings}</p>
         )}
         <p className="small mt-3 text-star-2">{t.missingHourlyValue}</p>
       </div>
