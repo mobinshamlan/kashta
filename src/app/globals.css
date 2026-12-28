@@ -910,6 +910,8 @@
   .pm-key i { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 999px; }
   .pm-key .pm-key-none { border: 1.5px solid rgb(255 255 255 / 55%); }
   .pm-key .pm-key-site { width: 0.4rem; height: 0.4rem; background: rgb(233 225 210 / 58%); }
+  .pm-key .pm-scale-dots { gap: 0.28rem; }
+  .pm-key-more { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-block: 0.4rem; }
   @media (prefers-reduced-motion: reduce) { .places-map .pm-dot { transition: none; } }
 }
 
@@ -1165,7 +1167,7 @@
   /* Smaller screens: a dock pinned to the bottom while the trail is on screen; it opens as a sheet. */
   @media (max-width: 1199px) {
     .trip-chat { position: sticky; bottom: 0; z-index: 30; padding: 0.5rem clamp(0.75rem, 3vw, 1.5rem) calc(0.5rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(8 11 22 / 85%) 40%); }
-    .home-trail-main { padding-block-end: 5.5rem; }
+    .home-trail-main { padding-block-end: 1.5rem; }
     .trip-chat-dock { display: flex; width: 100%; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.9rem; border-radius: 16px; background: var(--chat-bg); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 70%); color: var(--color-star); }
     .trip-chat-panel { display: none; }
     .trip-chat[data-open="true"] .trip-chat-dock { display: none; }
@@ -1201,8 +1203,6 @@
   }
   .plan-done { align-items: start; }
   .plan-result { padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid rgb(255 255 255 / 11%); }
-  .plan-result-state { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; }
-  .plan-result-state > svg { flex: none; margin-inline-end: -0.55rem; }
   .plan-done .before-go {
     padding: 1.1rem 1.2rem; color: var(--color-star);
     background: rgb(255 255 255 / 5%); border-color: rgb(255 255 255 / 12%);
@@ -1549,8 +1549,6 @@
   .rules { padding-block: 4.5rem 5rem; border-top: 1px solid var(--color-line); color: var(--color-star); }
   .rules-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 52rem; }
   .home-journey .home-v4-plan { min-height: 0; }
-  .eyebrow { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.625rem; font-size: 0.8125rem; color: var(--color-star-3); }
-  .eyebrow svg { color: var(--accent); }
   .sec-title { margin: 0; font-family: var(--font-head); font-weight: 300; font-size: clamp(1.625rem, 1.2vw + 1.125rem, 2.25rem); line-height: 1.25; }
   :lang(en) .sec-title { letter-spacing: -0.02em; }
   .sec-sub { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--color-star-2); }
@@ -1562,7 +1560,7 @@
   .chip:disabled { opacity: 0.5; cursor: default; }
   .rules-answer { padding: 1.75rem 2rem 1.25rem; border-radius: 20px; background: var(--color-raised); border: 1px solid rgb(239 230 214 / 7%); }
   .rules-body > * { animation: answer-rise 450ms var(--ease-out-soft) both; }
-  .rules-empty { margin: 0; min-height: 4rem; font-size: 0.9375rem; color: var(--color-star-3); }
+  .rules-empty { margin: 0; font-size: 0.9375rem; color: var(--color-star-3); }
   .rules-q { margin: 0 0 0.875rem; font-size: 0.8125rem; color: var(--color-star-3); }
   .rules-lead { margin: 0; font-size: 1.0625rem; line-height: 1.65; white-space: pre-line; }
   :lang(ar) .rules-lead { line-height: 1.8; }
@@ -1974,10 +1972,8 @@
 
   /* Step 1: the question, two choices, the start city, one action. One centred column. */
   .step-one-col { display: grid; max-width: 42rem; margin-inline: auto; padding-block: clamp(1.5rem, 4.5vw, 3.5rem) 3rem; text-align: center; }
-  .step-one .step-kicker { justify-content: center; }
   .step-one-q { margin: 0.25rem 0 0; font-family: var(--font-head); font-weight: 500; font-size: clamp(1.875rem, 1.6vw + 1.25rem, 2.75rem); line-height: 1.25; color: var(--color-star); outline: none; }
   :lang(en) .step-one-q { letter-spacing: -0.02em; line-height: 1.12; }
-  .step-one-sub { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--color-star-3); text-wrap: balance; }
 
   .choice-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; min-width: 0; margin: clamp(1.5rem, 3.5vw, 2.5rem) 0 0; padding: 0; border: 0; }
   .choice-card { --opt-accent: var(--color-ember); position: relative; display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding: 1.1rem 0.875rem 1.1rem; border-radius: 20px; background: var(--color-raised); border: 1px solid var(--color-line); cursor: pointer; transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease; }
@@ -2014,7 +2010,6 @@
 
   /* Step 2: its heading above the sky, which lights up as the step opens. */
   .sky-hero[data-view="2"] .sky-head { align-items: flex-end; margin: 0; padding-top: clamp(1.25rem, 3vw, 2.5rem); }
-  .sky-hero[data-view="2"] .sky-head .step-kicker { margin-bottom: 0.125rem; }
   .sky-hero[data-view="2"] .home-h2 { margin: 0; outline: none; color: var(--color-star); }
   .sky-wake .sky { animation: sky-wake 900ms var(--ease-out-soft, ease) both; }
   @keyframes sky-wake { from { opacity: 0.35; filter: saturate(0.4) brightness(0.75); } }
@@ -2033,11 +2028,9 @@
   .home-journey .home-v4-plan > .frame { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
   @media (min-width: 1200px) { .home-journey .home-v4-plan { min-height: 0; } }
 
-  /* Help, well apart: a woven edge, space and a quiet heading. */
+  /* Help, well apart: a woven edge, then space. */
   .home-help { margin-top: clamp(3.5rem, 8vw, 7rem); scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
-  .help-title { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding-top: clamp(2rem, 4vw, 3rem); font-size: 0.875rem; font-weight: 400; color: var(--color-star-3); }
-  .help-title svg { color: var(--accent); }
-  .home-help .rules { padding-top: 1.25rem; border-top: 0; }
+  .home-help .rules { padding-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 0; }
   @media (min-width: 1200px) {
     .home-help .trip-chat { margin-top: 1.25rem; height: min(44rem, calc(100svh - var(--head-h) - var(--rail-h) - 2rem)); border: 1px solid var(--color-line); border-radius: 20px; overflow: hidden; margin-inline-end: clamp(1.25rem, 3vw, 2rem); margin-bottom: 3rem; }
   }
@@ -2087,22 +2080,19 @@
   .lead-steps { background: var(--color-sand); padding-block: clamp(4rem, 9vw, 8rem); }
   .lead-h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem); line-height: 1.35; color: var(--color-ink); text-wrap: balance; }
   :lang(en) .lead-h2 { letter-spacing: -0.025em; line-height: 1.12; }
+  /* Four words on one line, each under its own small light. */
   .lead-steps-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2rem, 4vw, 3.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
-  .lead-steps-list li { position: relative; padding: 1.5rem 0 0; padding-inline-end: 1.75rem; }
+  .lead-steps-list li { position: relative; display: grid; gap: 0.125rem; padding: 1.25rem 0 0; padding-inline-end: 0.75rem; }
   .lead-steps-list li::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--color-ember); }
   .lead-steps-list .num { font-size: var(--text-small); color: var(--color-star-3); }
-  .lead-steps-list h3 { margin: 0.25rem 0 0; font-family: var(--font-head); font-weight: 600; font-size: 1.5rem; line-height: 1.4; color: var(--color-ink); }
-  .lead-steps-list p { margin: 0.25rem 0 0; font-weight: 300; color: var(--color-ink-2); }
+  .lead-step-name { font-family: var(--font-head); font-weight: 600; font-size: clamp(1.125rem, 0.9rem + 1.1vw, 1.5rem); line-height: 1.4; color: var(--color-ink); }
   .sky-hero[data-view="0"] .sky-top { align-items: center; padding-top: clamp(2.5rem, 6vw, 5rem); }
 
   @media (max-width: 760px) {
     .lead-copy { padding-block: 1rem clamp(8rem, 26svh, 13rem); }
     .lead-act { flex-direction: column; gap: 0.75rem; }
-    .lead-steps-list { grid-template-columns: 1fr; border-top: 0; border-inline-start: 1px solid var(--color-line); }
-    .lead-steps-list li { padding: 0 0 1.25rem; padding-inline-start: 1.375rem; }
-    .lead-steps-list h3 { font-size: 1.3125rem; }
-    .lead-steps-list li:last-child { padding-bottom: 0; }
-    .lead-steps-list li::before { top: 0.5rem; inset-inline-start: -5px; }
+    .lead-steps { padding-block: 3.25rem; }
+    .lead-steps-list li { padding-top: 1rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .lead-q, .lead-sub, .lead-act { animation: none; }
@@ -2112,11 +2102,11 @@
 /* ——— The landing's map: the real land at night, every place a small light ——— */
 /* Not in a layer: these rules must win over the map library's own stylesheet. */
 .lead-map { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem); background: var(--color-night); border-top: 1px solid var(--color-line); }
-.lead-map-sub { max-width: 38rem; margin-top: 0.75rem; color: var(--color-star-2); line-height: 1.8; }
-.home-map { margin-top: clamp(1.25rem, 3vw, 2rem); }
+.home-map { margin-top: clamp(0.75rem, 2vw, 1.25rem); }
+/* The colour key is one quiet line: a scale from the best rating to the worst, then "no score". */
 .hm-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; color: var(--color-star-2); }
-.hm-key-label { color: var(--color-star-3); }
 .hm-key span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.hm-key .hm-scale-dots { gap: 0.3rem; }
 .hm-key i, .hm-dot { display: block; border-radius: 999px; background: var(--dot); }
 .hm-key i { width: 0.7rem; height: 0.7rem; }
 .hm-key i, .hm-dot { --dot: var(--color-good); }
@@ -2124,8 +2114,9 @@
 :is(.hm-key i, .hm-dot)[data-rating="poor"] { --dot: var(--color-poor); }
 :is(.hm-key i, .hm-dot)[data-rating="unknown"] { --dot: transparent; border: 1.5px solid rgb(239 230 214 / 60%); }
 
+.hm-frame { position: relative; margin-top: 0.875rem; }
 .hm-land {
-  position: relative; isolation: isolate; margin-top: 1rem;
+  position: relative; isolation: isolate;
   height: clamp(22rem, 62svh, 38rem);
   border-radius: 22px; overflow: hidden;
   background: var(--color-night); border: 1px solid var(--color-line);
@@ -2169,23 +2160,29 @@
 .hm-land .leaflet-control-attribution { background: rgb(11 16 32 / 72%); color: var(--color-star-3); font-size: 0.68rem; padding: 0.15rem 0.5rem; border-start-start-radius: 8px; }
 .hm-land .leaflet-control-attribution a { color: var(--color-star-2); }
 
-.hm-touch { display: none; margin-top: 0.6rem; color: var(--color-star-3); }
-@media (pointer: coarse) { .hm-touch { display: block; } }
+/* Shown for a moment when one finger drags sideways on the map. */
+.hm-hint {
+  position: absolute; top: 50%; inset-inline: 0; width: max-content; max-width: calc(100% - 2rem); margin: 0 auto;
+  padding: 0.55rem 1rem; border-radius: 999px; background: rgb(11 16 32 / 90%); border: 1px solid var(--color-line);
+  font-size: 0.9375rem; color: var(--color-star); pointer-events: none;
+  opacity: 0; transform: translateY(calc(-50% + 6px)); transition: opacity 200ms ease, transform 200ms ease;
+}
+.hm-hint[data-on="true"] { opacity: 1; transform: translateY(-50%); }
 
-.hm-card { margin-top: 1rem; padding: clamp(1.15rem, 3vw, 1.75rem); border-radius: 22px; background: var(--color-raised); border: 1px solid var(--color-line); }
+/* The tapped place: its name, its rating in words, and the two facts worth a glance. */
+.hm-card { margin-top: 1rem; padding: clamp(1.15rem, 3vw, 1.5rem); border-radius: 22px; background: var(--color-raised); border: 1px solid var(--color-line); }
 @media (min-width: 64rem) {
   .hm-body { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1rem; align-items: start; }
-  .hm-facts { grid-template-columns: minmax(0, 1fr); }
+  .hm-card { margin-top: 0.875rem; }
 }
-.hm-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
-.hm-name { font-family: var(--font-head); font-size: clamp(1.5rem, 4.2vw, 2.1rem); font-weight: 600; line-height: 1.25; color: var(--color-star); }
-.hm-where { margin-top: 0.3rem; color: var(--color-star-2); }
-.hm-rate { display: grid; gap: 0.1rem; justify-items: start; text-align: start; color: var(--color-star-3); font-size: 0.875rem; }
-.hm-rate strong { font-size: 1.25rem; font-weight: 600; color: var(--rating); }
-.hm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.9rem 1.5rem; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--color-line); }
+.hm-name { font-family: var(--font-head); font-size: clamp(1.375rem, 3.6vw, 1.75rem); font-weight: 600; line-height: 1.3; color: var(--color-star); }
+.hm-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin-top: 0.25rem; color: var(--color-star-2); }
+.hm-where strong { font-weight: 600; color: var(--rating); }
+.hm-where strong::after { content: "·"; margin-inline-start: 0.5rem; font-weight: 400; color: var(--color-star-3); }
+.hm-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-line); }
 .hm-facts dt { font-size: 0.8125rem; color: var(--color-star-3); }
-.hm-facts dd { margin-top: 0.2rem; font-weight: 500; color: var(--color-star); }
-.hm-none { margin-top: 0.9rem; color: var(--color-star-2); }
+.hm-facts dd { margin-top: 0.15rem; font-weight: 500; color: var(--color-star); }
+.hm-none { margin-top: 0.75rem; color: var(--color-star-2); }
 .hm-card > .hm-none:only-child { margin-top: 0; }
-.hm-card .quiet-link { margin-top: 0.6rem; }
-@media (prefers-reduced-motion: reduce) { .hm-dot { transition: none; } }
+.hm-card .quiet-link { margin-top: 0.5rem; }
+@media (prefers-reduced-motion: reduce) { .hm-dot, .hm-hint { transition: none; } }

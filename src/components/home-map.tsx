@@ -25,12 +25,15 @@ const NAMED: CityId[] = ["riyadh", "jeddah", "dammam", "tabuk", "hail", "abha"];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
+/** On touch screens one finger scrolls the page; two fingers (or the buttons) move the map. */
+const touchScreen = () => window.matchMedia("(pointer: coarse)").matches;
+
 /**
  * The landing's map: every place on the real land at night, each dot coloured by its best night
  * this week (the planner's own scores, never changed here). Tapping a dot opens that place's card
  * under the map. The map loads only when it is about to scroll into view.
  */
-export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
+export function HomeMap({ mode, data, pick, city, origin, maxDriveHours, carry = "" }: {
   mode: Experience;
   /** This week's scores; null while they load, and the dots stay uncoloured. */
   data: PlanResponse | null;
@@ -38,6 +41,8 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
   pick?: string;
   city: CityId;
   origin: LatLon | null;
+  /** The drive limit the scores were made with; places beyond it have none. */
+  maxDriveHours: number;
   /** Plan settings carried to the place page. */
   carry?: string;
 }) {
@@ -47,6 +52,7 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
   const layer = useRef<Leaflet.LayerGroup | null>(null);
   const [L, setL] = useState<typeof Leaflet | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
+  const [hint, setHint] = useState(false);
   const current = tapped ?? pick ?? null;
 
   // Each place's best scored night this week.
@@ -70,12 +76,10 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
       io.disconnect();
       void import("leaflet").then((lf) => {
         if (gone) return;
-        // On touch screens one finger scrolls the page; two fingers (or the buttons) move the map.
-        const touch = window.matchMedia("(pointer: coarse)").matches;
         map = lf.map(el, {
           zoomControl: false,
           scrollWheelZoom: false,
-          dragging: !touch,
+          dragging: !touchScreen(),
           zoomSnap: 0.5,
           minZoom: 4,
           maxZoom: 8,
@@ -101,6 +105,40 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
       setL(null);
     };
   }, [t.credit, t.zoomIn, t.zoomOut]);
+
+  // A sideways one-finger drag is someone trying to move the map: say how, for a moment.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !touchScreen()) return;
+    let x = 0;
+    let y = 0;
+    let timer = 0;
+    const start = (e: TouchEvent) => {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+      // A second finger is the right way in: the hint has done its job.
+      if (e.touches.length > 1) {
+        window.clearTimeout(timer);
+        setHint(false);
+      }
+    };
+    const move = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const dx = Math.abs(e.touches[0].clientX - x);
+      const dy = Math.abs(e.touches[0].clientY - y);
+      if (dx < 24 || dx < dy * 1.5) return;
+      setHint(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setHint(false), 1800);
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+    };
+  }, []);
 
   useEffect(() => {
     const group = layer.current;
@@ -147,44 +185,46 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
   const row = d ? best.get(d.slug) : undefined;
   const rt = row ? rating(row.score) : "unknown";
   const temp = row && data ? tempValues(data.metrics[`${row.slug}|${row.date}`]) : null;
+  // Why a place has no score, in the fewest true words.
+  const why = !d || row ? null
+    : !data ? dict.common.loading
+    : d.permit.status === "unverified" ? dict.permit.excluded
+    : data.excludedByDistance.includes(d.slug) ? t.far(maxDriveHours)
+    : t.incomplete;
 
   return (
     <div className="home-map">
       <p className="hm-key small">
-        <span className="hm-key-label">{t.key}</span>
-        <span><i data-rating="good" />{dict.rating.excellent} / {dict.rating.good}</span>
-        <span><i data-rating="fair" />{dict.rating.fair}</span>
-        <span><i data-rating="poor" />{dict.rating.poor}</span>
+        <span className="sr-only">{t.key}</span>
+        <span aria-hidden>
+          {dict.rating.excellent}
+          <span className="hm-scale-dots"><i data-rating="good" /><i data-rating="fair" /><i data-rating="poor" /></span>
+          {dict.rating.poor}
+        </span>
         <span><i data-rating="unknown" />{t.none}</span>
       </p>
 
       <div className="hm-body">
-        <div className="min-w-0">
+        <div className="hm-frame min-w-0">
           <div ref={box} className="hm-land" dir="ltr" role="group" aria-label={dict.map.title} />
-          <p className="hm-touch small">{t.twoFingers}</p>
+          <p className="hm-hint" data-on={hint} aria-hidden>{t.twoFingers}</p>
         </div>
 
         <div className="hm-card" aria-live="polite">
           {d ? (
             <>
-              <div className="hm-card-head">
-                <div className="min-w-0">
-                  <h3 className="hm-name">{d.name[locale]}</h3>
-                  <p className="hm-where">{d.region[locale]} · {t.from(approxHours(estimateDrive(d, origin ?? city).hours, locale), startName(dict, { city, origin }))}</p>
-                </div>
-                <p className="hm-rate" style={{ "--rating": RATING_COLOR[rt] } as CSSProperties}>
-                  <strong>{row ? dict.rating[rt] : t.none}</strong>
-                  {row && row.score !== null && <span className="num">{t.score(Math.round(row.score))}</span>}
-                </p>
-              </div>
+              <h3 className="hm-name">{d.name[locale]}</h3>
+              <p className="hm-where" style={{ "--rating": RATING_COLOR[rt] } as CSSProperties}>
+                {(row || data) && <strong>{row ? dict.rating[rt] : t.none}</strong>}
+                <span>{t.from(approxHours(estimateDrive(d, origin ?? city).hours, locale), startName(dict, { city, origin }))}</span>
+              </p>
               {row ? (
                 <dl className="hm-facts">
                   <div><dt>{t.bestNight}</dt><dd>{formatNight(row.date, locale)}</dd></div>
                   {temp && <div><dt>{t.evening}</dt><dd className="num">{temp.evening}°</dd></div>}
-                  <div><dt>{t.permit}</dt><dd>{dict.permit.short[d.permit.status]}</dd></div>
                 </dl>
               ) : (
-                <p className="hm-none">{data ? t.noScoreLine : dict.common.loading}</p>
+                <p className="hm-none">{why}</p>
               )}
               <Link href={`/destinations/${d.slug}?exp=${mode}${row ? `&night=${row.date}` : ""}${carry ? `&${carry}` : ""}`} className="quiet-link">{dict.home.placeDetails}</Link>
             </>

@@ -116,7 +116,7 @@ export function ChecklistPanel({
         </button>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <p className="max-w-[52ch] small muted">{dict.detail.checklistLead(groupSize, nightLabel)}</p>
+        <p className="max-w-[52ch] small muted">{dict.detail.checklistLead(nightLabel)}</p>
         <div className="flex items-center gap-4">
           <span className="num" aria-live="polite">
             {dict.detail.progress(done, allIds.length)}

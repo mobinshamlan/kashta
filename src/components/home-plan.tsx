@@ -116,7 +116,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
     <div className="plan-done plan-step-in grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
       <div className="min-w-0">
         <article className="rec-card on-night plan-result" data-mode={mode} aria-labelledby="plan-place">
-          <p className="plan-result-state small"><Check aria-hidden size={15} />{t.journeyEnd}<span className="rec-kicker">{ModeIcon && <ModeIcon aria-hidden size={15} />}{dict.experience[mode]} · {formatNight(row.date, locale)}</span></p>
+          <p className="rec-kicker small"><ModeIcon aria-hidden size={15} />{dict.experience[mode]} · {formatNight(row.date, locale)}</p>
           <div className="mt-2 flex items-start justify-between gap-4">
             <h3 id="plan-place" className="rec-place">{d.name[locale]}</h3>
             <span className="rec-rating" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>

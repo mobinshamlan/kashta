@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, LoaderCircle, MapPin, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, MapPin } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlanResponse } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
@@ -23,7 +23,7 @@ import { CityPicker } from "./city-picker";
 import { ActivityCards, ModeSwitch } from "./mode-switch";
 import { HomeRules } from "./home-rules";
 import { NightScene } from "./night-scene";
-import { PlanRail, StepKicker, nightBrief, type RailStep } from "./plan-rail";
+import { PlanRail, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
 import { TripChat } from "./trip-chat";
@@ -456,9 +456,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
           <section key="step-1" id="activity" className="step-one flow-in on-dark" aria-labelledby="hero-title">
             <div className="frame">
               <div className="step-one-col">
-                <StepKicker n={1} label={dict.plan.steps.activity} />
                 <h1 id="hero-title" className="step-one-q" tabIndex={-1} data-step-focus>{t.question}</h1>
-                <p className="step-one-sub">{t.heroByMode[mode].h1.replace("\n", " ")}</p>
                 <ActivityCards value={mode} onChange={chooseMode} labelledBy="hero-title" />
                 <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} className="flow-city" />
                 <div className="flow-act">
@@ -500,8 +498,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
                   {(["activity", "night", "place", "plan"] as const).map((k, i) => (
                     <li key={k}>
                       <span className="num" aria-hidden>{i + 1}</span>
-                      <h3>{dict.plan.steps[k]}</h3>
-                      <p>{t.stepLines[k]}</p>
+                      <span className="lead-step-name">{dict.plan.steps[k]}</span>
                     </li>
                   ))}
                 </ol>
@@ -512,8 +509,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
             <section className="lead-map on-dark" aria-labelledby="map-title">
               <div className="frame">
                 <h2 id="map-title" className="lead-h2">{t.landMap.title}</h2>
-                <p className="lead-map-sub">{t.landMap.sub}</p>
-                <HomeMap mode={mode} data={data} pick={ranked[0]?.slug} city={tune.city} origin={tune.origin} carry={carry} />
+                <HomeMap mode={mode} data={data} pick={ranked[0]?.slug} city={tune.city} origin={tune.origin} maxDriveHours={tune.maxDriveHours} carry={carry} />
               </div>
             </section>
           </>
@@ -531,10 +527,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
               </div>
             ) : (
               <div key="head-2" className="frame sky-head flow-in">
-                <div className="min-w-0">
-                  <StepKicker n={2} label={dict.plan.steps.night} />
-                  <h2 id="week-title" className="home-h2" tabIndex={-1} data-step-focus>{t.nightStep}</h2>
-                </div>
+                <h2 id="week-title" className="home-h2 min-w-0" tabIndex={-1} data-step-focus>{t.nightStep}</h2>
                 <p className="sky-head-meta">
                   <span className="sky-legend">{t.sky.legend[mode]}</span>
                   {updatedAt && data?.forecastFetchedAt && (
@@ -625,7 +618,6 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
                 <HomePlaces carry={carry} city={tune.city} origin={tune.origin} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={placeDone} />
               ) : (
                 <>
-                  <StepKicker n={3} label={dict.plan.steps.place} />
                   <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
                   {noPlaces ?? pending}
                 </>
@@ -638,7 +630,6 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
         {view === 4 && (
           <section key="step-4" id="plan" className="home-v4-plan flow-step flow-in on-night on-dark" aria-labelledby="plan-title">
             <div className="frame">
-              <StepKicker n={4} label={dict.plan.steps.plan} />
               <h2 id="plan-title" className="home-h2" tabIndex={-1} data-step-focus>{t.summaryTitle}</h2>
               {linkNote && <p role="status" className="plan-note small mt-3">{t.linkChanged}</p>}
               <div className="mt-5">
@@ -653,11 +644,8 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       </div>
 
       {/* Apart from the steps: camping rules and the trip assistant, the same on every step. */}
-      <section id="help" className="home-help" aria-labelledby="help-title">
+      <section id="help" className="home-help" aria-label={t.helpTitle}>
         <SaduBand className="home-trail-sadu" />
-        <div className="frame">
-          <h2 id="help-title" className="help-title"><Sparkles aria-hidden size={15} />{t.helpTitle}</h2>
-        </div>
         <div className="home-trail-grid">
           <div className="home-trail-main min-w-0">
             <HomeRules onAskMore={askAssistant} />

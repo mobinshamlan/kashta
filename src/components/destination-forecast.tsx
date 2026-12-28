@@ -130,7 +130,6 @@ export function DestinationForecast({
       </div>
       <div className="frame">
         {refreshError && <p role="status" className="notice small mt-3">{dict.detail.refreshFailed} <span className="muted">{dict.errors[refreshError]}</span></p>}
-        <CoverageNotice nights={data.nights.filter((_, index) => scores[index][prefs.experience].assessment === "incomplete")} />
         {initialNight && !valid && <p className="notice small mt-3">{dict.detail.nightExpired}</p>}
       </div>
 
@@ -148,6 +147,8 @@ export function DestinationForecast({
       </div>
 
       <div className="frame">
+        {/* Why some nights have no score: one line under the sky, opened on request. */}
+        <CoverageNotice nights={data.nights.filter((_, index) => scores[index][prefs.experience].assessment === "incomplete")} />
         {/* The chosen night's answer first; the numbers behind it on request. */}
         <article className="fc-result" aria-labelledby="score-heading" aria-live="polite">
           <div className="min-w-0">

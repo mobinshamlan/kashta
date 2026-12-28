@@ -11,7 +11,6 @@ import { rating } from "@/lib/score";
 import type { CityId, Experience, LatLon } from "@/lib/types";
 import { useI18n } from "./locale-provider";
 import { PlacesMap } from "./places-map";
-import { StepKicker } from "./plan-rail";
 import { ReasonList } from "./recommendation-card";
 import { RATING_COLOR } from "./ui";
 
@@ -58,7 +57,6 @@ export function HomePlaces({ mode, data, night, ranked, selected, onSelect, onPl
 
   return (
     <div className="home-places">
-      <StepKicker n={3} label={dict.plan.steps.place} />
       <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
 
       <div className="home-places-grid mt-5">

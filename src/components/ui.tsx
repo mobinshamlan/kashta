@@ -12,7 +12,12 @@ export function CoverageNotice({ nights }: { nights: string[] }) {
   const { locale, dict } = useI18n();
   const dates = [...new Set(nights)];
   if (!dates.length) return null;
-  return <p className="notice small mt-3">{dict.plan.coverageNotice(dates.map(date => formatDayMonth(date, locale)).join(locale === "ar" ? "، " : ", "))}</p>;
+  return (
+    <details className="week-legend sky-missing small">
+      <summary>{dict.home.weekMissingSummary(dates.length)}</summary>
+      <p>{dict.plan.coverageNotice(dates.map(date => formatDayMonth(date, locale)).join(locale === "ar" ? "، " : ", "))}</p>
+    </details>
+  );
 }
 
 export const RATING_COLOR: Record<Rating, string> = {
