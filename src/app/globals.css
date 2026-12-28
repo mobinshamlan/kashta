@@ -2128,14 +2128,16 @@
   position: relative; isolation: isolate; margin-top: 1rem;
   height: clamp(22rem, 62svh, 38rem);
   border-radius: 22px; overflow: hidden;
-  background: #070b17; border: 1px solid var(--color-line);
+  background: var(--color-night); border: 1px solid var(--color-line);
   font-family: inherit;
 }
+/* Night falls on the daylight image: the land shows half through the navy behind it. */
+.hm-land .leaflet-tile-pane { opacity: 0.5; }
 .hm-land::after {
   content: ""; position: absolute; inset: 0; z-index: 450; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(11 16 32 / 70%)), linear-gradient(rgb(21 29 58 / 22%), rgb(21 29 58 / 22%));
 }
-.hm-land.leaflet-container { background: #070b17; outline-offset: 3px; }
+.hm-land.leaflet-container { background: var(--color-night); outline-offset: 3px; }
 .hm-land .leaflet-marker-pane, .hm-land .leaflet-control-container { position: relative; z-index: 600; }
 .hm-land .leaflet-control-container { z-index: 800; }
 

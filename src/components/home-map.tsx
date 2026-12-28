@@ -81,12 +81,12 @@ export function HomeMap({ mode, data, pick, city, origin, carry = "" }: {
           maxZoom: 8,
           maxBounds: REACH,
           maxBoundsViscosity: 0.8,
+          // A pinch stops at the limits instead of overshooting and springing back.
+          bounceAtZoomLimits: false,
         });
         map.setView(OPEN_AT, openZoom(el.clientWidth));
         map.attributionControl.setPrefix('<a href="https://leafletjs.com" rel="noreferrer">Leaflet</a>');
         lf.tileLayer(LAND_TILES, { maxNativeZoom: 8, attribution: t.credit }).addTo(map);
-        // Night falls on the daylight image: one navy veil over the land, under the dots.
-        lf.rectangle([[-85, -180], [85, 180]], { stroke: false, fillColor: "#0b1020", fillOpacity: 0.5, interactive: false }).addTo(map);
         lf.control.zoom({ position: "topright", zoomInTitle: t.zoomIn, zoomOutTitle: t.zoomOut }).addTo(map);
         layer.current = lf.layerGroup().addTo(map);
         setL(() => lf);
