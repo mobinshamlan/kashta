@@ -30,7 +30,7 @@ const reemKufi = Reem_Kufi({
 });
 
 // Public address used for absolute share-image URLs.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://4kashta.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kashtah.vercel.app";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDict();
