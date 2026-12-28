@@ -14,6 +14,7 @@ import type { CityId, Experience, LatLon } from "@/lib/types";
 import { sameOrigin, startOf } from "@/lib/origin";
 import { DEFAULT_TUNE, tuneFromParams, tuneKey, type Tune } from "@/lib/tune";
 import { HOME_GO, HOME_VIEW, type HomeView } from "@/lib/home-nav";
+import { HomeMap } from "./home-map";
 import { HomePlaces } from "./home-places";
 import { HomePlan } from "./home-plan";
 import { SaduBand } from "./sadu-band";
@@ -504,6 +505,15 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
                     </li>
                   ))}
                 </ol>
+              </div>
+            </section>
+
+            {/* Every place on the land at night; the dots carry this week's scores. */}
+            <section className="lead-map on-dark" aria-labelledby="map-title">
+              <div className="frame">
+                <h2 id="map-title" className="lead-h2">{t.landMap.title}</h2>
+                <p className="lead-map-sub">{t.landMap.sub}</p>
+                <HomeMap mode={mode} data={data} pick={ranked[0]?.slug} city={tune.city} origin={tune.origin} carry={carry} />
               </div>
             </section>
           </>

@@ -2108,3 +2108,82 @@
     .lead-q, .lead-sub, .lead-act { animation: none; }
   }
 }
+
+/* ——— The landing's map: the real land at night, every place a small light ——— */
+/* Not in a layer: these rules must win over the map library's own stylesheet. */
+.lead-map { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem); background: var(--color-night); border-top: 1px solid var(--color-line); }
+.lead-map-sub { max-width: 38rem; margin-top: 0.75rem; color: var(--color-star-2); line-height: 1.8; }
+.home-map { margin-top: clamp(1.25rem, 3vw, 2rem); }
+.hm-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; color: var(--color-star-2); }
+.hm-key-label { color: var(--color-star-3); }
+.hm-key span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.hm-key i, .hm-dot { display: block; border-radius: 999px; background: var(--dot); }
+.hm-key i { width: 0.7rem; height: 0.7rem; }
+.hm-key i, .hm-dot { --dot: var(--color-good); }
+:is(.hm-key i, .hm-dot)[data-rating="fair"] { --dot: var(--color-fair); }
+:is(.hm-key i, .hm-dot)[data-rating="poor"] { --dot: var(--color-poor); }
+:is(.hm-key i, .hm-dot)[data-rating="unknown"] { --dot: transparent; border: 1.5px solid rgb(239 230 214 / 60%); }
+
+.hm-land {
+  position: relative; isolation: isolate; margin-top: 1rem;
+  height: clamp(22rem, 62svh, 38rem);
+  border-radius: 22px; overflow: hidden;
+  background: #070b17; border: 1px solid var(--color-line);
+  font-family: inherit;
+}
+.hm-land::after {
+  content: ""; position: absolute; inset: 0; z-index: 450; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(11 16 32 / 70%)), linear-gradient(rgb(21 29 58 / 22%), rgb(21 29 58 / 22%));
+}
+.hm-land.leaflet-container { background: #070b17; outline-offset: 3px; }
+.hm-land .leaflet-marker-pane, .hm-land .leaflet-control-container { position: relative; z-index: 600; }
+.hm-land .leaflet-control-container { z-index: 800; }
+
+.hm-pin { display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.hm-dot {
+  width: 13px; height: 13px;
+  box-shadow: 0 0 0 2px rgb(11 16 32 / 85%), 0 0 12px 2px color-mix(in srgb, var(--dot) 55%, transparent);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.hm-dot[data-rating="unknown"] { width: 9px; height: 9px; background: rgb(11 16 32 / 55%); box-shadow: none; }
+.hm-pin:hover .hm-dot { transform: scale(1.25); }
+.hm-dot[data-on="true"] { transform: scale(1.35); box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4.5px var(--color-ember), 0 0 18px 4px color-mix(in srgb, var(--color-ember) 55%, transparent); }
+.hm-pin:focus-visible { outline: none; }
+.hm-pin:focus-visible .hm-dot { box-shadow: 0 0 0 2px var(--color-night), 0 0 0 5px var(--color-star); }
+
+.hm-city { pointer-events: none; }
+.hm-city span {
+  position: absolute; top: 9px; left: 0; transform: translateX(-50%); white-space: nowrap;
+  font-size: 0.78rem; font-weight: 500; color: rgb(239 230 214 / 72%);
+  text-shadow: 0 0 4px #070b17, 0 0 10px #070b17, 0 1px 2px #070b17;
+}
+.hm-city span::before { content: ""; position: absolute; top: -11px; left: 50%; width: 5px; height: 5px; transform: translateX(-50%) rotate(45deg); background: currentColor; }
+.hm-city span[data-start="true"] { color: var(--color-ember); font-weight: 600; }
+
+.hm-land .leaflet-bar { border: 1px solid var(--color-line); border-radius: 14px; overflow: hidden; box-shadow: none; }
+.hm-land.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 42px; font-size: 1.35rem; background: rgb(11 16 32 / 88%); color: var(--color-star); border-bottom-color: var(--color-line); }
+.hm-land .leaflet-bar a:hover, .hm-land .leaflet-bar a:focus-visible { background: var(--color-night-2); color: var(--color-ember); }
+.hm-land .leaflet-bar a.leaflet-disabled { background: rgb(11 16 32 / 88%); color: var(--color-star-3); }
+.hm-land .leaflet-control-attribution { background: rgb(11 16 32 / 72%); color: var(--color-star-3); font-size: 0.68rem; padding: 0.15rem 0.5rem; border-start-start-radius: 8px; }
+.hm-land .leaflet-control-attribution a { color: var(--color-star-2); }
+
+.hm-touch { display: none; margin-top: 0.6rem; color: var(--color-star-3); }
+@media (pointer: coarse) { .hm-touch { display: block; } }
+
+.hm-card { margin-top: 1rem; padding: clamp(1.15rem, 3vw, 1.75rem); border-radius: 22px; background: var(--color-raised); border: 1px solid var(--color-line); }
+@media (min-width: 64rem) {
+  .hm-body { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1rem; align-items: start; }
+  .hm-facts { grid-template-columns: minmax(0, 1fr); }
+}
+.hm-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.hm-name { font-family: var(--font-head); font-size: clamp(1.5rem, 4.2vw, 2.1rem); font-weight: 600; line-height: 1.25; color: var(--color-star); }
+.hm-where { margin-top: 0.3rem; color: var(--color-star-2); }
+.hm-rate { display: grid; gap: 0.1rem; justify-items: start; text-align: start; color: var(--color-star-3); font-size: 0.875rem; }
+.hm-rate strong { font-size: 1.25rem; font-weight: 600; color: var(--rating); }
+.hm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.9rem 1.5rem; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--color-line); }
+.hm-facts dt { font-size: 0.8125rem; color: var(--color-star-3); }
+.hm-facts dd { margin-top: 0.2rem; font-weight: 500; color: var(--color-star); }
+.hm-none { margin-top: 0.9rem; color: var(--color-star-2); }
+.hm-card > .hm-none:only-child { margin-top: 0; }
+.hm-card .quiet-link { margin-top: 0.6rem; }
+@media (prefers-reduced-motion: reduce) { .hm-dot { transition: none; } }
