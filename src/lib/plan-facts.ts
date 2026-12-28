@@ -1,6 +1,7 @@
 import "server-only";
 import { buildChecklist } from "./checklist";
-import { DICTS } from "./i18n";
+import { DICTS, startName } from "./i18n";
+import { startOf } from "./origin";
 import { DESTINATIONS, DRIVE_MAX_HOURS, estimateDrive, getDestination, isRecommendable } from "./destinations";
 import { eligibleDestinations, scoreDestinations } from "./planner";
 import { NEARBY_TIE_POINTS, nightReasons } from "./reasons";
@@ -51,11 +52,11 @@ export async function scorePlan(slug: string, date: string, prefs: PlanPrefs) {
   const inReach = scores
     .filter((s) => s.score !== null && !(s.slug === slug && s.date === date))
     .filter((s) => isRecommendable(getDestination(s.slug)!))
-    .filter((s) => estimateDrive(getDestination(s.slug)!, prefs.city).hours <= prefs.maxDriveHours);
+    .filter((s) => estimateDrive(getDestination(s.slug)!, startOf(prefs)).hours <= prefs.maxDriveHours);
   // The night's pick follows the app's rule (rankNight): within NEARBY_TIE_POINTS of the top score, the nearest place wins.
   const night = [chosen, ...inReach.filter((s) => s.date === date)].filter((s) => s.score !== null);
   const top = Math.max(...night.map((s) => s.score!));
-  const hours = (s: NightScore) => estimateDrive(getDestination(s.slug)!, prefs.city).hours;
+  const hours = (s: NightScore) => estimateDrive(getDestination(s.slug)!, startOf(prefs)).hours;
   const pick = night.filter((s) => s.score! >= top - NEARBY_TIE_POINTS).sort((a, b) => hours(a) - hours(b) || b.score! - a.score!)[0];
   const better = pick && pick !== chosen ? night.filter((s) => s !== chosen && s.score! > (chosen.score ?? -1)).slice(0, 3) : [];
   return { dest, chosen, alternatives: inReach.slice(0, 3), isPick: pick === chosen, better };
@@ -64,7 +65,7 @@ export async function scorePlan(slug: string, date: string, prefs: PlanPrefs) {
 /** Everything the assistant may say about the selected plan: forecast, ranking, drive, permit and checklist. */
 export function answerFacts(plan: NonNullable<Awaited<ReturnType<typeof scorePlan>>>, prefs: PlanPrefs, locale: Locale) {
   const { dest, chosen, isPick, better } = plan;
-  const drive = estimateDrive(dest, prefs.city);
+  const drive = estimateDrive(dest, startOf(prefs));
   const name = (slug: string) => DESTINATIONS.find((d) => d.slug === slug)!.name[locale];
   // A chat answer names a few items; the plan keeps the full list. The permit and this night's
   // weather or sky items lead, then the basics.
@@ -79,7 +80,7 @@ export function answerFacts(plan: NonNullable<Awaited<ReturnType<typeof scorePla
       name: dest.name[locale],
       governorate: dest.governorate[locale],
       terrain: dest.terrain,
-      estimatedDriveFromStart: { startCity: DICTS[locale].common.cities[prefs.city], hours: drive.hours, roadKm: drive.roadKm, note: "rough estimate, not a routed travel time" },
+      estimatedDriveFromStart: { startCity: startName(DICTS[locale], prefs),  hours: drive.hours, roadKm: drive.roadKm, note: "rough estimate, not a routed travel time" },
       permit: { status: dest.permit.status, notes: dest.permit.notes[locale], checkedOn: dest.permit.checkedOn },
     },
     group: { people: prefs.groupSize, activity: prefs.experience, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, maxDriveHours: prefs.maxDriveHours, priorities: prefs.priorities },

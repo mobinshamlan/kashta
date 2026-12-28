@@ -2,7 +2,8 @@ import { hasInternalKey, collectNumbers, extractJson, keepGrounded, normaliseDig
 import { DESTINATIONS, estimateDrive, getDestination } from "@/lib/destinations";
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig } from "@/lib/llm";
-import { DICTS } from "@/lib/i18n";
+import { DICTS, startName } from "@/lib/i18n";
+import { startOf } from "@/lib/origin";
 import { factsFor, scorePlan } from "@/lib/plan-facts";
 import { explainRequestSchema, explanationSchema } from "@/lib/schemas";
 
@@ -26,8 +27,8 @@ export async function POST(request: Request) {
         slug,
         name: dest.name[locale],
         governorate: dest.governorate[locale],
-        approxDriveHoursFromStart: estimateDrive(dest, prefs.city).hours,
-        startCity: DICTS[locale].common.cities[prefs.city],
+        approxDriveHoursFromStart: estimateDrive(dest, startOf(prefs)).hours,
+        startCity: startName(DICTS[locale], prefs),
         terrain: dest.terrain,
       },
       group: { people: prefs.groupSize, experience: prefs.experience, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, priorities: prefs.priorities },

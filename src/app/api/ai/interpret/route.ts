@@ -8,6 +8,7 @@ import { ragConfigured } from "@/lib/rag";
 import { answerRulesQuestion } from "@/lib/rules-assistant";
 import { answerFacts, scorePlan } from "@/lib/plan-facts";
 import { chatAnswerSchema, interpretRequestSchema, interpretedPrefsSchema } from "@/lib/schemas";
+import { CITY_IDS } from "@/lib/types";
 import type { Locale, PlanPrefs } from "@/lib/types";
 
 const WEEKDAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -33,7 +34,7 @@ Never infer a preference from the planner's defaults or from the user's activity
 
 Fields:
 - "experience": "kashta" (camping, fire, gathering) or "stars" (stargazing, نجوم, درب التبانة).
-- "city": where they set out from, only when they say so: "riyadh" | "jeddah" | "makkah" | "madinah" | "dammam" | "buraydah" | "abha" ("طالعين من جدة" = "jeddah").
+- "city": where they set out from, only when they say so: ${CITY_IDS.map((c) => `"${c}"`).join(" | ")} ("طالعين من جدة" = "jeddah", "من الأحساء" or "Hofuf" = "ahsa", "من الجوف" = "sakaka").
 - "groupSize": integer number of people (e.g. "حنا خمسة" = 5).
 - "tempPref": "cool" | "mild" | "warm" — the evening temperature they want.
 - "windTolerance": "low" (they hate wind / wind matters a lot) | "medium" | "high" (wind does not bother them).

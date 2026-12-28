@@ -82,7 +82,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
   // The last answered rules question, sent with the next message so a follow-up stays on it.
   const lastRules = useRef<PreviousRulesExchange | null>(null);
   const planSettingsKey = JSON.stringify([
-    mode, prefs.experience, prefs.city, prefs.date, prefs.groupSize, prefs.maxDriveHours,
+    mode, prefs.experience, prefs.city, prefs.origin, prefs.date, prefs.groupSize, prefs.maxDriveHours,
     prefs.tempPref, prefs.windTolerance, prefs.priorities,
   ]);
   const chosenKey = chosen ? `${chosen.slug}|${chosen.date}` : null;
@@ -161,8 +161,10 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
       changed.push(`${dict.home.forPeople}: ${got.groupSize}`);
     }
     const tune: Partial<Tune> = {};
-    if (got.city && got.city !== prefs.city) {
+    // A named city replaces "my location", even the city it was nearest to.
+    if (got.city && (got.city !== prefs.city || prefs.origin)) {
       tune.city = got.city;
+      tune.origin = null;
       changed.push(`${dict.plan.cityLegend} ${dict.common.cities[got.city]}`);
     }
     if (got.maxDriveHours) {
@@ -191,7 +193,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     lastRules.current = null;
     push({ from: "bot", kind: "set", changed, notes });
     // Wait for the app to re-rank with the new settings, then quote its pick.
-    const key = tuneKey(c.experience ?? mode, { city: prefs.city, maxDriveHours: prefs.maxDriveHours, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, priorities: prefs.priorities, ...c.tune });
+    const key = tuneKey(c.experience ?? mode, { city: prefs.city, origin: prefs.origin ?? null, maxDriveHours: prefs.maxDriveHours, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, priorities: prefs.priorities, ...c.tune });
     waiting.current = { key };
     onApply(c);
     setApplied((n) => n + 1);

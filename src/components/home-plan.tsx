@@ -8,7 +8,7 @@ import { buildChecklist } from "@/lib/checklist";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
 import { rating } from "@/lib/score";
-import type { CityId, Experience } from "@/lib/types";
+import type { CityId, Experience, LatLon } from "@/lib/types";
 import { useI18n } from "./locale-provider";
 import { RATING_COLOR } from "./ui";
 
@@ -19,8 +19,10 @@ const checklistKey = (slug: string, date: string) => `kashta:checklist:${slug}:$
  * The finished plan: what, when, where, why, how far and the permit, then a short list to tick.
  * Everything else (full checklist, hourly forecast, sources) is on the place page.
  */
-export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver, onChangePlace, onExplain, carry = "", city = "riyadh" }: {
+export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver, onChangePlace, onExplain, carry = "", city = "riyadh", origin = null }: {
   city?: CityId;
+  /** The visitor's own location, when used: drives are measured from it. */
+  origin?: LatLon | null;
   mode: Experience;
   row: ScoreRow;
   data: PlanResponse;
@@ -38,7 +40,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
   const d = getDestination(row.slug)!;
   const m = data.forecasts[row.slug]?.metrics.find((x) => x.date === row.date) ?? null;
   const rt = rating(row.score);
-  const drive = estimateDrive(d, city);
+  const drive = estimateDrive(d, origin ?? city);
   const items = buildChecklist({ experience: mode, groupSize, metrics: m, permitStatus: d.permit.status });
   // Lead with what this activity and this night call for; the permit has its own row.
   const order = mode === "stars" ? ["stars", "weather", "camp", "vehicle"] : ["weather", "camp", "vehicle", "stars"];

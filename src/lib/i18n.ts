@@ -1,4 +1,4 @@
-import type { Factor, Locale, Localized, PermitStatus, TempPref, WindTolerance } from "./types";
+import type { CityId, Factor, LatLon, Locale, Localized, PermitStatus, TempPref, WindTolerance } from "./types";
 import type { Rating } from "./score";
 
 export const LOCALE_COOKIE = "kashta-lang";
@@ -102,7 +102,14 @@ const ar = {
     viewDestination: "شوف المكان",
     back: "رجوع",
     photoElsewhere: (name: string) => `صورة توضيحية من منطقة الرياض، وليست صورة ${name}`,
-    cities: { riyadh: "الرياض", jeddah: "جدة", makkah: "مكة المكرمة", madinah: "المدينة المنورة", dammam: "الدمام", buraydah: "بريدة", abha: "أبها" },
+    cities: {
+      riyadh: "الرياض", jeddah: "جدة", makkah: "مكة المكرمة", madinah: "المدينة المنورة", dammam: "الدمام", ahsa: "الأحساء",
+      buraydah: "بريدة", hail: "حائل", tabuk: "تبوك", sakaka: "سكاكا", arar: "عرعر", taif: "الطائف", baha: "الباحة",
+      abha: "أبها", jazan: "جازان", najran: "نجران",
+    } satisfies Record<CityId, string>,
+    /** In a sentence: "المشوار من موقعك". */
+    yourLocation: "موقعك",
+    yourLocationNear: (city: string) => `موقعك (قرب ${city})`,
   },
   errors: {
     invalid_input: "في البيانات شي ناقص أو غير صحيح. راجع الحقول وحاول مرة ثانية.",
@@ -183,6 +190,9 @@ const ar = {
     noneTitle: "ما فيه ليلة مكتملة البيانات حاليًا",
     noneBody: "نقص البيانات ما يعني إن الجو سيئ.",
     openPlanner: "افتح المخطط",
+    noneNear: (from: string, h: number) => `ما فيه مواقع معتمدة خلال ${arHours(h)} من ${from}`,
+    noneNearBody: "المواقع المعتمدة حاليًا أغلبها حول الرياض.",
+    allowDrive: (h: number) => `وسّع المشوار إلى ${arHours(h)}`,
     noGood: "ما فيه ليلة مناسبة هالأسبوع",
     illustration: "رسم توضيحي، مو صورة لمكان محدد",
     coverageTitle: "وين نغطي الحين",
@@ -453,6 +463,13 @@ const ar = {
     cityCount: (n: number) => (n ? arSites(n) : "ما فيه"),
     cityReachNote: (h: number) => `الرقم: مواقع معتمدة خلال مشوار ${arHours(h)} تقريبًا`,
     cityNote: "المشوار يُحسب من المدينة اللي تختارها.",
+    myLocation: "موقعي",
+    useMyLocation: "استخدم موقعي",
+    locating: "نحدد موقعك…",
+    near: (city: string) => `قرب ${city}`,
+    locationDenied: "إذن الموقع مقفل في المتصفح. اختر مدينتك من القائمة.",
+    locationUnavailable: "ما قدرنا نحدد موقعك. اختر مدينتك من القائمة.",
+    locationOutside: "يبدو إنك خارج المملكة. اختر مدينة تنطلق منها.",
     dateLabel: "الليلة",
     flexible: "أي ليلة هالأسبوع",
     groupLabel: "عدد الأشخاص",
@@ -705,7 +722,13 @@ const en: Dict = {
     viewDestination: "See the place",
     back: "Back",
     photoElsewhere: (name: string) => `Illustrative photo from the Riyadh region, not of ${name}`,
-    cities: { riyadh: "Riyadh", jeddah: "Jeddah", makkah: "Makkah", madinah: "Madinah", dammam: "Dammam", buraydah: "Buraydah", abha: "Abha" },
+    cities: {
+      riyadh: "Riyadh", jeddah: "Jeddah", makkah: "Makkah", madinah: "Madinah", dammam: "Dammam", ahsa: "Al-Ahsa",
+      buraydah: "Buraydah", hail: "Hail", tabuk: "Tabuk", sakaka: "Sakaka", arar: "Arar", taif: "Taif", baha: "Al-Baha",
+      abha: "Abha", jazan: "Jazan", najran: "Najran",
+    },
+    yourLocation: "your location",
+    yourLocationNear: (city: string) => `your location (near ${city})`,
   },
   errors: {
     invalid_input: "Something in the form is missing or invalid. Check the fields and try again.",
@@ -773,6 +796,9 @@ const en: Dict = {
     noneTitle: "No night has complete data right now",
     noneBody: "Missing data doesn't mean bad weather.",
     openPlanner: "Open the planner",
+    noneNear: (from: string, h: number) => `No verified sites within ~${h} h of ${from}`,
+    noneNearBody: "Verified places are mostly around Riyadh for now.",
+    allowDrive: (h: number) => `Allow ~${h} h of driving`,
     noGood: "No suitable night this week",
     illustration: "Illustration, not a photo of a specific place",
     coverageTitle: "Where we cover today",
@@ -1025,6 +1051,13 @@ const en: Dict = {
     cityCount: (n: number) => (n ? `${n} ${n === 1 ? "site" : "sites"}` : "None"),
     cityReachNote: (h: number) => `Number: verified sites within about ${h} h of driving`,
     cityNote: "Drive times are estimated from the city you pick.",
+    myLocation: "My location",
+    useMyLocation: "Use my location",
+    locating: "Finding you…",
+    near: (city: string) => `near ${city}`,
+    locationDenied: "Location is turned off for this site. Pick your city below.",
+    locationUnavailable: "We couldn't find your location. Pick your city below.",
+    locationOutside: "You seem to be outside Saudi Arabia. Pick a city to start from.",
     dateLabel: "Night",
     flexible: "Any night this week",
     groupLabel: "Group size",
@@ -1226,6 +1259,13 @@ const en: Dict = {
 };
 
 export const DICTS: Record<Locale, Dict> = { ar, en };
+
+/** The start in words: the city, or "your location" when the visitor's own location is used. */
+export function startName(dict: Dict, p: { city: CityId; origin?: LatLon | null }, opts: { near?: boolean } = {}) {
+  const city = dict.common.cities[p.city];
+  if (!p.origin) return city;
+  return opts.near === false ? dict.common.yourLocation : dict.common.yourLocationNear(city);
+}
 
 export function formatNight(date: string, locale: Locale, opts: { short?: boolean } = {}) {
   const d = new Date(`${date}T12:00:00Z`);

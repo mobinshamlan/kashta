@@ -72,6 +72,8 @@ export function parsePlanShareParams(params: ShareSearchParams):
       night: parsed.data.night,
       prefs: {
         city: parsed.data.city,
+        // A link never carries coordinates: the sender's nearest city stands in for "my location".
+        origin: null,
         date: "flexible",
         experience: parsed.data.experience,
         groupSize: parsed.data.groupSize,

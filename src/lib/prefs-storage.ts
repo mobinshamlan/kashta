@@ -1,8 +1,10 @@
-import type { PlanPrefs } from "./types";
+import { cleanOrigin } from "./origin";
+import { CITY_IDS, type PlanPrefs } from "./types";
 
 export const DEFAULT_PREFS: PlanPrefs = {
   experience: "kashta",
   city: "riyadh",
+  origin: null,
   date: "flexible",
   groupSize: 5,
   maxDriveHours: 3,
@@ -21,6 +23,9 @@ export function loadPrefs(): PlanPrefs {
     const p = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as PlanPrefs;
     // A stored specific date goes stale; fall back to flexible.
     if (p.date !== "flexible") p.date = "flexible";
+    if (!CITY_IDS.includes(p.city)) p.city = DEFAULT_PREFS.city;
+    // Only a rounded point in the supported area is ever kept (see origin.ts).
+    p.origin = cleanOrigin(p.origin);
     return p;
   } catch {
     return DEFAULT_PREFS;

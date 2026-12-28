@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { FACTORS, CITY_IDS } from "./types";
 import { DRIVE_MAX_HOURS } from "./destinations";
+import { inSupportedArea, roundOrigin } from "./origin";
 
 const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -8,9 +9,23 @@ export const factorSchema = z.enum(FACTORS as [string, ...string[]]) as z.ZodTyp
   "temp" | "wind" | "rain" | "dust" | "clouds" | "moon"
 >;
 
+/**
+ * The visitor's own starting point, when they chose "Use my location". Rounded to 2 decimals here
+ * too, in case a client sent more. A point outside the supported area (or anything malformed) is
+ * dropped, and the drive is estimated from `city` instead.
+ */
+export const originSchema = z
+  .object({ lat: z.number(), lon: z.number() })
+  .transform(roundOrigin)
+  .refine(inSupportedArea)
+  .nullish()
+  .catch(null);
+
 export const planPrefsSchema = z.object({
   experience: z.enum(["kashta", "stars"]),
+  /** Always required: the fallback start, and the nearest listed city when `origin` is used. */
   city: z.enum(CITY_IDS),
+  origin: originSchema,
   date: z.union([z.literal("flexible"), dateString]),
   groupSize: z.number().int().min(1).max(40),
   maxDriveHours: z.number().min(0.5).max(DRIVE_MAX_HOURS),

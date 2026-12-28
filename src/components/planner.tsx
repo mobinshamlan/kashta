@@ -7,13 +7,14 @@ import { rememberPlanForecasts } from "@/lib/forecast-storage";
 import type { NightSummary, PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { DRIVE_MAX_HOURS, DRIVE_MIN_HOURS, RECOMMENDABLE, getDestination, estimateDrive } from "@/lib/destinations";
-import { formatNight, formatWeekday, approxHours, arHoursOf, ltr } from "@/lib/i18n";
+import { formatNight, formatWeekday, approxHours, arHoursOf, ltr, startName } from "@/lib/i18n";
+import { sameOrigin, startOf } from "@/lib/origin";
 import { bestPerNight, nightReasons, rankNight } from "@/lib/reasons";
 import { DEFAULT_PREFS, loadPrefs, savePrefs } from "@/lib/prefs-storage";
 import type { InterpretedPrefs } from "@/lib/schemas";
 import { rating } from "@/lib/score";
 import { buildPlanShareUrl, type SharedPlan } from "@/lib/share-link";
-import type { CityId, Experience, Factor, PlanPrefs } from "@/lib/types";
+import type { CityId, Experience, Factor, LatLon, PlanPrefs } from "@/lib/types";
 import { ExplainPanel, useAiStatus } from "./explain-panel";
 import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
@@ -31,6 +32,7 @@ const PRIORITY_OPTIONS: Factor[] = ["temp", "wind", "rain", "dust", "clouds", "m
 
 function samePlanPrefs(a: PlanPrefs, b: PlanPrefs) {
   return a.city === b.city &&
+    sameOrigin(a.origin, b.origin) &&
     a.experience === b.experience &&
     a.date === b.date &&
     a.groupSize === b.groupSize &&
@@ -129,6 +131,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     }
     if (got.city) {
       next.city = got.city;
+      next.origin = null;
       changed.add("city");
     }
     if (got.tempPref) {
@@ -163,6 +166,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     switch (f) {
       case "experience": return dict.experience[prefs.experience];
       case "city": return dict.common.cities[prefs.city];
+      case "origin": return startName(dict, prefs);
       case "date": return night ? formatNight(night, locale) : t.flexible;
       case "groupSize": return `${t.groupLabel}: ${prefs.groupSize}`;
       case "maxDriveHours": return t.driveValue(prefs.maxDriveHours);
@@ -271,7 +275,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
 
   // Derived for the steps: nights compared, the chosen night, the places for it, the chosen place.
   const data = plan.s === "ok" ? plan.data : null;
-  const perNight = data ? bestPerNight(data, prefs.city) : [];
+  const perNight = data ? bestPerNight(data, startOf(prefs)) : [];
   const bestNight = perNight.reduce<string | null>((top, n) => {
     if (!n.best) return top;
     const current = perNight.find((x) => x.night === top)?.best?.score ?? -1;
@@ -280,7 +284,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
   // A night only counts while the forecast scores it (an address, share or helper may name another).
   const chosenNight = night && perNight.some((n) => n.night === night && n.best) ? night : bestNight;
   const nightRows: ScoreRow[] = data && chosenNight
-    ? rankNight(data, chosenNight, prefs.city)
+    ? rankNight(data, chosenNight, startOf(prefs))
     : [];
   const pickForNight = perNight.find((n) => n.night === chosenNight)?.best;
   const selectedRow = data?.results.find((r) => `${r.slug}|${r.date}` === selected && r.date === chosenNight);
@@ -343,8 +347,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     requestAnimationFrame(() => stepRef.current?.focus());
   };
   /** A new start city changes every drive, so the week is scored again; the night stays if it still can. */
-  const changeCity = (city: CityId) => {
-    const next = { ...prefs, city };
+  const changeCity = ({ city, origin }: { city: CityId; origin: LatLon | null }) => {
+    const next = { ...prefs, city, origin };
     setPrefs(next);
     savePrefs(next);
     setSelected(null);
@@ -359,7 +363,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
   };
 
   const STEPS = [
-    { n: 1, label: t.steps.activity, value: `${dict.experience[prefs.experience]} · ${dict.common.cities[prefs.city]}` },
+    { n: 1, label: t.steps.activity, value: `${dict.experience[prefs.experience]} · ${prefs.origin ? dict.plan.myLocation : dict.common.cities[prefs.city]}` },
     { n: 2, label: t.steps.night, value: chosenNight ? formatNight(chosenNight, locale, { short: true }) : "—" },
     { n: 3, label: t.steps.place, value: chosenDest?.name[locale] ?? "—" },
   ] as const;
@@ -492,7 +496,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
             onChange={(e) => update("maxDriveHours", Number(e.target.value))}
             className="range h-11 w-full"
           />
-          <p className="small muted">{t.driveFrom(dict.common.cities[prefs.city])}. {dict.common.estimateNote}.</p>
+          <p className="small muted">{t.driveFrom(startName(dict, prefs, { near: false }))}. {dict.common.estimateNote}.</p>
         </div>
 
         <details className="disclosure" open={applied.has("tempPref") || applied.has("windTolerance") || applied.has("priorities") || undefined}>
@@ -592,7 +596,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                 </label>
               ))}
             </div>
-            <CityPicker className="mt-5" tone="sand" value={prefs.city} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
+            <CityPicker className="mt-5" tone="sand" value={prefs.city} origin={prefs.origin} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
             {/* The main way forward comes first; the helper is optional. */}
             <div className="plan-actions">
               <button type="button" className="btn-main" onClick={() => goTo(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
@@ -661,7 +665,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                           </span>
                           <ReasonList className="small mt-2" reasons={reason} />
                           <span className="small muted mt-2 flex flex-wrap gap-x-3">
-                            <span title={dict.common.estimateNote}><bdi className="num">{approxHours(estimateDrive(d, prefs.city).hours, locale)}</bdi></span>
+                            <span title={dict.common.estimateNote}><bdi className="num">{approxHours(estimateDrive(d, startOf(prefs)).hours, locale)}</bdi></span>
                             <span>{dict.permit.short[d.permit.status]}</span>
                           </span>
                         </span>
@@ -691,6 +695,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
                 <div className="disclosure-body">
                   <PlacesMap
                     city={prefs.city}
+                    start={prefs.origin}
                     mode={prefs.experience}
                     scores={Object.fromEntries(nightRows.map((r) => [r.slug, r.score]))}
                     numbered={placeRows.map((r) => r.slug)}
@@ -713,6 +718,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
         {step === 4 && data && chosenRow && chosenDest && (
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
             <RecommendationCard
+              city={prefs.city}
+              origin={prefs.origin}
               row={chosenRow}
               metrics={data.metrics[`${chosenRow.slug}|${chosenRow.date}`]}
               experience={prefs.experience}
@@ -796,7 +803,7 @@ function NoneInRange({ prefs, currentPrefs, onAdjustDrive }: { prefs: PlanPrefs;
   const { dict } = useI18n();
   const t = dict.plan;
   // Smallest half-hour step (within the slider's 1.5–5 h) that reaches at least one recommendable place.
-  const reachable = RECOMMENDABLE.filter((d) => d.experiences.includes(prefs.experience)).map((d) => estimateDrive(d, prefs.city).hours);
+  const reachable = RECOMMENDABLE.filter((d) => d.experiences.includes(prefs.experience)).map((d) => estimateDrive(d, startOf(prefs)).hours);
   const nearestRaw = reachable.length ? Math.ceil(Math.min(...reachable) * 2) / 2 : null;
   const nearestHours = nearestRaw !== null && nearestRaw > prefs.maxDriveHours && nearestRaw <= DRIVE_MAX_HOURS ? Math.max(DRIVE_MIN_HOURS, nearestRaw) : null;
   return (

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { approxHours } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { DestinationForecast } from "@/components/destination-forecast";
 import { PermitBadge, PermitPanel } from "@/components/permit-panel";
-import { DESTINATIONS, REGION, estimateDrive, getDestination } from "@/lib/destinations";
+import { DriveFromStart } from "@/components/drive-from-start";
+import { DESTINATIONS, REGION, getDestination } from "@/lib/destinations";
 import { getDict } from "@/lib/locale";
 import { PHOTOS } from "@/lib/photos";
 import { tuneFromParams } from "@/lib/tune";
@@ -45,7 +45,6 @@ export default async function DestinationPage({ params, searchParams }: PageProp
     if (typeof v === "string" && /^[a-z0-9.,]{1,40}$/.test(v)) carried.set(k, v);
   }
   const tune = tuneFromParams(carried);
-  const drive = estimateDrive(d, tune.city);
   const group = Number(carried.get("group"));
   const back = `/?${new URLSearchParams({ ...(exp ? { mode: exp } : {}), ...(night ? { night } : {}), place: d.slug, ...Object.fromEntries(carried) }).toString()}#${carried.get("step") === "4" ? "plan" : "places"}`;
 
@@ -62,10 +61,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           <h1 className="page-title mt-2">{d.name[locale]}</h1>
           <p className="page-sub">{d.governorate[locale]}{locale === "ar" ? "، " : ", "}{d.region[locale]}</p>
           <dl className="place-facts-row">
-            <div title={dict.common.estimateNote}>
-              <dt>{dict.plan.driveFrom(dict.common.cities[tune.city])}</dt>
-              <dd className="num">{approxHours(drive.hours, locale)}</dd>
-            </div>
+            <DriveFromStart place={{ lat: d.lat, lon: d.lon }} city={tune.city} show="hours" />
             <div>
               <dt>{dict.permit.title}</dt>
               <dd><PermitBadge status={d.permit.status} label={dict.permit.short[d.permit.status]} /></dd>
@@ -103,10 +99,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             <div>
               <p className="max-w-[56ch] text-star-2">{d.description[locale]}</p>
               <dl className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                <div>
-                  <dt className="small muted">{dict.plan.driveFrom(dict.common.cities[tune.city])}</dt>
-                  <dd className="small mt-1"><bdi className="num">{drive.straightKm} {dict.common.km}</bdi> {dict.common.straightLine}. {dict.common.estimateNote}.</dd>
-                </div>
+                <DriveFromStart place={{ lat: d.lat, lon: d.lon }} city={tune.city} show="km" />
                 <div>
                   <dt className="small muted">{dict.detail.coordinates}</dt>
                   <dd className="num mt-1" dir="ltr" style={{ textAlign: locale === "ar" ? "right" : "left" }}><bdi>{d.lat.toFixed(4)}, {d.lon.toFixed(4)}</bdi></dd>

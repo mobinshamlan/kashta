@@ -7,7 +7,7 @@ import type { NightSummary, ScoreRow } from "@/lib/api-types";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
 import { nightReasons, type Reason } from "@/lib/reasons";
-import type { CityId, Experience, Factor, HourPoint } from "@/lib/types";
+import type { CityId, Experience, Factor, HourPoint, LatLon } from "@/lib/types";
 import { NightWindow } from "./night-window";
 import { RatingMeter } from "./seven-nights";
 import { useI18n } from "./locale-provider";
@@ -59,9 +59,12 @@ export function RecommendationCard({
   facts = true,
   details,
   city = "riyadh",
+  origin = null,
 }: {
   /** Where the drive is measured from. */
   city?: CityId;
+  /** The visitor's own location, when used; it wins over the city for the drive. */
+  origin?: LatLon | null;
   row: ScoreRow;
   metrics: NightSummary | undefined;
   experience: Experience;
@@ -82,7 +85,7 @@ export function RecommendationCard({
   const detailsId = useId();
   const d = getDestination(row.slug);
   if (!d) return null;
-  const drive = estimateDrive(d, city);
+  const drive = estimateDrive(d, origin ?? city);
   const reasons = nightReasons(row, metrics, compact ? 1 : hours ? 2 : 3);
   const H = headingLevel === 2 ? "h2" : "h3";
   const permitOk = d.permit.status === "permit_required" || d.permit.status === "verified_permitted";
@@ -184,6 +187,7 @@ export function NightAnswer({
   kicker,
   isBest,
   city = "riyadh",
+  origin = null,
   action,
   extra,
 }: {
@@ -194,6 +198,7 @@ export function NightAnswer({
   /** This is the week's recommended night: the kicker carries the mode's light and a star. */
   isBest: boolean;
   city?: CityId;
+  origin?: LatLon | null;
   action: ReactNode;
   /** A quiet secondary link beside the action. */
   extra?: ReactNode;
@@ -201,7 +206,7 @@ export function NightAnswer({
   const { locale, dict } = useI18n();
   const d = getDestination(row.slug);
   if (!d) return null;
-  const drive = estimateDrive(d, city);
+  const drive = estimateDrive(d, origin ?? city);
   const reasons = nightReasons(row, metrics, 1);
   const r = rating(row.score);
   const permitOk = d.permit.status === "permit_required" || d.permit.status === "verified_permitted";

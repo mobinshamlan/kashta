@@ -353,8 +353,8 @@ export default async function AboutPage() {
             <summary>{dict.footer.privacy}</summary>
             <p className="disclosure-body max-w-[62ch] text-ink-2">
               {ar
-                ? "ما عندنا حسابات. تفضيلاتك وعلامات قائمة التجهيز تنحفظ في متصفحك فقط (localStorage)، ولغة الموقع في ملف تعريف ارتباط. الوصف اللي تكتبه للمساعد يُرسل لمزوّد النموذج فقط عند ضغطك الزر، فلا تكتب فيه معلومات شخصية."
-                : "There are no accounts. Your preferences and checklist ticks stay in your browser (localStorage), and the site language in a cookie. What you type for the helper is sent to the model provider only when you press the button, so don't include personal information."}
+                ? "ما عندنا حسابات. تفضيلاتك وعلامات قائمة التجهيز تنحفظ في متصفحك فقط (localStorage)، ولغة الموقع في ملف تعريف ارتباط. الوصف اللي تكتبه للمساعد يُرسل لمزوّد النموذج فقط عند ضغطك الزر، فلا تكتب فيه معلومات شخصية. وإذا اخترت «موقعي»، نقرّبه لحدود كيلومتر قبل ما يطلع من جهازك، ونستخدمه لتقدير المشوار فقط بدون ما نسجله، والروابط اللي تشاركها تحمل أقرب مدينة بداله."
+                : "There are no accounts. Your preferences and checklist ticks stay in your browser (localStorage), and the site language in a cookie. What you type for the helper is sent to the model provider only when you press the button, so don't include personal information. If you choose “My location”, it is rounded to about 1 km before it leaves your device, used only to estimate drive times and never logged; links you share carry the nearest city instead."}
             </p>
           </details>
 

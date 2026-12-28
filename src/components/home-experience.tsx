@@ -4,13 +4,14 @@ import { ChevronLeft, ChevronRight, LoaderCircle, MapPin, Sparkles } from "lucid
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlanResponse } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
-import { getDestination } from "@/lib/destinations";
+import { DRIVE_MAX_HOURS, RECOMMENDABLE, estimateDrive, getDestination } from "@/lib/destinations";
 import { rating } from "@/lib/score";
 import Link from "next/link";
-import { formatNight } from "@/lib/i18n";
+import { formatNight, startName } from "@/lib/i18n";
 import { DEFAULT_PREFS, loadPrefs, savePrefs } from "@/lib/prefs-storage";
 import { bestPerNight, rankNight } from "@/lib/reasons";
-import type { CityId, Experience } from "@/lib/types";
+import type { CityId, Experience, LatLon } from "@/lib/types";
+import { sameOrigin, startOf } from "@/lib/origin";
 import { DEFAULT_TUNE, tuneFromParams, tuneKey, type Tune } from "@/lib/tune";
 import { HomePlaces } from "./home-places";
 import { HomePlan, PlanSuggestion } from "./home-plan";
@@ -67,7 +68,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   }, []);
 
   /** Read the plan from the address: first load, reload, Back from a place page, or history. */
-  const readUrl = useCallback((fallbackGroup: number, fallbackCity: CityId) => {
+  const readUrl = useCallback((fallbackGroup: number, saved: { city: CityId; origin?: LatLon | null }) => {
     const sp = new URLSearchParams(window.location.search);
     const n = sp.get("night");
     const pl = sp.get("place");
@@ -80,8 +81,11 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     setReached(st === 4 ? 4 : 3);
     // The address omits the default size, so "no group" means the fallback, not "keep the current".
     setGroupSize(Number.isInteger(g) && g >= 1 && g <= 40 ? g : fallbackGroup);
-    // Without ?city= the visitor's own saved start city applies, not Riyadh.
-    const tuned = { ...tuneFromParams(sp), ...(sp.get("city") ? {} : { city: fallbackCity }) };
+    // Without ?city= the visitor's own saved start applies, not Riyadh. Their saved location (never
+    // in an address) also applies when the address names the city it is nearest to.
+    const fromUrl = tuneFromParams(sp);
+    const city = sp.get("city") ? fromUrl.city : saved.city;
+    const tuned = { ...fromUrl, city, origin: saved.origin && city === saved.city ? saved.origin : null };
     setTune(tuned);
     return { restore: st === 4, tuned };
   }, []);
@@ -93,7 +97,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     const start = initialMode ?? saved.experience;
     /* eslint-disable react-hooks/set-state-in-effect */
     setMode(start);
-    const first = readUrl(saved.groupSize, saved.city);
+    const first = readUrl(saved.groupSize, saved);
     restoring.current = first.restore;
     // A link to a section (e.g. /destinations → /#places): go there once the forecast is in.
     const hash = window.location.hash.slice(1);
@@ -102,7 +106,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     void load(start, first.tuned);
     const onPop = () => {
       const m = new URLSearchParams(window.location.search).get("mode");
-      const back = readUrl(loadPrefs().groupSize, loadPrefs().city);
+      const back = readUrl(loadPrefs().groupSize, loadPrefs());
       const nextMode = m === "kashta" || m === "stars" ? m : null;
       if (nextMode) setMode(nextMode);
       void load(nextMode ?? start, back.tuned);
@@ -113,7 +117,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
 
   const state = loads[tuneKey(mode, tune)] ?? { s: "loading" };
   const data = state.s === "ok" ? state.data : null;
-  const nights = data ? bestPerNight(data, tune.city) : [];
+  const nights = data ? bestPerNight(data, startOf(tune)) : [];
   const bestNight = nights.reduce<string | null>((top, n) => {
     if (!n.best) return top;
     const current = nights.find((x) => x.night === top)?.best?.score ?? -1;
@@ -123,7 +127,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const bestTag = bestNight && rating(nights.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null;
   // Only a night the forecast scores counts (an old address or the helper may name another).
   const night = picked && nights.some((n) => n.night === picked && n.best) ? picked : bestNight;
-  const ranked = data && night ? rankNight(data, night, tune.city) : [];
+  const ranked = data && night ? rankNight(data, night, startOf(tune)) : [];
   // One place for the hero, map, list and plan: the visitor's pick if it's ranked tonight, else the night's pick.
   const chosen = ranked.find((r) => r.slug === place) ?? ranked[0];
   const chosenDest = chosen ? getDestination(chosen.slug) : undefined;
@@ -246,15 +250,15 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     scrollTo(to);
   };
   /** A new start city changes every drive time, so the places are re-ranked from the recommended night. */
-  const chooseCity = (next: CityId) => {
-    if (next === tune.city) return;
+  const chooseCity = ({ city: next, origin }: { city: CityId; origin: LatLon | null }) => {
+    if (next === tune.city && sameOrigin(origin, tune.origin)) return;
     push.current = true;
-    const t = { ...tune, city: next };
+    const t = { ...tune, city: next, origin };
     setTune(t);
     setPicked(null);
     setPlace(null);
     setReached(3);
-    savePrefs({ ...loadPrefs(), city: next });
+    savePrefs({ ...loadPrefs(), city: next, origin });
     void load(mode, t);
   };
   const changeGroup = (n: number) => {
@@ -273,7 +277,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       savePrefs({ ...loadPrefs(), experience: m });
     }
     if (retune) setTune(t);
-    if (t.city !== tune.city) savePrefs({ ...loadPrefs(), city: t.city });
+    if (t.city !== tune.city || !sameOrigin(t.origin, tune.origin)) savePrefs({ ...loadPrefs(), city: t.city, origin: t.origin });
     // "night" present (even null = any night) replaces the night; otherwise keep it unless the mode changed.
     const nightGiven = "night" in c;
     if (nightGiven || retune) setPicked(nightGiven ? (c.night ?? null) : m === mode ? picked : null);
@@ -290,7 +294,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     setPicked(null);
     setPlace(null);
     // The start city is where the visitor lives, not a trip setting, so it stays.
-    const reset = { ...DEFAULT_TUNE, city: tune.city };
+    const reset = { ...DEFAULT_TUNE, city: tune.city, origin: tune.origin };
     setTune(reset);
     void load(mode, reset);
     changeGroup(DEFAULT_PREFS.groupSize);
@@ -339,7 +343,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
           </h1>
           <div className="sky-controls">
             <ModeSwitch value={mode} onChange={chooseMode} />
-            <CityPicker value={tune.city} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
+            <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
           </div>
         </div>
 
@@ -388,6 +392,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
               <NightAnswer
                 key={`${mode}-${chosen.slug}-${chosen.date}`}
                 city={tune.city}
+                origin={tune.origin}
                 row={chosen}
                 metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
                 experience={mode}
@@ -411,7 +416,26 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
                 }
               />
             )}
-            {data && !chosen && (
+            {data && !chosen && data.considered.length === 0 && (() => {
+              // Nothing verified lies within the drive limit from this start (most places are around
+              // Riyadh for now): offer the shortest limit that reaches one, instead of a dead end.
+              const from = startOf(tune);
+              const need = Math.min(DRIVE_MAX_HOURS, Math.ceil(Math.min(...RECOMMENDABLE.filter((d) => d.experiences.includes(mode)).map((d) => estimateDrive(d, from).hours)) * 2) / 2);
+              return (
+                <div className="answer answer--none" role="status">
+                  <div className="answer-main">
+                    <p className="answer-place">{t.noneNear(startName(dict, tune, { near: false }), tune.maxDriveHours)}</p>
+                    <p className="answer-where">{t.noneNearBody}</p>
+                  </div>
+                  <div className="answer-act">
+                    {need > tune.maxDriveHours && (
+                      <button type="button" className="btn-main" onClick={() => applyChanges({ tune: { maxDriveHours: need } })}>{t.allowDrive(need)}</button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+            {data && !chosen && data.considered.length > 0 && (
               <div className="answer answer--none" role="status">
                 <div className="answer-main">
                   <p className="answer-place">{t.noneTitle}</p>
@@ -438,7 +462,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
         <section id="places" className="home-v4-places on-night on-dark" aria-labelledby="places-title">
           <div className="frame pb-12 pt-8">
             {data && night && chosen ? (
-              <HomePlaces carry={carry} city={tune.city} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={() => advance(4)} />
+              <HomePlaces carry={carry} city={tune.city} origin={tune.origin} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={() => advance(4)} />
             ) : (
               <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
             )}
@@ -452,7 +476,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
             {linkNote && <p role="status" className="plan-note small mt-3">{t.linkChanged}</p>}
             <div className="mt-5">
               {data && chosen && step === 4 ? (
-                <HomePlan carry={carry} city={tune.city} key={`${chosen.slug}-${chosen.date}`} mode={mode} row={chosen} data={data} groupSize={groupSize} onGroupSize={changeGroup} onStartOver={startOver} onChangePlace={() => { push.current = true; setReached(3); scrollTo(3); }} onExplain={() => setExplainSignal((n) => n + 1)} />
+                <HomePlan carry={carry} city={tune.city} origin={tune.origin} key={`${chosen.slug}-${chosen.date}`} mode={mode} row={chosen} data={data} groupSize={groupSize} onGroupSize={changeGroup} onStartOver={startOver} onChangePlace={() => { push.current = true; setReached(3); scrollTo(3); }} onExplain={() => setExplainSignal((n) => n + 1)} />
               ) : data && chosen ? (
                 <PlanSuggestion mode={mode} row={chosen} picked={!!place && place === chosen.slug && chosen.slug !== ranked[0]?.slug} onUse={() => advance(4)} onChange={() => scrollTo(3)} />
               ) : (

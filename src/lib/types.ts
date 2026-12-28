@@ -2,8 +2,14 @@ export type Locale = "ar" | "en";
 export type Localized = { ar: string; en: string };
 
 export type Experience = "kashta" | "stars";
-export type CityId = "riyadh" | "jeddah" | "makkah" | "madinah" | "dammam" | "buraydah" | "abha";
-export const CITY_IDS = ["riyadh", "jeddah", "makkah", "madinah", "dammam", "buraydah", "abha"] as const satisfies readonly CityId[];
+/** Starting cities: at least one in every region of the kingdom. The list order is the picker's order. */
+export const CITY_IDS = [
+  "riyadh", "jeddah", "makkah", "madinah", "dammam", "ahsa", "buraydah", "hail",
+  "tabuk", "sakaka", "arar", "taif", "baha", "abha", "jazan", "najran",
+] as const;
+export type CityId = (typeof CITY_IDS)[number];
+/** A point on the map, in decimal degrees. */
+export type LatLon = { lat: number; lon: number };
 export type TempPref = "cool" | "mild" | "warm";
 export type WindTolerance = "low" | "medium" | "high";
 export type Factor = "temp" | "wind" | "rain" | "dust" | "clouds" | "moon";
@@ -65,6 +71,11 @@ export interface PlanPrefs {
   experience: Experience;
   /** Where the trip starts; drive times are estimated from here. */
   city: CityId;
+  /**
+   * The visitor's own location (rounded to 2 decimals on the device), when they chose "Use my
+   * location". Drive times are then estimated from here; `city` stays as the nearest listed city.
+   */
+  origin?: LatLon | null;
   date: "flexible" | string;
   groupSize: number;
   maxDriveHours: number;
