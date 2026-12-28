@@ -41,7 +41,10 @@ export function SiteFooter() {
         </nav>
         <p className="footer-meta small">
           <a className="site-footer-link" href="https://open-meteo.com/" rel="noopener" target="_blank">
-            {dict.footer.weatherAttribution}{" "}<bdi className="whitespace-nowrap" dir="ltr">{dict.footer.weatherLicense}</bdi>
+            <span>
+              {dict.footer.weatherAttribution}{" "}
+              <bdi className="whitespace-nowrap" dir="ltr">{dict.footer.weatherLicense}</bdi>
+            </span>
           </a>
           <span aria-hidden>·</span>
           <a className="site-footer-link" href="/about#privacy">
