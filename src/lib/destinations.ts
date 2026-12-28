@@ -1,4 +1,4 @@
-import type { CityId, Destination, Localized, Permit, PhotoKey, Terrain } from "./types";
+import type { CityId, Destination, LatLon, Localized, Permit, PhotoKey, Terrain } from "./types";
 
 /**
  * Curated camping destinations across Saudi Arabia.
@@ -1044,14 +1044,23 @@ export const DESTINATIONS: Destination[] = [
 ];
 
 /** Starting cities for the drive estimate. Approximate city-centre coordinates. */
-export const ORIGINS: Record<CityId, { lat: number; lon: number }> = {
+export const ORIGINS: Record<CityId, LatLon> = {
   riyadh: { lat: 24.7136, lon: 46.6753 },
   jeddah: { lat: 21.4858, lon: 39.1925 },
   makkah: { lat: 21.4225, lon: 39.8262 },
   madinah: { lat: 24.5247, lon: 39.5692 },
   dammam: { lat: 26.4207, lon: 50.0888 },
+  ahsa: { lat: 25.3833, lon: 49.5867 }, // Al-Hofuf
   buraydah: { lat: 26.326, lon: 43.975 },
+  hail: { lat: 27.5114, lon: 41.7208 },
+  tabuk: { lat: 28.3835, lon: 36.5662 },
+  sakaka: { lat: 29.9697, lon: 40.2064 }, // Al-Jawf
+  arar: { lat: 30.9753, lon: 41.0381 },
+  taif: { lat: 21.2703, lon: 40.4158 },
+  baha: { lat: 20.0129, lon: 41.4677 },
   abha: { lat: 18.2164, lon: 42.5053 },
+  jazan: { lat: 16.8892, lon: 42.5511 },
+  najran: { lat: 17.5656, lon: 44.2289 },
 };
 
 /** Drive limits the planner offers, in hours. */
@@ -1081,11 +1090,12 @@ export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lo
 }
 
 /**
- * Rough driving estimate from the chosen starting city: straight-line distance x 1.3 road factor
- * at 90 km/h average. Always labelled as an estimate in the UI; it is not a routed travel time.
+ * Rough driving estimate from the starting city (or the visitor's own location): straight-line
+ * distance x 1.3 road factor at 90 km/h average. Always labelled as an estimate in the UI; it is
+ * not a routed travel time.
  */
-export function estimateDrive(d: { lat: number; lon: number }, city: CityId = "riyadh") {
-  const km = distanceKm(ORIGINS[city], d);
+export function estimateDrive(d: LatLon, from: CityId | LatLon = "riyadh") {
+  const km = distanceKm(typeof from === "string" ? ORIGINS[from] : from, d);
   const roadKm = km * 1.3;
   const hours = roadKm / 90;
   return { straightKm: Math.round(km), roadKm: Math.round(roadKm), hours: Math.round(hours * 10) / 10 };

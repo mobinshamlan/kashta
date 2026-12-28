@@ -7,54 +7,51 @@ import { Wordmark } from "./site-header";
 export function SiteFooter() {
   const { locale, dict } = useI18n();
   return (
-    <footer className="site-footer bg-sand text-ink">
-      <div className="frame py-8 md:py-10">
-        <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between md:gap-12">
-          <div className="flex flex-col items-start gap-3">
-            <Link href="/" className="inline-flex" aria-label="KASHTA كشتة">
-              <Wordmark className="brand-wordmark-footer" />
-            </Link>
-            <p className="small text-ink-2">{dict.home.footerWhat}</p>
-          </div>
-          <nav aria-label={dict.nav.footer}>
-            <ul className="small grid grid-cols-2 gap-x-8 gap-y-1 md:flex md:flex-wrap md:gap-x-6">
-              <li>
-                <Link className="link inline-flex min-h-11 items-center" href="/">
-                  {dict.nav.nights}
-                </Link>
-              </li>
-              <li>
-                <Link className="link inline-flex min-h-11 items-center" href="/about">
-                  {dict.nav.method}
-                </Link>
-              </li>
-              <li>
-                <a className="link inline-flex min-h-11 items-center" href="/about#faq">
-                  {locale === "ar" ? "أسئلة شائعة" : "FAQ"}
-                </a>
-              </li>
-              <li>
-                <a className="link inline-flex min-h-11 items-center" href="/about#credits">
-                  {dict.footer.credits}
-                </a>
-              </li>
-            </ul>
-          </nav>
+    <footer className="site-footer on-dark">
+      <div className="frame site-footer-inner">
+        <div className="site-footer-brand">
+          <Link href="/" className="inline-flex min-h-11 items-center" aria-label="KASHTA كشتة">
+            <Wordmark className="brand-wordmark-footer" />
+          </Link>
+          <p className="small site-footer-what">{dict.home.footerWhat}</p>
         </div>
-        <p className="footer-meta small mt-6 pt-5 text-ink-2">
-          <a className="link" href="https://open-meteo.com/" rel="noopener" target="_blank">
-            {dict.footer.weatherAttribution}{" "}<bdi className="whitespace-nowrap" dir="ltr">{dict.footer.weatherLicense}</bdi>
+        <nav aria-label={dict.nav.footer}>
+          <ul className="site-footer-nav small">
+            <li>
+              <Link className="site-footer-link" href="/">
+                {dict.nav.nights}
+              </Link>
+            </li>
+            <li>
+              <Link className="site-footer-link" href="/about">
+                {dict.nav.method}
+              </Link>
+            </li>
+            <li>
+              <a className="site-footer-link" href="/about#faq">
+                {locale === "ar" ? "أسئلة شائعة" : "FAQ"}
+              </a>
+            </li>
+            <li>
+              <a className="site-footer-link" href="/about#credits">
+                {dict.footer.credits}
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <p className="footer-meta small">
+          <a className="site-footer-link" href="https://open-meteo.com/" rel="noopener" target="_blank">
+            <span>
+              {dict.footer.weatherAttribution}{" "}
+              <bdi className="whitespace-nowrap" dir="ltr">{dict.footer.weatherLicense}</bdi>
+            </span>
           </a>
-          <span className="mx-2" aria-hidden>
-            ·
-          </span>
-          <a className="link" href="/about#privacy">
+          <span aria-hidden>·</span>
+          <a className="site-footer-link" href="/about#privacy">
             {dict.footer.privacy}
           </a>
-          <span className="mx-2" aria-hidden>
-            ·
-          </span>
-          <span>2026</span>
+          <span aria-hidden>·</span>
+          <span className="num">2026</span>
         </p>
       </div>
     </footer>

@@ -22,12 +22,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const place = typeof sp.place === "string" && RECOMMENDABLE.some((d) => d.slug === sp.place) ? sp.place : undefined;
 
   return (
-    <div className="frame pb-10 pt-7 md:pt-9">
-      <header className="mb-6">
-        <h1 className="sub font-medium">{dict.plan.title}</h1>
-        <p className="mt-2 max-w-[60ch] text-ink-2">{dict.home.planSteps}</p>
+    <div className="frame plan-page pb-10">
+      <header className="page-head">
+        <h1 className="page-title">{dict.plan.title}</h1>
+        <p className="page-sub">{dict.home.planSteps}</p>
       </header>
-      {share.kind === "invalid" && <p role="alert" className="mb-6 border-s-2 border-clay bg-sand-2 p-4">{dict.plan.invalidShare}</p>}
+      {share.kind === "invalid" && <p role="alert" className="notice mb-6">{dict.plan.invalidShare}</p>}
       <Planner initialText={q} initialExperience={exp} initialShare={share.kind === "valid" ? share.value : undefined} initialNight={night && place ? night : undefined} initialPlace={night && place ? place : undefined} />
     </div>
   );

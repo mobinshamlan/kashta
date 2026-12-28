@@ -7,8 +7,9 @@ import type { NightSummary, ScoreRow } from "@/lib/api-types";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
 import { nightReasons, type Reason } from "@/lib/reasons";
-import type { CityId, Experience, Factor, HourPoint } from "@/lib/types";
+import type { CityId, Experience, Factor, HourPoint, LatLon } from "@/lib/types";
 import { NightWindow } from "./night-window";
+import { RatingMeter } from "./seven-nights";
 import { useI18n } from "./locale-provider";
 import { RATING_COLOR } from "./ui";
 import { rating } from "@/lib/score";
@@ -23,7 +24,7 @@ const FACTOR_ICON: Record<Factor, typeof Wind> = {
 };
 
 export function ReasonList({ reasons, className = "" }: { reasons: Reason[]; className?: string }) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const t = dict.reasons;
   if (!reasons.length) return null;
   return (
@@ -36,7 +37,7 @@ export function ReasonList({ reasons, className = "" }: { reasons: Reason[]; cla
             <Icon aria-hidden size={18} />
             <span>
               <span className="font-medium">{head}</span>
-              <span className="muted"> — <bdi className="num">{t.detail[r.factor](r.values)}</bdi></span>
+              <span className="muted">{locale === "ar" ? "، " : ", "}<bdi className="num">{t.detail[r.factor](r.values)}</bdi></span>
             </span>
           </li>
         );
@@ -58,9 +59,12 @@ export function RecommendationCard({
   facts = true,
   details,
   city = "riyadh",
+  origin = null,
 }: {
   /** Where the drive is measured from. */
   city?: CityId;
+  /** The visitor's own location, when used; it wins over the city for the drive. */
+  origin?: LatLon | null;
   row: ScoreRow;
   metrics: NightSummary | undefined;
   experience: Experience;
@@ -81,7 +85,7 @@ export function RecommendationCard({
   const detailsId = useId();
   const d = getDestination(row.slug);
   if (!d) return null;
-  const drive = estimateDrive(d, city);
+  const drive = estimateDrive(d, origin ?? city);
   const reasons = nightReasons(row, metrics, compact ? 1 : hours ? 2 : 3);
   const H = headingLevel === 2 ? "h2" : "h3";
   const permitOk = d.permit.status === "permit_required" || d.permit.status === "verified_permitted";
@@ -168,6 +172,75 @@ export function RecommendationCard({
           {details}
         </div>
       )}
+    </article>
+  );
+}
+
+/**
+ * The homepage answer under the seven-night sky: the night, the place, the rating in words, one
+ * real reason and the practical facts, then one action. Compact and on the ground, not in a box.
+ */
+export function NightAnswer({
+  row,
+  metrics,
+  experience,
+  kicker,
+  isBest,
+  city = "riyadh",
+  origin = null,
+  action,
+  extra,
+}: {
+  row: ScoreRow;
+  metrics: NightSummary | undefined;
+  experience: Experience;
+  kicker: string;
+  /** This is the week's recommended night: the kicker carries the mode's light and a star. */
+  isBest: boolean;
+  city?: CityId;
+  origin?: LatLon | null;
+  action: ReactNode;
+  /** A quiet secondary link beside the action. */
+  extra?: ReactNode;
+}) {
+  const { locale, dict } = useI18n();
+  const d = getDestination(row.slug);
+  if (!d) return null;
+  const drive = estimateDrive(d, origin ?? city);
+  const reasons = nightReasons(row, metrics, 1);
+  const r = rating(row.score);
+  const permitOk = d.permit.status === "permit_required" || d.permit.status === "verified_permitted";
+  const PermitIcon = permitOk ? ShieldCheck : ShieldAlert;
+  const sep = locale === "ar" ? "، " : ", ";
+  return (
+    <article className="answer" data-mode={experience} aria-labelledby={`answer-${row.slug}-${row.date}`}>
+      <div className="answer-main">
+        <p className="answer-kicker">
+          <span className={isBest ? "answer-best" : undefined}>
+            {isBest && <Star aria-hidden size={13} fill="currentColor" />}
+            {kicker}
+          </span>
+          <span>{formatNight(row.date, locale)}</span>
+        </p>
+        <h2 id={`answer-${row.slug}-${row.date}`} className="answer-place">{d.name[locale]}</h2>
+        <p className="answer-where">{d.governorate[locale]}{sep}{d.region[locale]}</p>
+      </div>
+      <div className="answer-why">
+        <p className="answer-rating" data-r={r}><RatingMeter value={r} /><span>{dict.rating[r]}</span></p>
+        {reasons.length > 0 && <ReasonList className="answer-reasons" reasons={reasons} />}
+        <p className="answer-facts">
+          <span title={dict.common.estimateNote}>
+            <Car aria-hidden size={15} />
+            <bdi className="num">{approxHours(drive.hours, locale)}</bdi>
+            <span className="sr-only">{sep}{dict.common.estimateNote}</span>
+          </span>
+          <span><PermitIcon aria-hidden size={15} />{dict.permit.short[d.permit.status]}</span>
+        </p>
+      </div>
+      <div className="answer-act">
+        {action}
+        {extra}
+      </div>
     </article>
   );
 }

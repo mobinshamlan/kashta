@@ -2,20 +2,20 @@
 
 **Pick the best night this week, and the right place, for a Saudi desert trip.**
 
-**Live:** https://4kashta.vercel.app
+**Live:** https://kashtah.vercel.app
 
 <p align="center">
-  <img src="docs/screenshots/home-ar.png" alt="KASHTA home in Arabic: activity switch, starting city and tonight's best place" width="49%">
-  <img src="docs/screenshots/home-en.png" alt="KASHTA in English, stargazing mode: the clearest night and its place" width="49%">
+  <img src="docs/screenshots/home-ar.png" alt="KASHTA home in Arabic: the next seven nights drawn as one sky over the dunes, with a tent and campfire under the best night and its place below" width="49%">
+  <img src="docs/screenshots/home-en.png" alt="KASHTA in English, stargazing mode: the seven-night sky with the clearest night marked and its place below" width="49%">
 </p>
 
 ## Try it in 30 seconds
 
-1. Open the [live site](https://4kashta.vercel.app). It starts in Arabic; tap **E** for English.
+1. Open the [live site](https://kashtah.vercel.app). It starts in Arabic; tap **E** for English.
 2. Choose **Kashta** (campfire night) or **Stargazing**, and your starting city.
-3. Look at the best place for tonight, or tap another night in the 7-night bars.
+3. Look at the best night and its place, or tap another night in the seven-night sky.
 4. Tap **Choose the place**, then **Use this place**. Your plan opens; tap **Copy trip link** to share it.
-5. Optional: ask the **trip assistant**, or tap a starter like "Friday night, six of us".
+5. Optional: ask the **trip assistant**, or tap a starter like "Friday night, six of us". Lower on the home page, tap a ready camping-rules question to see its answer and source.
 
 ## What it does
 
@@ -29,16 +29,16 @@
 What it does **not** do: it doesn't issue permits (it links to [Nabati](https://nabati.ncvc.gov.sa)), it doesn't measure light pollution, and the photos show the region's terrain, not the exact sites.
 
 <p align="center">
-  <img src="docs/screenshots/place-phone-ar.png" alt="A place page on a phone: permit status and forecast" width="32%">
-  <img src="docs/screenshots/plan-phone-en.png" alt="The planner on a phone: pick an activity and city, then the night" width="32%">
-  <img src="docs/screenshots/home-phone-en.png" alt="The home screen on a phone: tonight's best place for a kashta" width="32%">
+  <img src="docs/screenshots/place-phone-ar.png" alt="A place page on a phone, in Arabic: drive time, permit status and the button to request a permit on Nabati" width="32%">
+  <img src="docs/screenshots/plan-phone-en.png" alt="The planner on a phone: four steps, starting with the kind of night (kashta or stargazing) and the starting city" width="32%">
+  <img src="docs/screenshots/home-phone-en.png" alt="The home screen on a phone: the seven-night sky with the best night for a kashta and its place" width="32%">
 </p>
 
 ## Camping-rules assistant (live)
 
 The trip assistant can also answer questions about camping rules, permits, fines, fires and firewood, and safety. It answers **only from official documents** and shows the source page. When the documents don't cover a question, it says so. Every answer carries a note: it is not official advice, the December 2025 camping regulation is not included, and you should check the official source.
 
-It is live in the trip assistant at [4kashta.vercel.app](https://4kashta.vercel.app). Try "What's the fine for camping without a permit?" or «كم غرامة التخييم بدون تصريح؟».
+It is live at [kashtah.vercel.app](https://kashtah.vercel.app): the home page has three ready rules questions that show the answer and its source, and the trip assistant takes your own. Try "What's the fine for camping without a permit?" or «كم غرامة التخييم بدون تصريح؟».
 
 <p align="center">
   <img src="docs/screenshots/rules-chat-ar.png" alt="The trip assistant answering, in Arabic, the fine for camping without a permit in forests or national parks, with a link to the NCVC fines page and a note that this is not official advice" width="80%">
@@ -101,6 +101,6 @@ Checks: `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 
 ## Credits
 
-Site list: NCVC Camping Guide 2025. Rules sources: NCVC, Umm Al-Qura gazette, Ministry of Health (listed in `rag/sources.json`). Weather: Open-Meteo. Photos: Wikimedia Commons, listed on [/about](https://4kashta.vercel.app/about#credits).
+Site list: NCVC Camping Guide 2025. Rules sources: NCVC, Umm Al-Qura gazette, Ministry of Health (listed in `rag/sources.json`). Weather: Open-Meteo. Photos: Wikimedia Commons, listed on [/about](https://kashtah.vercel.app/about#credits).
 
 Built for Project 4 (Meta × Startupbootcamp × Tuwaiq Academy).

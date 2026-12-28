@@ -6,7 +6,7 @@ import { rating, type Rating } from "@/lib/score";
 import { SAUDI_FRAME, SAUDI_PATH, SEAS, projectSA } from "@/lib/saudi-map";
 import { useI18n } from "./locale-provider";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CityId, Experience } from "@/lib/types";
+import type { CityId, Experience, LatLon } from "@/lib/types";
 
 /** Map tones for a night surface: the same four ratings, lifted so they read on dark navy. */
 const TONE: Record<Rating, string> = {
@@ -103,9 +103,12 @@ export function PlacesMap({
   note,
   ranks,
   city = "riyadh",
+  start = null,
 }: {
   /** The starting city: marked on the map; drive times are measured from it. */
   city?: CityId;
+  /** The visitor's own location, when used: marked instead of the city, and drives start here. */
+  start?: LatLon | null;
   /** Slug → best score this week (null: no complete score). */
   scores?: Record<string, number | null>;
   /** Slugs in list order; only these carry numbers and respond to taps. */
@@ -130,7 +133,7 @@ export function PlacesMap({
   const [svgRef, px] = useRenderedWidth();
   // Map km per screen pixel: everything sized "in pixels" is multiplied by this.
   const k = F.width / px;
-  const origin = useMemo(() => projectSA(ORIGINS[city]), [city]);
+  const origin = useMemo(() => projectSA(start ?? ORIGINS[city]), [city, start]);
   const listedKey = numbered.join(",");
   // Numbered dots are pushed apart (in screen pixels) where they crowd; leader lines keep their true spots.
   const placed = useMemo(
@@ -191,7 +194,7 @@ export function PlacesMap({
     }
     return best;
   })();
-  const cityName = dict.common.cities[city];
+  const cityName = start ? dict.plan.myLocation : dict.common.cities[city];
 
   return (
     <figure className={`places-map ${className}`} data-mode={mode}>
@@ -234,7 +237,7 @@ export function PlacesMap({
         <g aria-hidden="true" className="pm-quiet">
           {POINTS.filter((p) => !numbered.includes(p.d.slug)).map(({ d, x, y }) => (
             <circle key={d.slug} cx={x} cy={y} r={2.4 * k} className={d.permit.status === "unverified" ? "pm-quiet--unverified" : undefined}>
-              <title>{`${d.name[locale]} — ${approxHours(estimateDrive(d, city).hours, locale)}${d.permit.status === "unverified" ? ` — ${dict.map.excluded}` : ""}`}</title>
+              <title>{`${d.name[locale]} — ${approxHours(estimateDrive(d, start ?? city).hours, locale)}${d.permit.status === "unverified" ? ` — ${dict.map.excluded}` : ""}`}</title>
             </circle>
           ))}
         </g>

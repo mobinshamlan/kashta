@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import credits from "../../../public/photos/credits.json";
-import { Car, CloudFog, CloudRain, Cloud, ExternalLink, MapPin, Moon, ShieldCheck, SunDim, Thermometer, Wind, CircleSlash } from "lucide-react";
-import { NightScene } from "@/components/night-scene";
+import { Car, CircleSlash, Cloud, CloudFog, CloudRain, ExternalLink, FileText, Layers, MapPin, MessageSquareText, Moon, Search, ShieldCheck, SunDim, Thermometer, Wind } from "lucide-react";
 import { OpenOnHash } from "@/components/open-on-hash";
 import { NABATI_URL, NCVC_GUIDE_AR, NCVC_GUIDE_EN, NCVC_REQUIREMENTS_URL, RECOMMENDABLE } from "@/lib/destinations";
 import { getDict } from "@/lib/locale";
+import { MAX_EXCERPTS, MIN_SIMILARITY } from "@/lib/rag-answer";
 import { NEARBY_TIE_POINTS } from "@/lib/reasons";
 import {
   BASE_WEIGHTS,
@@ -24,22 +24,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const FACTORS: Factor[] = ["temp", "wind", "rain", "dust", "clouds", "moon"];
 const FACTOR_ICON = { temp: Thermometer, wind: Wind, rain: CloudRain, dust: CloudFog, clouds: Cloud, moon: Moon } as const;
-/** One colour per factor for the weight bars; each segment is also named in its accessible label. */
-const FACTOR_TONE: Record<Factor, string> = {
-  // All dark enough for white percentage labels (4.5:1 or better).
-  temp: "#a8582a",
-  wind: "#4f7387",
-  rain: "#2f5f86",
-  dust: "#86683a",
-  clouds: "#656f82",
-  moon: "#2c3557",
-};
-/** Rating bands from score.ts `rating()`; colours are the same tokens the app uses for suitability. */
+/** Rating bands from score.ts `rating()`, lowest score that earns each word. */
 const BANDS = [
-  { key: "excellent", from: 80, color: "var(--color-good)" },
-  { key: "good", from: 65, color: "var(--color-good)" },
-  { key: "fair", from: 50, color: "var(--color-fair)" },
-  { key: "poor", from: 0, color: "var(--color-poor)" },
+  { key: "excellent", from: 80 },
+  { key: "good", from: 65 },
+  { key: "fair", from: 50 },
+  { key: "poor", from: 0 },
+] as const;
+/** The rules assistant's test runs, as published in the project README (rag/eval). */
+const RULES_TESTS = [
+  { ar: "30 سؤال قبل أي ضبط", en: "30 questions, before any tuning", got: 17, of: 30 },
+  { ar: "نفس الأسئلة بعد إصلاحات عامة", en: "Same 30, after general fixes", got: 28, of: 30 },
+  { ar: "نفس الأسئلة على قاعدة البيانات الحية", en: "Same 30, rerun on the live database", got: 28, of: 30 },
+  { ar: "10 أسئلة جديدة ما شافها النظام قبل", en: "10 held-out questions, never tuned on", got: 8, of: 10, held: true },
 ] as const;
 
 export default async function AboutPage() {
@@ -73,106 +70,144 @@ export default async function AboutPage() {
     },
   ];
 
-  return (
-    <div>
-      <OpenOnHash />
-      <section className="method-hero night-hero on-night on-dark" aria-labelledby="method-title">
-        <NightScene mode="stars" />
-        <div className="frame method-hero-inner">
-          <h1 id="method-title" className="places-title">{dict.about.title}</h1>
-          <p className="mt-3 max-w-[52ch] text-star-2">
-            {ar
-              ? "التقييم يحسبه كود كشتة من أرقام التوقعات، مو الذكاء الاصطناعي. هذي الخطوات الثلاث باختصار."
-              : "The score is calculated by KASHTA's code from forecast numbers, not by AI. Here are the three steps in short."}
-          </p>
-        </div>
-      </section>
+  // The rules assistant, step by step, with the real numbers from the pipeline and its code.
+  const pipeline = [
+    { Icon: FileText, n: "15", text: ar ? "مصدر رسمي: أدلة المركز الوطني لتنمية الغطاء النباتي، وأنظمة أم القرى، ووزارة الصحة" : "official sources: NCVC guides, Umm Al-Qura regulations and the Ministry of Health" },
+    { Icon: Layers, n: "410", text: ar ? "مقطع، كل واحد مربوط بصفحته" : "page-exact excerpts" },
+    { Icon: Search, n: "1,024", text: ar ? "رقم يمثل معنى كل مقطع، فالسؤال العربي يلقى النص الإنجليزي" : "numbers capture each excerpt's meaning, so an Arabic question finds English text" },
+    { Icon: MessageSquareText, n: String(MAX_EXCERPTS), text: ar ? "أقرب مقاطع فقط يقرأها Llama ويجاوب منها" : "closest excerpts are all Llama reads to answer" },
+    { Icon: ShieldCheck, n: "", text: ar ? "فحص بالكود: كل مصدر لازم يكون موجود، وكل رقم لازم يكون في النص المذكور" : "Checked in code: every citation must exist, and every number must appear in the cited text" },
+  ];
 
-      <div className="frame pb-16">
-        {/* The whole method in three steps, drawn from the same constants the scorer uses. */}
-        <ol id="how" className="method-flow" aria-label={dict.home.stepsTitle}>
-          <li className="method-step">
-            <span className="method-n num" aria-hidden>1</span>
-            <h2 className="font-semibold">{ar ? "بيانات الطقس والسماء" : "Weather and sky data"}</h2>
-            <ul className="method-factors mt-4" aria-label={ar ? "العوامل" : "Factors"}>
+  return (
+    <div className="frame about-page pb-16">
+      <OpenOnHash />
+      <header className="page-head">
+        <h1 className="page-title">{dict.about.title}</h1>
+        <p className="page-sub">
+          {ar
+            ? "التقييم يحسبه كود كشتة من أرقام التوقعات، مو الذكاء الاصطناعي."
+            : "The score is calculated by KASHTA's code from forecast numbers, not by AI."}
+        </p>
+      </header>
+
+      {/* The whole method in three steps, drawn from the same constants the scorer uses. */}
+      <section id="how" aria-labelledby="how-h" className="about-section">
+        <h2 id="how-h" className="sec-title">{ar ? "كيف نقيّم الليلة" : "How a night is rated"}</h2>
+        <ol className="about-steps">
+          <li className="about-step">
+            <span className="about-n num" aria-hidden>1</span>
+            <h3 className="about-step-title">{ar ? "نجمع التوقعات" : "We gather the forecast"}</h3>
+            <ul className="about-factors" aria-label={ar ? "العوامل" : "Factors"}>
               {FACTORS.map((f) => {
                 const Icon = FACTOR_ICON[f];
                 return (
                   <li key={f}>
-                    <Icon aria-hidden size={20} style={{ color: FACTOR_TONE[f] }} />
+                    <Icon aria-hidden size={18} />
                     <span>{dict.factor[f]}</span>
                   </li>
                 );
               })}
             </ul>
-            <p className="small mt-4 text-ink-2">
+            <p className="about-note">
               {ar
-                ? "لكل مكان ولسبع ليالٍ: الطقس من Open-Meteo، والغبار من CAMS (توقعه أقصر، فآخر الليالي قد تبقى بدون تقييم)، والقمر بحساب فلكي."
-                : "For every place and seven nights: weather from Open-Meteo, dust from CAMS (a shorter forecast, so the last nights may stay unrated), and the moon calculated astronomically."}
+                ? "لكل مكان ولسبع ليالٍ: الطقس من Open-Meteo، والغبار من CAMS، والقمر بحساب فلكي."
+                : "For every place and seven nights: weather from Open-Meteo, dust from CAMS, the moon by astronomy."}
             </p>
           </li>
 
-          <li className="method-step">
-            <span className="method-n num" aria-hidden>2</span>
-            <h2 className="font-semibold">{ar ? "التقييم" : "Scoring"}</h2>
-            <div className="mt-4 grid gap-3">
+          <li className="about-step">
+            <span className="about-n num" aria-hidden>2</span>
+            <h3 className="about-step-title">{ar ? "نوزنها حسب طلعتك" : "We weigh them for your outing"}</h3>
+            <div className="about-weights">
               {(["kashta", "stars"] as const).map((mode) => (
-                <div key={mode}>
-                  <p className="small mb-1 font-medium">{dict.experience[mode]}</p>
-                  <div className="method-weights" role="img" aria-label={weightsLabel(mode)}>
-                    {FACTORS.filter((f) => BASE_WEIGHTS[mode][f]).map((f) => (
-                      <span key={f} style={{ flexGrow: BASE_WEIGHTS[mode][f], background: FACTOR_TONE[f] }} title={`${dict.factor[f]} ${pct(BASE_WEIGHTS[mode][f])}`}>
-                        {(BASE_WEIGHTS[mode][f] ?? 0) >= 0.15 && <bdi className="num">{pct(BASE_WEIGHTS[mode][f])}</bdi>}
-                      </span>
+                <div key={mode} data-mode={mode} role="img" aria-label={weightsLabel(mode)}>
+                  <p className="about-weights-mode" aria-hidden>{dict.experience[mode]}</p>
+                  <ul aria-hidden>
+                    {FACTORS.filter((f) => BASE_WEIGHTS[mode][f]).sort((a, b) => (BASE_WEIGHTS[mode][b] ?? 0) - (BASE_WEIGHTS[mode][a] ?? 0)).map((f) => (
+                      <li key={f}>
+                        <span className="about-w-name">{dict.factor[f]}</span>
+                        <span className="about-w-track"><span style={{ width: pct(BASE_WEIGHTS[mode][f]) }} /></span>
+                        <bdi className="num about-w-pct">{pct(BASE_WEIGHTS[mode][f])}</bdi>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               ))}
             </div>
-            <p className="small mt-4 text-ink-2">
-              {ar
-                ? "كل عامل يصير درجة من 0 إلى 100، والمتوسط الموزون يعطي تقييم الليلة. الأوزان تختلف: الكشتة يهمها الحرارة والهوا، والنجوم يهمها الغيم والقمر."
-                : "Each factor becomes a 0–100 score, and the weighted average is the night's score. Weights differ: a kashta cares about temperature and wind; stargazing about clouds and the moon."}
-            </p>
           </li>
 
-          <li className="method-step">
-            <span className="method-n num" aria-hidden>3</span>
-            <h2 className="font-semibold">{ar ? "الترشيح" : "Recommendation"}</h2>
-            <ul className="method-bands mt-4">
+          <li className="about-step">
+            <span className="about-n num" aria-hidden>3</span>
+            <h3 className="about-step-title">{ar ? "نعطيها كلمة" : "We give it a word"}</h3>
+            <ul className="about-bands">
               {BANDS.map((b) => (
-                <li key={b.key}>
-                  <span className="method-band-chip" style={{ ["--rating" as string]: b.color }}>{dict.rating[b.key]}</span>
-                  <bdi className="num small text-ink-2">{b.from > 0 ? `${b.from}+` : ar ? "أقل من 50" : "under 50"}</bdi>
+                <li key={b.key} data-r={b.key}>
+                  <span>{dict.rating[b.key]}</span>
+                  <bdi className="num">{b.from > 0 ? `${b.from}+` : ar ? "أقل من 50" : "under 50"}</bdi>
                 </li>
               ))}
             </ul>
-            <p className="small mt-4 text-ink-2">
+            <p className="about-note">
               {ar
-                ? `نرشّح أعلى ليلة ومكان. إذا تقارب تقييمان (${NEARBY_TIE_POINTS} نقاط) نفضّل الأقرب. المكان اللي حالته غير مؤكدة ما نرشحه.`
-                : `We recommend the highest night and place. When two scores are within ${NEARBY_TIE_POINTS} points, the nearer place wins. A place with unconfirmed status is never recommended.`}
+                ? `نرشّح أعلى ليلة ومكان، وإذا تقاربا (${NEARBY_TIE_POINTS} نقاط) نفضّل الأقرب.`
+                : `We recommend the highest night and place; within ${NEARBY_TIE_POINTS} points, the nearer one wins.`}
             </p>
           </li>
         </ol>
+      </section>
 
-        <section aria-labelledby="limits-h" className="method-limits">
-          <h2 id="limits-h" className="lead font-medium">{ar ? "حدود لازم تعرفها" : "Limits worth knowing"}</h2>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
-            {limits.map(({ Icon, text }) => (
-              <li key={text} className="flex items-start gap-3">
-                <Icon aria-hidden size={19} className="mt-0.5 shrink-0 text-olive" />
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {/* The camping-rules assistant: retrieval from official documents, then checks in code. */}
+      <section id="rules" aria-labelledby="rules-h" className="about-section">
+        <h2 id="rules-h" className="sec-title">{ar ? "كيف يجاوب مساعد الأنظمة" : "How the rules assistant answers"}</h2>
+        <p className="page-sub">
+          {ar ? "يجاوب عن أنظمة التخييم من وثائق رسمية فقط، ويذكر مصدره." : "It answers camping-rule questions from official documents only, and cites them."}
+        </p>
+        <ol className="about-pipe">
+          {pipeline.map(({ Icon, n, text }) => (
+            <li key={text}>
+              <span className="about-pipe-dot" aria-hidden><Icon size={16} /></span>
+              <p>{n && <bdi className="num about-pipe-n">{n}</bdi>} {text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="notice small about-pipe-note">
+          {ar
+            ? `إذا كان أقرب مقطع بعيد عن السؤال (تشابه أقل من ${MIN_SIMILARITY}) يقول «ما أعرف» بدون ما يسأل النموذج.`
+            : `If even the closest excerpt is a weak match (similarity under ${MIN_SIMILARITY}), it says it doesn't know without asking the model.`}
+        </p>
 
-        <div className="method-more-list">
-          <h2 className="lead font-medium">{ar ? "التفاصيل" : "The details"}</h2>
+        <h3 className="about-step-title mt-8">{ar ? "نتائج الاختبار" : "Test results"}</h3>
+        <ul className="about-tests">
+          {RULES_TESTS.map((r) => (
+            <li key={r.en} data-held={"held" in r ? "true" : undefined}>
+              <span className="about-test-name">{ar ? r.ar : r.en}</span>
+              <span className="about-w-track" aria-hidden><span style={{ width: `${Math.round((r.got / r.of) * 100)}%` }} /></span>
+              <bdi className="num about-test-score">{r.got}/{r.of}</bdi>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <details id="formula" className="method-more">
+      <section aria-labelledby="limits-h" className="about-section">
+        <h2 id="limits-h" className="sec-title">{ar ? "حدود لازم تعرفها" : "Limits worth knowing"}</h2>
+        <ul className="about-limits">
+          {limits.map(({ Icon, text }) => (
+            <li key={text}>
+              <Icon aria-hidden size={18} />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+        <section aria-labelledby="details-h" className="about-section">
+          <h2 id="details-h" className="sec-title">{ar ? "التفاصيل" : "The details"}</h2>
+          <div className="mt-4">
+
+          <details id="formula" className="disclosure">
             <summary>{ar ? "المعادلة والحدود لكل عامل" : "The formula and each factor's limits"}</summary>
-            <div className="method-more-body">
+            <div className="disclosure-body">
               <p className="max-w-[62ch]">
                 {ar
                   ? "كل عامل يتحول إلى درجة من 0 إلى 100 بخط مستقيم بين حد «جيد» وحد «سيئ»، ثم نأخذ المتوسط الموزون. الأولوية اللي تختارها تضاعف وزن العامل "
@@ -194,10 +229,10 @@ export default async function AboutPage() {
                   </thead>
                   <tbody>
                     {FACTORS.map((f) => (
-                      <tr key={f} className="align-top even:bg-sand-2">
+                      <tr key={f} className="align-top border-t border-line">
                         <th scope="row" className="py-3 pe-4 text-start font-medium">{dict.factor[f]}</th>
-                        <td className="py-3 pe-4">{BASE_WEIGHTS.kashta[f] ? pct(BASE_WEIGHTS.kashta[f]) : "—"}</td>
-                        <td className="py-3 pe-4">{BASE_WEIGHTS.stars[f] ? pct(BASE_WEIGHTS.stars[f]) : "—"}</td>
+                        <td className="py-3 pe-4">{BASE_WEIGHTS.kashta[f] ? pct(BASE_WEIGHTS.kashta[f]) : "·"}</td>
+                        <td className="py-3 pe-4">{BASE_WEIGHTS.stars[f] ? pct(BASE_WEIGHTS.stars[f]) : "·"}</td>
                         <td className="py-3">
                           {dict.factorHint[f]}.{" "}
                           {f === "temp" &&
@@ -232,9 +267,9 @@ export default async function AboutPage() {
             </div>
           </details>
 
-          <details id="data" className="method-more">
+          <details id="data" className="disclosure">
             <summary>{ar ? "مصادر البيانات" : "Data sources"}</summary>
-            <dl className="method-more-body grid gap-5">
+            <dl className="disclosure-body grid gap-5">
               <div>
                 <dt className="font-medium">Open-Meteo Forecast API</dt>
                 <dd className="mt-1 max-w-[62ch] text-ink-2">
@@ -275,9 +310,9 @@ export default async function AboutPage() {
             </dl>
           </details>
 
-          <details id="permit" className="method-more">
+          <details id="permit" className="disclosure">
             <summary>{dict.home.permitTitle}</summary>
-            <div className="method-more-body">
+            <div className="disclosure-body">
               <p className="max-w-[62ch] text-ink-2">{dict.home.permitLead}</p>
               <p className="small mt-3 max-w-[62ch] text-ink-2">
                 {ar
@@ -285,7 +320,7 @@ export default async function AboutPage() {
                   : "We have no live link to the permit system; statuses are updated by hand, with the check date shown on each place page."}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <a href={NABATI_URL} target="_blank" rel="noopener" className="btn">
+                <a href={NABATI_URL} target="_blank" rel="noopener" className="btn-quiet">
                   {dict.permit.apply}
                   <ExternalLink aria-hidden size={16} />
                 </a>
@@ -298,13 +333,13 @@ export default async function AboutPage() {
             </div>
           </details>
 
-          <details id="ai" className="method-more">
+          <details id="ai" className="disclosure">
             <summary>{ar ? "مساعد الطلعة: وش يسوي ووش ما يسوي" : "The trip helper: what it does and doesn't do"}</summary>
-            <div className="method-more-body max-w-[62ch]">
+            <div className="disclosure-body max-w-[62ch]">
               <p>
                 {ar
-                  ? "المساعد يقرأ وصفك ويحوّله لنفس الخيارات اللي في المخطط، ويشرح المكان والليلة اللي اخترتها من أرقام التوقعات. يشتغل على نموذج Llama 4 Scout من Meta عبر Cloudflare Workers AI (أو OpenRouter)."
-                  : "The helper reads your description into the same choices the planner offers, and explains your chosen place and night from the forecast numbers. It runs on Meta's Llama 4 Scout through Cloudflare Workers AI (or OpenRouter)."}
+                  ? "المساعد يقرأ وصفك ويحوّله لنفس الخيارات اللي في المخطط، ويشرح المكان والليلة اللي اخترتها من أرقام التوقعات. يشتغل على نموذج Llama 4 Scout من Meta عبر Groq أو Cloudflare Workers AI أو OpenRouter."
+                  : "The helper reads your description into the same choices the planner offers, and explains your chosen place and night from the forecast numbers. It runs on Meta's Llama 4 Scout through Groq, Cloudflare Workers AI or OpenRouter."}
               </p>
               <p className="mt-3 text-ink-2">
                 {ar
@@ -314,18 +349,18 @@ export default async function AboutPage() {
             </div>
           </details>
 
-          <details id="privacy" className="method-more">
+          <details id="privacy" className="disclosure">
             <summary>{dict.footer.privacy}</summary>
-            <p className="method-more-body max-w-[62ch] text-ink-2">
+            <p className="disclosure-body max-w-[62ch] text-ink-2">
               {ar
-                ? "ما عندنا حسابات. تفضيلاتك وعلامات قائمة التجهيز تنحفظ في متصفحك فقط (localStorage)، ولغة الموقع في ملف تعريف ارتباط. الوصف اللي تكتبه للمساعد يُرسل لمزوّد النموذج فقط عند ضغطك الزر، فلا تكتب فيه معلومات شخصية."
-                : "There are no accounts. Your preferences and checklist ticks stay in your browser (localStorage), and the site language in a cookie. What you type for the helper is sent to the model provider only when you press the button, so don't include personal information."}
+                ? "ما عندنا حسابات. تفضيلاتك وعلامات قائمة التجهيز تنحفظ في متصفحك فقط (localStorage)، ولغة الموقع في ملف تعريف ارتباط. الوصف اللي تكتبه للمساعد يُرسل لمزوّد النموذج فقط عند ضغطك الزر، فلا تكتب فيه معلومات شخصية. وإذا اخترت «موقعي»، نقرّبه لحدود كيلومتر قبل ما يطلع من جهازك، ونستخدمه لتقدير المشوار فقط بدون ما نسجله، والروابط اللي تشاركها تحمل أقرب مدينة بداله."
+                : "There are no accounts. Your preferences and checklist ticks stay in your browser (localStorage), and the site language in a cookie. What you type for the helper is sent to the model provider only when you press the button, so don't include personal information. If you choose “My location”, it is rounded to about 1 km before it leaves your device, used only to estimate drive times and never logged; links you share carry the nearest city instead."}
             </p>
           </details>
 
-          <details id="credits" className="method-more">
+          <details id="credits" className="disclosure">
             <summary>{ar ? "الصور والرسومات" : "Photos and illustrations"}</summary>
-            <div className="method-more-body">
+            <div className="disclosure-body">
               <p className="max-w-[62ch] text-ink-2">
                 {ar
                   ? "مشاهد الليل في الموقع رسومات توضيحية، مو صور لأماكن. الصور من ويكيميديا كومنز برخص تسمح بالاستخدام، وهي لتضاريس المنطقة وليست للمواقع نفسها إلا إذا ذُكر ذلك."
@@ -334,27 +369,27 @@ export default async function AboutPage() {
               <ul className="small mt-4 flex flex-col gap-2">
                 {credits.map((c) => (
                   <li key={c.file}>
-                    <a className="link" href={c.page} target="_blank" rel="noopener">{c.title}</a> — {c.creator},{" "}
+                    <a className="link" href={c.page} target="_blank" rel="noopener">{c.title}</a>. {c.creator},{" "}
                     {c.licenseUrl ? <a className="link" href={c.licenseUrl} target="_blank" rel="noopener">{c.license}</a> : c.license}
                   </li>
                 ))}
               </ul>
             </div>
           </details>
-        </div>
+          </div>
+        </section>
 
-        <section id="faq" aria-labelledby="faq-h" className="method-faq">
-          <h2 id="faq-h" className="lead font-medium">{dict.home.faqTitle}</h2>
-          <div className="mt-3 border-t border-ink/15">
+        <section id="faq" aria-labelledby="faq-h" className="about-section">
+          <h2 id="faq-h" className="sec-title">{dict.home.faqTitle}</h2>
+          <div className="mt-4">
             {dict.home.faq.map((f) => (
-              <details key={f.q} className="faq-item">
+              <details key={f.q} className="disclosure">
                 <summary>{f.q}</summary>
-                <p className="max-w-[62ch] pb-5 text-ink-2">{f.a}</p>
+                <p className="disclosure-body max-w-[62ch] muted">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
-      </div>
     </div>
   );
 }

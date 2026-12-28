@@ -84,7 +84,6 @@ export function ChecklistPanel({
   };
 
   const done = allIds.filter((id) => checked.has(id)).length;
-  const muted = dark ? "text-star-2" : "text-ink-2";
   const renderGroups = (groupItems: ChecklistItem[]) => (
     <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
       {GROUP_ORDER.map((g) => {
@@ -92,7 +91,7 @@ export function ChecklistPanel({
         if (!rows.length) return null;
         return (
           <section key={g} aria-label={dict.detail.groups[g]}>
-            <h3 className={`small mb-1 font-medium ${muted}`}>{dict.detail.groups[g]}</h3>
+            <h3 className="small mb-1 muted">{dict.detail.groups[g]}</h3>
             <ul>
               {rows.map((i) => (
                 <ChecklistRow key={i.id} label={i.label[locale]} why={i.why?.[locale]} on={checked.has(i.id)} onToggle={() => toggle(i.id)} dark={dark} />
@@ -106,54 +105,38 @@ export function ChecklistPanel({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center gap-4">
-        <span id={`group-${slug}`} className="font-medium">{dict.detail.groupSize}</span>
-        <div className="flex items-stretch" role="group" aria-labelledby={`group-${slug}`}>
-          <button
-            type="button"
-            className="btn-quiet !px-3"
-            aria-label={locale === "ar" ? "أنقص شخص" : "One fewer person"}
-            disabled={groupSize <= 1}
-            onClick={() => changeGroup(groupSize - 1)}
-          >
-            <Minus aria-hidden size={18} />
-          </button>
-          <output className="num grid min-h-11 min-w-14 place-items-center px-3 text-lead" aria-live="polite">
-            {groupSize}
-          </output>
-          <button
-            type="button"
-            className="btn-quiet !px-3"
-            aria-label={locale === "ar" ? "زد شخص" : "One more person"}
-            disabled={groupSize >= 40}
-            onClick={() => changeGroup(groupSize + 1)}
-          >
-            <Plus aria-hidden size={18} />
-          </button>
-        </div>
+      <div className="group-step mb-5" role="group" aria-labelledby={`group-${slug}`}>
+        <span id={`group-${slug}`} className="small muted">{dict.detail.groupSize}</span>
+        <button type="button" aria-label={locale === "ar" ? "أنقص شخص" : "One fewer person"} disabled={groupSize <= 1} onClick={() => changeGroup(groupSize - 1)}>
+          <Minus aria-hidden size={16} />
+        </button>
+        <output className="num" aria-live="polite">{groupSize}</output>
+        <button type="button" aria-label={locale === "ar" ? "زد شخص" : "One more person"} disabled={groupSize >= 40} onClick={() => changeGroup(groupSize + 1)}>
+          <Plus aria-hidden size={16} />
+        </button>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <p className={`max-w-[52ch] ${muted}`}>{dict.detail.checklistLead(groupSize, nightLabel)}</p>
+        <p className="max-w-[52ch] small muted">{dict.detail.checklistLead(groupSize, nightLabel)}</p>
         <div className="flex items-center gap-4">
-          <span className="num font-medium" aria-live="polite">
+          <span className="num" aria-live="polite">
             {dict.detail.progress(done, allIds.length)}
           </span>
-          <button type="button" onClick={reset} className="link small min-h-11" disabled={done === 0}>
+          <button type="button" onClick={reset} className="quiet-link" disabled={done === 0}>
             {dict.detail.reset}
           </button>
         </div>
       </div>
       <div className="mt-6">{renderGroups(mainItems)}</div>
       {moreCount > 0 && (
-        <details className="mt-4">
-          <summary className="link small min-h-11 cursor-pointer font-medium">
+        <details className="checklist-more mt-4">
+          <summary className="quiet-link">
             {dict.detail.checklistMore(moreCount)}
           </summary>
           <div className="mt-4">
             {renderGroups(moreItems)}
             {aiItems.length > 0 && (
               <section aria-label={dict.detail.aiItems} className="mt-8">
-                <h3 className={`small mb-1 font-medium ${muted}`}>{dict.detail.aiItems}</h3>
+                <h3 className="small mb-1 muted">{dict.detail.aiItems}</h3>
                 <ul>
                   {aiItems.map((text, i) => (
                     <ChecklistRow key={`ai-${i}`} label={text} on={checked.has(`ai-${i}`)} onToggle={() => toggle(`ai-${i}`)} dark={dark} />
@@ -173,30 +156,21 @@ function ChecklistRow({
   why,
   on,
   onToggle,
-  dark,
 }: {
   label: string;
   why?: string;
   on: boolean;
   onToggle: () => void;
-  dark: boolean;
+  dark?: boolean;
 }) {
-  const muted = dark ? "text-star-2" : "text-ink-2";
-  const rowHover = dark ? "hover:bg-night-2" : "hover:bg-sand-2";
-  const box = on ? (dark ? "bg-star text-night" : "bg-ink text-sand") : dark ? "bg-night-3" : "bg-sand-3";
   return (
     <li>
-      <label className={`flex min-h-12 cursor-pointer items-start gap-3 py-2.5 transition-colors ${rowHover}`}>
-        <input type="checkbox" className="peer sr-only" checked={on} onChange={onToggle} />
-        <span
-          aria-hidden
-          className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-clay ${box}`}
-        >
-          {on && <Check size={16} strokeWidth={3} />}
-        </span>
+      <label className="check-row">
+        <input type="checkbox" checked={on} onChange={onToggle} />
+        <span className="check-box" aria-hidden><Check size={14} strokeWidth={3} /></span>
         <span className="min-w-0">
-          <span className={on ? "line-through decoration-1 opacity-70" : ""}>{label}</span>
-          {why && <span className={`small mt-0.5 block ${muted}`}>{why}</span>}
+          <span className="check-label">{label}</span>
+          {why && <span className="small muted mt-0.5 block">{why}</span>}
         </span>
       </label>
     </li>

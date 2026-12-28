@@ -52,12 +52,23 @@ const AVOID_DUST = /(?:ما\s*نبي|مانبي|ما\s*(?:أبي|ابي)|ماب�
 /** Starting cities by the names people write; the first one named wins. */
 const CITY_NAMES: [CityId, RegExp][] = [
   ["riyadh", /(?:الرياض|الرياظ|riyadh)/iu],
-  ["jeddah", /(?:جدة|جده|jeddah|jidda)/iu],
+  ["jeddah", /(?:جدة|جده|jeddah|jiddah|jidda)/iu],
   ["makkah", /(?:مكة|مكه|makkah|mecca)/iu],
   ["madinah", /(?:المدينة|المدينه|madinah|medina)/iu],
-  ["dammam", /(?:الدمام|الخبر|الشرقية|الشرقيه|dammam|khobar)/iu],
-  ["buraydah", /(?:بريدة|بريده|القصيم|buraydah|buraidah|qassim)/iu],
-  ["abha", /(?:أبها|ابها|خميس مشيط|abha)/iu],
+  ["dammam", /(?:الدمام|الخبر|الظهران|dammam|khobar|dhahran)/iu],
+  ["ahsa", /(?:الأحساء|الاحساء|الأحسا|الاحسا|الهفوف|al[- ]?ahsa|\bahsa\b|\bhasa\b|hofuf|hufuf)/iu],
+  // Last among the east: "الشرقية" alone means the region, which Dammam has always stood for.
+  ["dammam", /(?:الشرقية|الشرقيه)/iu],
+  ["buraydah", /(?:بريدة|بريده|القصيم|عنيزة|عنيزه|buraydah|buraidah|qassim|unaizah)/iu],
+  ["hail", /(?:حائل|حايل|\bha'?il\b|\bhayil\b)/iu],
+  ["tabuk", /(?:تبوك|tabuk|tabouk)/iu],
+  ["sakaka", /(?:سكاكا|الجوف|sakaka|al[- ]?jouf|al[- ]?jawf|\bjouf\b|\bjawf\b)/iu],
+  ["arar", /(?:عرعر|الحدود الشمالية|\barar\b)/iu],
+  ["taif", /(?:الطائف|الطايف|\bta'?if\b)/iu],
+  ["baha", /(?:الباحة|الباحه|al[- ]?baha|\bbaha\b)/iu],
+  ["abha", /(?:أبها|ابها|خميس مشيط|خميس امشيط|abha|khamis mushait)/iu],
+  ["jazan", /(?:جازان|جيزان|jazan|jizan|gizan)/iu],
+  ["najran", /(?:نجران|najran)/iu],
 ];
 const FROM_PHRASE = /(?:من|طالع(?:ين)?\s+من|ساكن(?:ين)?\s+(?:في|ب)|في|from|in|based in|leaving)\s*$/iu;
 
