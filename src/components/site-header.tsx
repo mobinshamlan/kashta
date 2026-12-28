@@ -11,7 +11,7 @@ import { BrandMark } from "./brand-mark";
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`brand-wordmark ${className}`}>
-      <BrandMark className="brand-emblem text-[var(--brand-mark,var(--color-clay))]" />
+      <BrandMark className="brand-emblem" />
       <span className="brand-lettering">
         <span lang="ar" className="brand-arabic">كشتة</span>
         <span lang="en" dir="ltr" className="brand-latin">KASHTA</span>
@@ -48,8 +48,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  // Pages that open on the night scene get the night header, so the two read as one surface.
-  const dark = pathname === "/" || pathname === "/about" || pathname.startsWith("/destinations/");
 
   useEffect(() => {
     if (!open) return;
@@ -67,22 +65,20 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <header className={`site-header sticky top-0 z-40 ${dark ? "on-dark bg-sky text-star" : "bg-sand text-ink"}`}>
+    <header className="site-header on-dark sticky top-0 z-40" data-open={open || undefined}>
       <div className="frame flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
         <Link href="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="KASHTA كشتة">
           <Wordmark />
         </Link>
 
         <nav aria-label={dict.nav.menu} className="hidden lg:block">
-          <ul className="flex items-center gap-1 lg:gap-3">
+          <ul className="site-nav flex items-center gap-7">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   aria-current={isActive(l.href) ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center px-3 transition-colors hover:text-clay ${
-                    isActive(l.href) ? "font-medium underline decoration-2 underline-offset-[0.6em]" : ""
-                  }`}
+                  className="site-nav-link"
                 >
                   {l.label}
                 </Link>
@@ -91,16 +87,16 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center lg:hidden"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}
-          <span className="sr-only">{open ? dict.nav.close : dict.nav.menu}</span>
+            className="menu-btn lg:hidden"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X aria-hidden size={22} /> : <Menu aria-hidden size={22} />}
+            <span className="sr-only">{open ? dict.nav.close : dict.nav.menu}</span>
           </button>
           <LanguageSwitch />
         </div>
@@ -109,9 +105,9 @@ export function SiteHeader() {
       <div
         id={panelId}
         hidden={!open}
-        className={`absolute inset-x-0 top-full lg:hidden ${dark ? "bg-sky" : "bg-sand"}`}
+        className="menu-panel lg:hidden"
       >
-        <nav aria-label={dict.nav.menu} className="frame pb-8 pt-2">
+        <nav aria-label={dict.nav.menu}>
           <ul className="flex flex-col">
             {links.map((l) => (
               <li key={l.href}>
@@ -119,7 +115,7 @@ export function SiteHeader() {
                   href={l.href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive(l.href) ? "page" : undefined}
-                  className="flex min-h-14 items-center lead font-light"
+                  className="menu-link"
                 >
                   {l.label}
                 </Link>

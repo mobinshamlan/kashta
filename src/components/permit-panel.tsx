@@ -3,10 +3,10 @@ import type { Dict } from "@/lib/i18n";
 import type { Locale, Permit, PermitStatus } from "@/lib/types";
 
 const STATUS_STYLE: Record<PermitStatus, { bg: string; fg: string }> = {
-  verified_permitted: { bg: "var(--color-good)", fg: "#fff" },
-  permit_required: { bg: "var(--color-clay)", fg: "#fff" },
-  restricted: { bg: "var(--color-poor)", fg: "#fff" },
-  unverified: { bg: "var(--color-ink-2)", fg: "#fff" },
+  verified_permitted: { bg: "var(--color-good)", fg: "var(--color-sand)" },
+  permit_required: { bg: "var(--color-clay)", fg: "var(--color-sand)" },
+  restricted: { bg: "var(--color-poor)", fg: "var(--color-sand)" },
+  unverified: { bg: "var(--color-ink-2)", fg: "var(--color-sand)" },
 };
 
 export function PermitBadge({ status, label }: { status: PermitStatus; label: string }) {

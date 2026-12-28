@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, LoaderCircle, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, LoaderCircle, MapPin, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlanResponse } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { getDestination } from "@/lib/destinations";
@@ -18,10 +18,10 @@ import { SaduBand } from "./sadu-band";
 import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
 import { ModeSwitch } from "./mode-switch";
-import { NightScene } from "./night-scene";
+import { HomeRules } from "./home-rules";
 import { PlanRail, type RailStep } from "./plan-rail";
-import { RecommendationCard } from "./recommendation-card";
-import { SevenNights, WeekLegend } from "./seven-nights";
+import { NightAnswer } from "./recommendation-card";
+import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
 import { TripChat } from "./trip-chat";
 import { ErrorState, Skeleton } from "./ui";
 
@@ -298,23 +298,11 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     scrollTo(1);
   };
 
-  // Wind over the dunes: the near sand drifts a little as the page scrolls; no layout reads
-  // beyond scrollY, and nothing moves when the visitor prefers reduced motion.
+  // The header's logo light takes the activity's colour while the homepage is open.
   useEffect(() => {
-    const el = heroRef.current;
-    if (!el || reduce()) return;
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const wind = Math.min(1, Math.max(0, window.scrollY / Math.max(1, el.offsetHeight)));
-        document.documentElement.style.setProperty("--wind", wind.toFixed(3));
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); };
-  }, []);
+    document.documentElement.dataset.mode = mode;
+    return () => { delete document.documentElement.dataset.mode; };
+  }, [mode]);
 
   const Forward = locale === "ar" ? ChevronLeft : ChevronRight;
   const railSteps: RailStep[] = [
@@ -329,99 +317,115 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     timeZone: "Asia/Riyadh",
   }).format(new Date(data.forecastFetchedAt)) : null;
 
+  const nightIndex = night ? nights.findIndex((n) => n.night === night) : -1;
+  const moonFor = (n: string) => {
+    if (!data) return undefined;
+    const m = Object.entries(data.metrics).find(([k]) => k.endsWith(`|${n}`))?.[1];
+    return m ? { illumination: m.moonIllumination, waxing: m.moonWaxing } : undefined;
+  };
+  const chosenPoor = chosen ? rating(chosen.score) === "poor" : false;
+  const canGoBest = chosenPoor && !!bestTag && bestTag !== night;
+
   return (
     <div className="home-journey" data-mode={mode} data-step={step}>
-      {/* 1–2 · The night: the scene, the activity, the answer, and the week laid along its ground. */}
-      <section ref={heroRef} id="night" className="night-hero home-v5 on-night on-dark" aria-labelledby="hero-title">
-        <div className="home-v5-stage">
-        <NightScene mode={mode} />
-        <div className="frame home-v5-grid">
-          <div className="home-v4-main min-w-0">
-            <h1 id="hero-title" className="home-v3-title" tabIndex={-1} data-step-focus>{t.heroByMode[mode].h1}</h1>
-            <p className="home-v3-sub">{t.heroByMode[mode].sub}</p>
-            <div className="hero-controls mt-5">
-              <ModeSwitch value={mode} onChange={chooseMode} legend={t.modeLegend} />
-              <CityPicker value={tune.city} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
-            </div>
-            <div className="home-v4-answer" aria-live="polite" aria-busy={state.s === "loading"}>
-              {state.s === "loading" && (
-                <div className="rec-card on-night" data-mode={mode}>
-                  <p className="small muted flex items-center gap-2"><LoaderCircle aria-hidden size={16} className="animate-spin" />{dict.common.loading}</p>
-                  <Skeleton className="mt-5 h-9 w-3/4" />
-                  <Skeleton className="mt-4 h-5 w-1/2" />
-                </div>
-              )}
-              {state.s === "error" && <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="!bg-sky-2 rounded-xl" />}
-              {data && chosen && night && (
-                <RecommendationCard
-                  key={`${mode}-${chosen.slug}-${chosen.date}`}
-                  city={tune.city}
-                  compact
-                  facts={false}
-                  row={chosen}
-                  metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
-                  experience={mode}
-                  kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (rating(chosen.score) === "poor" ? t.noGood : t.best) : t.nightPick}
-                  actions={
-                    <button type="button" className="btn btn-accent" onClick={() => advance(3)}>
-                      {t.toPlaces}
-                      <Forward aria-hidden size={18} />
-                    </button>
-                  }
-                />
-              )}
-              {data && !chosen && (
-                <div className="rec-card on-night" data-mode={mode} role="status">
-                  <p className="lead">{t.noneTitle}</p>
-                  <p className="muted mt-2">{t.noneBody}</p>
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <button type="button" className="btn btn-accent" onClick={() => load(mode, tune, true)}>{dict.common.retry}</button>
-                    <Link href={`/plan?exp=${mode}`} className="rec-link small inline-flex min-h-11 items-center">{t.openPlanner}</Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <button type="button" className="hero-ask" onClick={askAssistant}>
-              <Sparkles aria-hidden size={16} />{t.chat.ask}
-            </button>
-            {/* Phones: a window onto the camp or the sky under the answer. */}
-            <div className="home-v4-window" aria-hidden />
+      {/* 1–2 · The night: the promise and the controls, then the week as one sky of seven nights. */}
+      <section ref={heroRef} id="night" className="sky-hero on-dark" aria-labelledby="hero-title">
+        <div className="frame sky-top">
+          <h1 id="hero-title" className="sky-title" tabIndex={-1} data-step-focus>
+            {(() => {
+              const [first, ...rest] = t.heroByMode[mode].h1.split("\n");
+              return <><b>{first}</b>{rest.length > 0 && <span>{rest.join(" ")}</span>}</>;
+            })()}
+          </h1>
+          <div className="sky-controls">
+            <ModeSwitch value={mode} onChange={chooseMode} />
+            <CityPicker value={tune.city} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
           </div>
         </div>
 
-        </div>
-
-        {/* The week sits on the dunes of the same scene: picking a night re-ranks everything below. */}
-        <div id="week" className="home-v5-week" aria-labelledby="week-title">
-          <div className="frame home-v5-week-grid">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id="week-title" className="home-h2 home-h2--sm" tabIndex={-1} data-step-focus>{t.weekShort}</h2>
-                {updatedAt && data?.forecastFetchedAt && (
-                  <p className="small text-star-2">{dict.common.updated} <time className="num" dateTime={data.forecastFetchedAt}>{updatedAt}</time></p>
-                )}
-              </div>
-              {data && <p className="small mt-3 text-star-2">{t.weekRated(nights.filter((n) => n.best).length, nights.length)}</p>}
-              <div className="mt-3">
-                {data ? (
-                  <SevenNights compact nights={nights} metricsFor={(n) => { const r = nights.find((x) => x.night === n)?.best; return r ? data.metrics[`${r.slug}|${n}`] : undefined; }} selected={night} bestNight={bestTag} onSelect={chooseNight} />
-                ) : state.s === "loading" && (
-                  <div className="seven seven--compact" aria-hidden>{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
-                )}
-              </div>
-              {/* A night picked here re-ranks the card above, which may be off screen on phones: name its pick here too. */}
-              {data && picked && night === picked && chosen && chosenDest && (
-                <p className="week-pick small mt-3 flex flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
-                  <span className="text-star-2">{formatNight(night, locale)}:</span>
-                  <strong className="font-semibold">{chosenDest.name[locale]}</strong>
-                  <button type="button" className="rec-link inline-flex min-h-11 items-center gap-1" onClick={() => advance(3)}>{t.toPlaces}<Forward aria-hidden size={16} /></button>
-                </p>
+        <div id="week" className="sky-section" aria-labelledby="week-title">
+          <div className="frame sky-head">
+            <p id="week-title" className="sky-head-title" tabIndex={-1} data-step-focus>
+              <b>{t.sky.title}</b> <span>{t.sky.tap}</span>
+            </p>
+            <p className="sky-head-meta">
+              <span className="sky-legend">{t.sky.legend[mode]}</span>
+              {updatedAt && data?.forecastFetchedAt && (
+                <span>{dict.common.updated} <time className="num" dateTime={data.forecastFetchedAt}>{updatedAt}</time></span>
               )}
-              {data && <WeekLegend className="muted mt-3" nights={nights} mode={mode} />}
-            </div>
+            </p>
           </div>
+          {data ? (
+            <SevenNights
+              mode={mode}
+              nights={nights}
+              metricsFor={(n) => { const r = nights.find((x) => x.night === n)?.best; return r ? data.metrics[`${r.slug}|${n}`] : undefined; }}
+              moonFor={moonFor}
+              selected={night}
+              bestNight={bestTag}
+              onSelect={chooseNight}
+            />
+          ) : <SevenNightsLoading mode={mode} />}
+          {data && <div className="frame"><WeekLegend className="sky-missing" nights={nights} /></div>}
         </div>
       </section>
+
+      {/* The answer for the selected night, on the ground under the sky. */}
+      <div className="ground">
+        <div className="ground-answer" style={{ "--i": nightIndex } as CSSProperties} aria-live="polite" aria-busy={state.s === "loading"}>
+          {nightIndex >= 0 && <span className="answer-notch" aria-hidden />}
+          <div className="frame">
+            {state.s === "loading" && (
+              <div className="answer answer--loading" aria-hidden>
+                <div className="answer-main"><Skeleton className="h-4 w-40" /><Skeleton className="mt-3 h-8 w-64 max-w-full" /><Skeleton className="mt-2 h-4 w-32" /></div>
+                <div className="answer-why"><Skeleton className="h-5 w-28" /><Skeleton className="mt-3 h-4 w-56 max-w-full" /></div>
+                <div className="answer-act"><Skeleton className="h-12 w-44 rounded-full" /></div>
+                <p className="sr-only">{dict.common.loading}</p>
+              </div>
+            )}
+            {state.s === "error" && <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="answer-error" />}
+            {data && chosen && night && (
+              <NightAnswer
+                key={`${mode}-${chosen.slug}-${chosen.date}`}
+                city={tune.city}
+                row={chosen}
+                metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
+                experience={mode}
+                isBest={night === bestTag}
+                kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (chosenPoor ? t.noGood : t.best) : t.nightPick}
+                action={canGoBest ? (
+                  <button type="button" className="btn-main" onClick={() => chooseNight(bestTag!)}>
+                    {t.sky.goBest}
+                    <Forward aria-hidden size={18} />
+                  </button>
+                ) : (
+                  <button type="button" className="btn-main" onClick={() => advance(3)}>
+                    <MapPin aria-hidden size={17} />
+                    {t.toPlaces}
+                  </button>
+                )}
+                extra={
+                  <button type="button" className="quiet-link" onClick={askAssistant}>
+                    <Sparkles aria-hidden size={15} />{t.chat.ask}
+                  </button>
+                }
+              />
+            )}
+            {data && !chosen && (
+              <div className="answer answer--none" role="status">
+                <div className="answer-main">
+                  <p className="answer-place">{t.noneTitle}</p>
+                  <p className="answer-where">{t.noneBody}</p>
+                </div>
+                <div className="answer-act">
+                  <button type="button" className="btn-main" onClick={() => load(mode, tune, true)}>{dict.common.retry}</button>
+                  <Link href={`/plan?exp=${mode}`} className="quiet-link">{t.openPlanner}</Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* 3–4 · The outing: a woven edge, then the trail from place to plan. The rail stays in view
           only while this part of the page is on screen. */}
@@ -461,6 +465,9 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
             </div>
           </div>
         </section>
+
+        {/* Camping rules, answered from the official documents through the same assistant. */}
+        <HomeRules onAskMore={askAssistant} />
         </div>
 
         {/* The assistant stays beside every step (docked at the bottom on smaller screens). */}

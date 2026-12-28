@@ -73,6 +73,46 @@ function Tent({ lit }: { lit: boolean }) {
   );
 }
 
+/** The camp itself: the tent, the fire and two people by it, in scene coordinates. */
+function CampGroup() {
+  return (
+    <g>
+    <g transform="translate(500 668) scale(0.55)">
+      <Tent lit />
+    </g>
+    <g transform="translate(700 712) scale(0.55)">
+      <path d="M-16 14 L 16 6 M -16 6 L 16 14" stroke="#4a2c1f" strokeWidth="3" strokeLinecap="round" />
+      <g className="ns-flame">
+        <path className="fire" d="M0 -22 C 7 -12, 12 -6, 9 4 C 7 10, -7 10, -9 4 C -12 -5, -4 -10, 0 -22 Z" fill="#f2a65a" />
+        <path className="fire" d="M1 -10 C 5 -4, 6 0, 4 5 C 2 8, -3 8, -4 5 C -6 0, -2 -4, 1 -10 Z" fill="#ffd9a0" />
+      </g>
+      <g transform="translate(30 -2)" fill="#0d0b0c">
+        <path d="M-6 14 L -5 2 C -5 -3, 5 -3, 5 2 L 6 14 Z" />
+        <path d="M-3 -2 L -2 -8 L 2 -8 L 3 -2 Z" />
+        <path d="M5 2 C 10 0, 12 -4, 15 -7" stroke="#0d0b0c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      </g>
+      {/* Two people seated by the fire, looking up. */}
+      <g transform="translate(-74 2)" fill="#0d0b0c">
+        <circle cx="0" cy="-2" r="6" />
+        <path d="M-7 4 L 7 4 L 11 16 L -11 16 Z" />
+      </g>
+    </g>
+    </g>
+  );
+}
+
+/**
+ * The same small camp on its own, to stand on a horizon (the homepage's seven-night sky).
+ * Illustrative: it marks the recommended night, not a real place.
+ */
+export function Camp({ className = "" }: { className?: string }) {
+  return (
+    <svg className={`camp ${className}`} viewBox="490 652 240 74" aria-hidden="true" focusable="false">
+      <CampGroup />
+    </svg>
+  );
+}
+
 /**
  * One world, two framings. The camp, the sky and the dunes are always drawn; switching mode moves
  * a camera (CSS transform on `.ns-camera`) between a close shot of the camp (kashta) and the wide
@@ -168,26 +208,7 @@ export function NightScene({ className = "", mode, tile = false }: { className?:
 
         {/* The camp: one place in the world. Close up it fills the frame; wide, it is a speck. */}
         <ellipse className="ns-fireglow" cx="650" cy="716" rx="230" ry="70" fill={url("glow")} />
-        <g transform="translate(500 668) scale(0.55)">
-          <Tent lit />
-        </g>
-        <g transform="translate(700 712) scale(0.55)">
-          <path d="M-16 14 L 16 6 M -16 6 L 16 14" stroke="#4a2c1f" strokeWidth="3" strokeLinecap="round" />
-          <g className="ns-flame">
-            <path className="fire" d="M0 -22 C 7 -12, 12 -6, 9 4 C 7 10, -7 10, -9 4 C -12 -5, -4 -10, 0 -22 Z" fill="#f2a65a" />
-            <path className="fire" d="M1 -10 C 5 -4, 6 0, 4 5 C 2 8, -3 8, -4 5 C -6 0, -2 -4, 1 -10 Z" fill="#ffd9a0" />
-          </g>
-          <g transform="translate(30 -2)" fill="#0d0b0c">
-            <path d="M-6 14 L -5 2 C -5 -3, 5 -3, 5 2 L 6 14 Z" />
-            <path d="M-3 -2 L -2 -8 L 2 -8 L 3 -2 Z" />
-            <path d="M5 2 C 10 0, 12 -4, 15 -7" stroke="#0d0b0c" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          </g>
-          {/* Two people seated by the fire, looking up. */}
-          <g transform="translate(-74 2)" fill="#0d0b0c">
-            <circle cx="0" cy="-2" r="6" />
-            <path d="M-7 4 L 7 4 L 11 16 L -11 16 Z" />
-          </g>
-        </g>
+        <CampGroup />
 
         <path d="M0 790 C 220 770, 420 776, 640 786 C 860 798, 1080 780, 1260 770 C 1350 764, 1400 766, 1440 770 L 1440 900 L 0 900 Z" fill="#17151f" />
         {/* Wind-blown sand along the near dune crest: slides a little with the page scroll. */}

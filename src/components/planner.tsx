@@ -619,11 +619,11 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
         {step === 2 && data && data.considered.length > 0 && (
           <div className="mt-6">
             <div className="on-night on-dark rounded-[18px] p-4 md:p-6">
-              <SevenNights compact nights={perNight} metricsFor={metricsFor} selected={chosenNight} bestNight={bestNight && rating(perNight.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null} onSelect={(n) => { setNight(n); setSelected(null); }} />
+              <SevenNights mode={prefs.experience} nights={perNight} metricsFor={metricsFor} selected={chosenNight} bestNight={bestNight && rating(perNight.find((n) => n.night === bestNight)?.best?.score ?? null) !== "poor" ? bestNight : null} onSelect={(n) => { setNight(n); setSelected(null); }} />
               {chosenNight && <p className="small mt-4 muted">{formatNight(chosenNight, locale)}</p>}
             </div>
             {/* Same legend as the homepage: what a tall bar and "incomplete" mean. */}
-            <WeekLegend className="mt-3 text-ink-2" nights={perNight} mode={prefs.experience} />
+            <WeekLegend className="mt-3 text-ink-2" nights={perNight} />
             {!data.airQuality.available && <p className="small mt-3 text-ink-2">{t.airDown}</p>}
             {helper}
             <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => goTo(3) } : undefined} />
