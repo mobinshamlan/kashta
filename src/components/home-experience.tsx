@@ -21,6 +21,7 @@ import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
 import { ActivityCards, ModeSwitch } from "./mode-switch";
 import { HomeRules } from "./home-rules";
+import { NightScene } from "./night-scene";
 import { PlanRail, StepKicker, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
@@ -34,8 +35,9 @@ type View = HomeView;
 const isStep = (n: number): n is Step => n === 1 || n === 2 || n === 3 || n === 4;
 
 /**
- * The homepage: first a landing to explore (the seven-night sky and the best night's answer, with
- * the activity and city to play with), then, on "Plan your trip", four steps one at a time: the
+ * The homepage: first a landing that says what KASHTA does (one question under a wide sky, the four
+ * steps in a line, then the seven-night sky and the best night's answer, with the activity and city
+ * to play with), then, on "Plan your trip", four steps one at a time: the
  * activity and start city, the night, the place (map and list), then the plan. `view` is what is on
  * screen (0 = landing); `reached` is the furthest step opened, so every step before it is
  * finished. Exploring the landing finishes nothing: its choices only become the steps' defaults.
@@ -469,16 +471,49 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
           </section>
         )}
 
+        {view === 0 && (
+          <>
+            {/* The idea first: one question under a wide sky, and one way in. */}
+            <section key="lead" className="lead on-dark" aria-labelledby="hero-title">
+              <NightScene mode="stars" className="lead-scene" />
+              <div className="frame lead-copy">
+                <h1 id="hero-title" className="lead-q" tabIndex={-1} data-step-focus>{t.intro[mode].q}</h1>
+                <p className="lead-sub">{t.intro[mode].sub}</p>
+                <div className="lead-act">
+                  <button type="button" className="btn-main" onClick={startPlan}>
+                    {t.planTrip}
+                    <Forward aria-hidden size={18} />
+                  </button>
+                  <button type="button" className="quiet-link" onClick={() => document.getElementById("night")?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" })}>
+                    {t.seeWeek}
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* The same four steps the plan walks through, in one line. */}
+            <section className="lead-steps" aria-labelledby="steps-title">
+              <div className="frame">
+                <h2 id="steps-title" className="lead-h2">{t.fourSteps}</h2>
+                <ol className="lead-steps-list">
+                  {(["activity", "night", "place", "plan"] as const).map((k, i) => (
+                    <li key={k}>
+                      <span className="num" aria-hidden>{i + 1}</span>
+                      <h3>{dict.plan.steps[k]}</h3>
+                      <p>{t.stepLines[k]}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          </>
+        )}
+
         {(view === 0 || view === 2) && (
-          <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby={view === 0 ? "hero-title" : "week-title"}>
+          <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby="week-title">
             {view === 0 ? (
               <div key="head-0" className="frame sky-top">
-                <h1 id="hero-title" className="sky-title" tabIndex={-1} data-step-focus>
-                  {(() => {
-                    const [first, ...rest] = t.heroByMode[mode].h1.split("\n");
-                    return <><b>{first}</b>{rest.length > 0 && <span>{rest.join(" ")}</span>}</>;
-                  })()}
-                </h1>
+                <h2 id="week-title" className="lead-h2">{t.weekTitle}</h2>
                 <div className="sky-controls">
                   <ModeSwitch value={mode} onChange={chooseMode} />
                   <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />

@@ -2065,3 +2065,46 @@
   @media (min-width: 640px) { .sky-hero[data-view="2"] { --sky-h: 280px; } }
   .sky-hero[data-view="2"] .sky-tkey { padding-bottom: 0.25rem; }
 }
+
+/* ——— The landing's first screen: one question under a wide sky ——— */
+@layer components {
+  .lead { position: relative; isolation: isolate; display: grid; min-height: min(calc(100svh - var(--head-h)), 60rem); overflow: hidden; background: var(--color-night); color: var(--color-star); }
+  /* The sky meets the header without a seam. */
+  .lead::before { content: ""; position: absolute; inset: 0 0 auto; height: 9rem; z-index: -1; background: linear-gradient(var(--color-night), transparent); pointer-events: none; }
+  /* The camera stays wide in both modes: the camp is one small light at the foot of the sky. */
+  .lead-scene .ns-camera { transform: translate(95px, 70px) scale(1.2); }
+  .lead-scene .ns-fireglow { opacity: 0.9; }
+  .lead-scene .ns-deep > path, .lead-scene .ns-deep > ellipse { opacity: 0.5; }
+  .lead-copy { align-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 2rem clamp(9rem, 24svh, 15rem); }
+  .lead-q { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(4.25rem, 11.5vw, 10.5rem); line-height: 1.15; color: var(--color-star); text-wrap: balance; outline: none; animation: lead-in 700ms var(--ease-out-soft) both; }
+  :lang(en) .lead-q { font-size: clamp(3.25rem, 9vw, 8.5rem); line-height: 1; letter-spacing: -0.035em; }
+  .lead-sub { margin: clamp(0.75rem, 1.6vw, 1.5rem) 0 0; max-width: 34rem; font-size: var(--text-lead); font-weight: 300; line-height: 1.7; color: var(--color-star-2); text-wrap: balance; animation: lead-in 700ms 90ms var(--ease-out-soft) both; }
+  :lang(en) .lead-sub { max-width: 38rem; line-height: 1.5; margin-top: clamp(1rem, 2vw, 1.75rem); }
+  .lead-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); animation: lead-in 700ms 180ms var(--ease-out-soft) both; }
+  .lead-act .btn-main { min-height: 3.5rem; padding-inline: 1.875rem; font-size: 1.0625rem; }
+  @keyframes lead-in { from { opacity: 0; transform: translateY(10px); } }
+
+  .lead-steps { background: var(--color-sand); padding-block: clamp(4rem, 9vw, 8rem); }
+  .lead-h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem); line-height: 1.35; color: var(--color-ink); text-wrap: balance; }
+  :lang(en) .lead-h2 { letter-spacing: -0.025em; line-height: 1.12; }
+  .lead-steps-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(2rem, 4vw, 3.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
+  .lead-steps-list li { position: relative; padding: 1.5rem 0 0; padding-inline-end: 1.75rem; }
+  .lead-steps-list li::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--color-ember); }
+  .lead-steps-list .num { font-size: var(--text-small); color: var(--color-star-3); }
+  .lead-steps-list h3 { margin: 0.25rem 0 0; font-family: var(--font-head); font-weight: 600; font-size: 1.5rem; line-height: 1.4; color: var(--color-ink); }
+  .lead-steps-list p { margin: 0.25rem 0 0; font-weight: 300; color: var(--color-ink-2); }
+  .sky-hero[data-view="0"] .sky-top { align-items: center; padding-top: clamp(2.5rem, 6vw, 5rem); }
+
+  @media (max-width: 760px) {
+    .lead-copy { padding-block: 1rem clamp(8rem, 26svh, 13rem); }
+    .lead-act { flex-direction: column; gap: 0.75rem; }
+    .lead-steps-list { grid-template-columns: 1fr; border-top: 0; border-inline-start: 1px solid var(--color-line); }
+    .lead-steps-list li { padding: 0 0 1.25rem; padding-inline-start: 1.375rem; }
+    .lead-steps-list h3 { font-size: 1.3125rem; }
+    .lead-steps-list li:last-child { padding-bottom: 0; }
+    .lead-steps-list li::before { top: 0.5rem; inset-inline-start: -5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lead-q, .lead-sub, .lead-act { animation: none; }
+  }
+}
