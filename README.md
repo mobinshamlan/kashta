@@ -5,17 +5,17 @@
 **Live:** https://kashtah.vercel.app
 
 <p align="center">
-  <img src="docs/screenshots/home-ar.png" alt="KASHTA home in Arabic: the next seven nights drawn as one sky over the dunes, with a tent and campfire under the best night and its place below" width="49%">
-  <img src="docs/screenshots/home-en.png" alt="KASHTA in English, stargazing mode: the seven-night sky with the clearest night marked and its place below" width="49%">
+  <img src="docs/screenshots/home-ar.png" alt="KASHTA home in Arabic, step 1 of 4: the activity and starting city, with the seven-night sky waiting dimmed below" width="49%">
+  <img src="docs/screenshots/home-en.png" alt="KASHTA in English, stargazing, step 2 of 4: the seven-night sky with the clearest night marked and its place below" width="49%">
 </p>
 
 ## Try it in 30 seconds
 
 1. Open the [live site](https://kashtah.vercel.app). It starts in Arabic; tap **E** for English.
-2. Choose **Kashta** (campfire night) or **Stargazing**, and your starting city.
-3. Look at the best night and its place, or tap another night in the seven-night sky.
-4. Tap **Choose the place**, then **Use this place**. Your plan opens; tap **Copy trip link** to share it.
-5. Optional: ask the **trip assistant**, or tap a starter like "Friday night, six of us". Lower on the home page, tap a ready camping-rules question to see its answer and source.
+2. Choose **Kashta** (campfire night) or **Stargazing** and your starting city, then tap **Next: choose the night**.
+3. The seven-night sky lights up with the best night picked and its place below. Tap another night if you like, then **Next: choose the place**.
+4. Pick a place on the map or in the list, tap **Next: see your plan**, then **Copy trip link** to share it. Tap a finished step at the top to go back.
+5. Optional: below the steps, ask the **trip assistant**, or tap a ready camping-rules question to see its answer and source.
 
 ## What it does
 
@@ -31,7 +31,7 @@ What it does **not** do: it doesn't issue permits (it links to [Nabati](https://
 <p align="center">
   <img src="docs/screenshots/place-phone-ar.png" alt="A place page on a phone, in Arabic: drive time, permit status and the button to request a permit on Nabati" width="32%">
   <img src="docs/screenshots/plan-phone-en.png" alt="The planner on a phone: four steps, starting with the kind of night (kashta or stargazing) and the starting city" width="32%">
-  <img src="docs/screenshots/home-phone-en.png" alt="The home screen on a phone: the seven-night sky with the best night for a kashta and its place" width="32%">
+  <img src="docs/screenshots/home-phone-en.png" alt="The night step on a phone: the seven-night sky with the best night for stargazing and its place" width="32%">
 </p>
 
 ## Camping-rules assistant (live)

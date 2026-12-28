@@ -1186,7 +1186,7 @@
 
 @layer components {
   /* Wide screens show the chat beside the plan, with its own "explain" action. */
-  @media (min-width: 1200px) { .plan-explain { display: none; } }
+  /* The chat sits below the steps on every screen, so "explain" stays on wide screens too. */
 }
 
 /* ——— Carry the night through the plan; keep examples compact ——— */
@@ -1962,4 +1962,71 @@
     .plan-tools-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   @media (prefers-reduced-motion: reduce) { .rail-bar { transition: none; } }
+}
+
+/* ——— One step at a time: the step area, then help, set apart ——— */
+@layer components {
+  /* The step area fills the screen under the rail, so help never reads as a fifth step. */
+  .flow { min-height: calc(100svh - var(--head-h) - var(--rail-h)); scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
+  .flow-in { animation: flow-in 280ms var(--ease-out-soft, ease) both; }
+  @keyframes flow-in { from { opacity: 0; transform: translateY(6px); } }
+
+  /* Step 1: the question, the two choices and the start city, then one action. */
+  .flow-one { display: grid; justify-items: start; gap: 0; padding-top: clamp(1.75rem, 4vw, 3.5rem); }
+  .flow-one .sky-title { max-width: 36rem; }
+  @media (min-width: 1024px) { .flow-one .sky-title { font-size: clamp(2.25rem, 1.6vw + 1.25rem, 3rem); } }
+  .flow-choices { display: grid; gap: 1.25rem; width: 100%; max-width: 44rem; margin-top: clamp(1.75rem, 3.5vw, 2.75rem); }
+  @media (min-width: 768px) { .flow-choices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 1rem; } }
+  .flow-choices legend, .flow-choices .city-picker > span:first-child { margin-bottom: 0.625rem; font-size: 0.875rem; font-weight: 400; color: var(--color-star-2); }
+  .flow-mode .mode-switch { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 5px; }
+  .flow-mode .mode-option { justify-content: center; min-height: 3.25rem; font-size: 1rem; }
+  .flow-mode .mode-option svg { width: 19px; height: 19px; }
+  .flow-city .city-trigger { width: 100%; min-height: 3.75rem; border-radius: 999px; font-size: 1rem; }
+  .flow-city .city-trigger-chev { margin-inline-start: auto; }
+  .flow-act { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .flow-one .flow-act { align-items: start; }
+  .flow-act--end { align-items: start; margin-top: 2rem; }
+  @media (min-width: 640px) { .flow-one .flow-act .btn-main { min-height: 3.5rem; padding-inline: 2rem; font-size: 1.0625rem; } }
+  @media (max-width: 639px) {
+    .flow-one .flow-act, .flow-one .flow-act .btn-main { width: 100%; }
+    .flow-one .flow-act .btn-main { justify-content: center; }
+  }
+
+  /* The quiet way back, under the main action. */
+  .step-back { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; padding-inline: 0.25rem; font-size: 0.875rem; color: var(--color-star-3); transition: color 200ms ease; }
+  .step-back:hover { color: var(--color-star); }
+  .step-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  /* The sky: a dim promise on step 1, lit on step 2. */
+  .sky-stage { transition: opacity 700ms var(--ease-out-soft, ease), filter 700ms var(--ease-out-soft, ease); }
+  .sky-stage[data-dim] { opacity: 0.38; filter: saturate(0.4) brightness(0.8); pointer-events: none; }
+  .sky-hero[data-view="1"] .sky-stage { margin-top: clamp(1.75rem, 4vw, 3rem); }
+  .sky-hero[data-view="1"] .sky-labels { opacity: 0.7; }
+
+  /* Step 2: its heading above the sky. */
+  .sky-hero[data-view="2"] .sky-head { align-items: flex-end; margin: 0; padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+  .sky-hero[data-view="2"] .sky-head .step-kicker { margin-bottom: 0.125rem; }
+  .sky-hero[data-view="2"] .home-h2 { margin: 0; outline: none; color: var(--color-star); }
+
+  /* Steps 3 and 4. */
+  .flow-step > .frame { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem); }
+  .home-journey .home-v4-plan > .frame { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+  @media (min-width: 1200px) { .home-journey .home-v4-plan { min-height: 0; } }
+
+  /* Help, well apart from the steps: a woven edge, space and a quiet heading. */
+  .home-help { margin-top: clamp(3.5rem, 8vw, 7rem); scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
+  .help-title { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding-top: clamp(2rem, 4vw, 3rem); font-size: 0.875rem; font-weight: 400; color: var(--color-star-3); }
+  .help-title svg { color: var(--accent); }
+  .home-help .rules { padding-top: 1.25rem; border-top: 0; }
+  @media (min-width: 1200px) {
+    .home-help .trip-chat { margin-top: 1.25rem; height: min(44rem, calc(100svh - var(--head-h) - var(--rail-h) - 2rem)); border: 1px solid var(--color-line); border-radius: 20px; overflow: hidden; margin-inline-end: clamp(1.25rem, 3vw, 2rem); margin-bottom: 3rem; }
+  }
+
+  @media (max-width: 639px) {
+    .sky-hero[data-view="2"] .sky-head-meta > span:not(.sky-legend) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-in { animation: none; }
+    .sky-stage { transition: none; }
+  }
 }

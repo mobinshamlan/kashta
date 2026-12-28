@@ -30,9 +30,13 @@ export function PlanRail({
   showValues = true,
   variant = "sand",
   navigate = false,
+  reached,
 }: {
   steps: RailStep[];
   step: 1 | 2 | 3 | 4;
+  /** The furthest step opened so far, when the visitor can go back to an earlier one: every step
+   *  before it is finished, even while an earlier one is on screen. Defaults to `step`. */
+  reached?: 1 | 2 | 3 | 4;
   onStep: (n: 1 | 2 | 3 | 4) => void;
   label: string;
   /** Every choice is made and the plan is the next thing: mark the last step as "next", not "current". */
@@ -44,12 +48,13 @@ export function PlanRail({
   navigate?: boolean;
 }) {
   const { dict } = useI18n();
-  const progress = ready ? 1 : (step - 1) / 3;
+  const far = Math.max(step, reached ?? step);
+  const progress = ready ? 1 : (far - 1) / 3;
   return (
     <nav className={`plan-rail ${variant === "night" ? "plan-rail--night" : ""}`} aria-label={label}>
       <ol style={{ "--rail-progress": progress } as CSSProperties}>
         {steps.map((s) => {
-          const done = ready ? s.n < 4 : s.n < step;
+          const done = ready ? s.n < 4 : s.n < far && s.n !== step;
           const current = !ready && s.n === step;
           const state = done ? "done" : current ? "current" : ready && s.n === 4 ? "next" : "todo";
           const clickable = s.reachable && (navigate || !current);

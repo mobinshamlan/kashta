@@ -29,7 +29,8 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
   groupSize: number;
   onGroupSize: (n: number) => void;
   onStartOver: () => void;
-  onChangePlace: () => void;
+  /** Omitted where a back link to the places already sits under the plan. */
+  onChangePlace?: () => void;
   /** Ask the assistant (in the chat beside the plan) to explain this plan. */
   onExplain: () => void;
   carry?: string;
@@ -139,7 +140,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
           {share === "copied" ? dict.plan.shareCopied : share === "failed" ? dict.plan.shareCopyFailed : ""}
         </p>
         <div className="flex flex-wrap gap-x-5">
-          <button type="button" className="link small inline-flex min-h-11 items-center" onClick={onChangePlace}>{t.changePlace}</button>
+          {onChangePlace && <button type="button" className="link small inline-flex min-h-11 items-center" onClick={onChangePlace}>{t.changePlace}</button>}
           <Link href={placeHref} className="link small inline-flex min-h-11 items-center">{t.placeDetails}</Link>
           <button type="button" className="link small inline-flex min-h-11 items-center gap-1.5" onClick={onStartOver}>
             <RotateCcw aria-hidden size={15} />{t.startOver}
@@ -185,40 +186,5 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
         </section>
       </div>
     </div>
-  );
-}
-
-/**
- * The plan before a place is used: the current choice shown as a suggestion (or as the visitor's
- * pick, if they picked it), never as a finished plan. One action makes it the plan.
- */
-export function PlanSuggestion({ mode, row, picked, onUse, onChange }: {
-  mode: Experience;
-  row: ScoreRow;
-  /** The visitor picked this place on the map or list (vs. our suggestion). */
-  picked: boolean;
-  onUse: () => void;
-  onChange: () => void;
-}) {
-  const { locale, dict } = useI18n();
-  const t = dict.home;
-  const d = getDestination(row.slug)!;
-  const ModeIcon = mode === "kashta" ? Flame : Sparkles;
-  return (
-    <article className="rec-card on-night plan-suggest" data-mode={mode} aria-labelledby="suggest-place">
-      <div className="plan-suggest-body">
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2">
-            <span className="plan-suggest-tag">{picked ? t.yourPick : t.ourSuggestion}</span>
-            <span className="rec-kicker small"><ModeIcon aria-hidden size={15} />{dict.experience[mode]} · {formatNight(row.date, locale, { short: true })}</span>
-          </p>
-          <h3 id="suggest-place" className="rec-place mt-2">{d.name[locale]}</h3>
-        </div>
-        <div className="plan-suggest-actions">
-          <button type="button" className="btn btn-accent" onClick={onUse}>{t.usePlan}</button>
-          <button type="button" className="rec-link small min-h-11" onClick={onChange}>{t.changePlace}</button>
-        </div>
-      </div>
-    </article>
   );
 }
