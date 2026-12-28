@@ -20,7 +20,7 @@ import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
 import { ModeSwitch } from "./mode-switch";
 import { HomeRules } from "./home-rules";
-import { PlanRail, type RailStep } from "./plan-rail";
+import { PlanRail, StepKicker, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
 import { TripChat } from "./trip-chat";
@@ -310,8 +310,8 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
 
   const Forward = locale === "ar" ? ChevronLeft : ChevronRight;
   const railSteps: RailStep[] = [
-    { n: 1, label: dict.plan.steps.activity, value: dict.experience[mode], reachable: true },
-    { n: 2, label: dict.plan.steps.night, value: night ? formatNight(night, locale, { short: true }) : undefined, reachable: !!data },
+    { n: 1, label: dict.plan.steps.activity, value: `${dict.experience[mode]} · ${tune.origin ? dict.plan.myLocation : dict.common.cities[tune.city]}`, brief: dict.experience[mode], reachable: true },
+    { n: 2, label: dict.plan.steps.night, value: night ? formatNight(night, locale, { short: true }) : undefined, brief: night ? nightBrief(night, locale) : undefined, reachable: !!data },
     { n: 3, label: dict.plan.steps.place, value: chosenDest?.name[locale], reachable: !!chosen },
     { n: 4, label: dict.plan.steps.plan, reachable: !!chosen },
   ];
@@ -332,6 +332,9 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
 
   return (
     <div className="home-journey" data-mode={mode} data-step={step}>
+      {/* Where the visitor is in the four steps, from the first screen to the plan. */}
+      <PlanRail variant="night" steps={railSteps} step={step} onStep={(n) => scrollTo(n)} label={t.journey} navigate />
+
       {/* 1–2 · The night: the promise and the controls, then the week as one sky of seven nights. */}
       <section ref={heroRef} id="night" className="sky-hero on-dark" aria-labelledby="hero-title">
         <div className="frame sky-top">
@@ -349,9 +352,9 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
 
         <div id="week" className="sky-section" aria-labelledby="week-title">
           <div className="frame sky-head">
-            <p id="week-title" className="sky-head-title" tabIndex={-1} data-step-focus>
-              <b>{t.sky.title}</b> <span>{t.sky.tap}</span>
-            </p>
+            <StepKicker id="week-title" n={2} label={dict.plan.steps.night} className="sky-head-title" tabIndex={-1} data-step-focus>
+              <span className="sky-kicker-hint">{t.sky.tap}</span>
+            </StepKicker>
             <p className="sky-head-meta">
               <span className="sky-legend">{t.sky.legend[mode]}</span>
               {updatedAt && data?.forecastFetchedAt && (
@@ -457,14 +460,15 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
         <SaduBand className="home-trail-sadu" />
         <div className="home-trail-grid">
         <div className="home-trail-main min-w-0">
-        <PlanRail variant="night" steps={railSteps} step={step} onStep={(n) => scrollTo(n)} label={t.journey} navigate />
-
         <section id="places" className="home-v4-places on-night on-dark" aria-labelledby="places-title">
           <div className="frame pb-12 pt-8">
             {data && night && chosen ? (
               <HomePlaces carry={carry} city={tune.city} origin={tune.origin} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={() => advance(4)} />
             ) : (
-              <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
+              <>
+                <StepKicker n={3} label={dict.plan.steps.place} />
+                <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
+              </>
             )}
           </div>
         </section>
@@ -472,6 +476,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
         {/* 4 · The plan, at first light. Until a place is used, it shows the suggestion, clearly labelled. */}
         <section id="plan" className="home-v4-plan on-night on-dark" aria-labelledby="plan-title">
           <div className="frame pb-[clamp(2.5rem,5vw,4rem)]">
+            <StepKicker n={4} label={dict.plan.steps.plan} />
             <h2 id="plan-title" className="home-h2" tabIndex={-1} data-step-focus>{t.summaryTitle}</h2>
             {linkNote && <p role="status" className="plan-note small mt-3">{t.linkChanged}</p>}
             <div className="mt-5">
