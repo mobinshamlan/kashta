@@ -6,7 +6,7 @@ import { useId, useState, type ReactNode } from "react";
 import type { NightSummary, ScoreRow } from "@/lib/api-types";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
-import { nightReasons, type Reason } from "@/lib/reasons";
+import { nightReasons, tempValues, type Reason } from "@/lib/reasons";
 import type { CityId, Experience, Factor, HourPoint, LatLon } from "@/lib/types";
 import { NightWindow } from "./night-window";
 import { RatingMeter } from "./seven-nights";
@@ -208,6 +208,7 @@ export function NightAnswer({
   if (!d) return null;
   const drive = estimateDrive(d, origin ?? city);
   const reasons = nightReasons(row, metrics, 1);
+  const temp = tempValues(metrics);
   const r = rating(row.score);
   const permitOk = d.permit.status === "permit_required" || d.permit.status === "verified_permitted";
   const PermitIcon = permitOk ? ShieldCheck : ShieldAlert;
@@ -228,6 +229,10 @@ export function NightAnswer({
       <div className="answer-why">
         <p className="answer-rating" data-r={r}><RatingMeter value={r} /><span>{dict.rating[r]}</span></p>
         {reasons.length > 0 && <ReasonList className="answer-reasons" reasons={reasons} />}
+        {/* The night's temperatures always show, whichever reason leads (unless it already is the temperature). */}
+        {temp && reasons[0]?.factor !== "temp" && (
+          <p className="answer-temp"><Thermometer aria-hidden size={16} /><span>{dict.reasons.detail.temp(temp)}</span></p>
+        )}
         <p className="answer-facts">
           <span title={dict.common.estimateNote}>
             <Car aria-hidden size={15} />

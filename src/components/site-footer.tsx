@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { homeLinkClick } from "@/lib/home-nav";
 import { useI18n } from "./locale-provider";
 import { Wordmark } from "./site-header";
 
@@ -10,7 +11,7 @@ export function SiteFooter() {
     <footer className="site-footer on-dark">
       <div className="frame site-footer-inner">
         <div className="site-footer-brand">
-          <Link href="/" className="inline-flex min-h-11 items-center" aria-label="KASHTA كشتة">
+          <Link href="/" onClick={(e) => homeLinkClick(e, 0)} className="inline-flex min-h-11 items-center" aria-label="KASHTA كشتة">
             <Wordmark className="brand-wordmark-footer" />
           </Link>
           <p className="small site-footer-what">{dict.home.footerWhat}</p>
@@ -18,7 +19,7 @@ export function SiteFooter() {
         <nav aria-label={dict.nav.footer}>
           <ul className="site-footer-nav small">
             <li>
-              <Link className="site-footer-link" href="/">
+              <Link className="site-footer-link" href="/" onClick={(e) => homeLinkClick(e, 0)}>
                 {dict.nav.nights}
               </Link>
             </li>

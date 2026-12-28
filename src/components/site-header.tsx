@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { Menu, X } from "lucide-react";
 import { LOCALE_COOKIE } from "@/lib/i18n";
+import { HOME_VIEW, homeLinkClick, type HomeView } from "@/lib/home-nav";
 import { useI18n } from "./locale-provider";
 import { BrandMark } from "./brand-mark";
 
@@ -48,6 +49,14 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  // On the homepage: 0 while the landing shows, 1–4 inside the plan's steps.
+  const [homeView, setHomeView] = useState<HomeView>(0);
+
+  useEffect(() => {
+    const onView = (e: Event) => setHomeView((e as CustomEvent<HomeView>).detail);
+    window.addEventListener(HOME_VIEW, onView);
+    return () => window.removeEventListener(HOME_VIEW, onView);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -56,18 +65,22 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // "Plan" starts the homepage's steps; the old /plan page still answers its own links.
   const links = [
-    { href: "/", label: dict.nav.nights },
-    { href: "/plan", label: dict.nav.plan },
+    { href: "/", label: dict.nav.nights, home: 0 as const },
+    { href: "/?step=1", label: dict.nav.plan, home: 1 as const },
     { href: "/about", label: dict.nav.method },
   ];
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" && homeView === 0
+      : href === "/?step=1" ? (pathname === "/" && homeView > 0) || pathname === "/plan"
+        : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="site-header on-dark sticky top-0 z-40" data-open={open || undefined}>
       <div className="frame flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
-        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="KASHTA كشتة">
+        <Link href="/" onClick={(e) => homeLinkClick(e, 0)} className="inline-flex min-h-11 shrink-0 items-center" aria-label="KASHTA كشتة">
           <Wordmark />
         </Link>
 
@@ -77,6 +90,7 @@ export function SiteHeader() {
               <li key={l.href}>
                 <Link
                   href={l.href}
+                  onClick={(e) => l.home !== undefined && homeLinkClick(e, l.home)}
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className="site-nav-link"
                 >
@@ -113,7 +127,10 @@ export function SiteHeader() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => {
+                    setOpen(false);
+                    if (l.home !== undefined) homeLinkClick(e, l.home);
+                  }}
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className="menu-link"
                 >

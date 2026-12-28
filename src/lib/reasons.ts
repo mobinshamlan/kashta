@@ -28,6 +28,13 @@ function valuesFor(factor: Factor, m: NightSummary): Record<string, number> | nu
   }
 }
 
+/** The night's temperatures (early evening, and the coldest it feels), straight from the forecast. */
+export function tempValues(m: NightSummary | undefined): { evening: number; coldest?: number } | null {
+  if (!m) return null;
+  const v = valuesFor("temp", m);
+  return v ? { evening: v.evening, ...(v.coldest === undefined ? {} : { coldest: v.coldest }) } : null;
+}
+
 /**
  * Up to `max` plain reasons for a scored night: the factors that helped most (weighted), then
  * at most one caution for the weakest weighted factor. Built only from the app's own scores.

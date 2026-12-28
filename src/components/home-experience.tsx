@@ -13,12 +13,13 @@ import { bestPerNight, rankNight } from "@/lib/reasons";
 import type { CityId, Experience, LatLon } from "@/lib/types";
 import { sameOrigin, startOf } from "@/lib/origin";
 import { DEFAULT_TUNE, tuneFromParams, tuneKey, type Tune } from "@/lib/tune";
+import { HOME_GO, HOME_VIEW, type HomeView } from "@/lib/home-nav";
 import { HomePlaces } from "./home-places";
 import { HomePlan } from "./home-plan";
 import { SaduBand } from "./sadu-band";
 import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
-import { ModeSwitch } from "./mode-switch";
+import { ActivityCards, ModeSwitch } from "./mode-switch";
 import { HomeRules } from "./home-rules";
 import { PlanRail, StepKicker, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
@@ -28,15 +29,19 @@ import { ErrorState, Skeleton } from "./ui";
 
 type Load = { s: "loading" } | { s: "error"; code: ClientErrorCode } | { s: "ok"; data: PlanResponse };
 type Step = 1 | 2 | 3 | 4;
+/** 0 is the landing; 1–4 are the plan's steps. */
+type View = HomeView;
 const isStep = (n: number): n is Step => n === 1 || n === 2 || n === 3 || n === 4;
 
 /**
- * The homepage as four steps, one on screen at a time: the activity and start city, the night (the
- * seven-night sky), the place (map and list), then the plan. `view` is the step on screen;
- * `reached` is the furthest step opened, so every step before it is finished. A step is finished
- * only by its Next button (or a link or the assistant that decides it); changing an earlier choice
- * sends the later steps back to "to do". One night and one place drive everything, so nothing can
- * disagree. The rules assistant and the trip chat sit below the steps, apart from them.
+ * The homepage: first a landing to explore (the seven-night sky and the best night's answer, with
+ * the activity and city to play with), then, on "Plan your trip", four steps one at a time: the
+ * activity and start city, the night, the place (map and list), then the plan. `view` is what is on
+ * screen (0 = landing); `reached` is the furthest step opened, so every step before it is
+ * finished. Exploring the landing finishes nothing: its choices only become the steps' defaults.
+ * A step is finished only by its Next button (or a link or the assistant that decides it);
+ * changing an earlier choice sends the later steps back to "to do". One night and one place drive
+ * everything, so nothing can disagree. The rules assistant and the trip chat sit below, apart.
  */
 export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const { locale, dict } = useI18n();
@@ -46,7 +51,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const [tune, setTune] = useState<Tune>(DEFAULT_TUNE);
   const [picked, setPicked] = useState<string | null>(null);
   const [place, setPlace] = useState<string | null>(null);
-  const [view, setView] = useState<Step>(1);
+  const [view, setView] = useState<View>(0);
   const [reached, setReached] = useState<Step>(1);
   const [groupSize, setGroupSize] = useState(DEFAULT_PREFS.groupSize);
   // The address is read once on arrival; until then the page must not write its defaults over it.
@@ -82,7 +87,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     // night opens the night, anything else starts at the first step.
     const st = Number(sp.get("step"));
     const hash = window.location.hash.slice(1);
-    const view: Step = isStep(st) ? st : slug || hash === "places" ? 3 : night || hash === "week" ? 2 : 1;
+    const view: View = isStep(st) ? st : slug || hash === "places" ? 3 : night || hash === "week" ? 2 : 0;
     setPicked(night);
     // Remember what a link asked for, to say so if the forecast can no longer honour it.
     asked.current = view === 4 && (n || pl) ? { night: n, place: pl } : null;
@@ -108,7 +113,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     setMode(start);
     const first = readUrl(saved.groupSize, saved);
     // A link that opens on a later step has finished the steps before it.
-    setReached(first.view);
+    setReached(first.view === 0 ? 1 : first.view);
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     // The forecast loads now, whatever the step, so the night step opens at once.
@@ -119,7 +124,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       const nextMode = m === "kashta" || m === "stars" ? m : null;
       if (nextMode) setMode(nextMode);
       // Back keeps what was finished; an entry further on (Forward) brings its steps back.
-      setReached((r) => (back.view > r ? back.view : r));
+      setReached((r) => (back.view > r ? (back.view as Step) : r));
       setFocusTick((n) => n + 1);
       void load(nextMode ?? start, back.tuned);
     };
@@ -174,7 +179,8 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     if (!ready) return;
     const url = new URL(window.location.href);
     const set = (k: string, v: string | null) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
-    set("step", view > 1 ? String(view) : null);
+    // The landing has no step; the plan's steps always say which one is open.
+    set("step", view > 0 ? String(view) : null);
     if (!data) {
       // While the new forecast loads, the address already shows the step, activity and city;
       // nothing else is removed, so a shared plan arriving on first load stays intact.
@@ -184,8 +190,11 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       set("mode", mode);
       // A used plan pins its night and place, so a bookmark or reload can't drift with the forecast.
       const used = view === 4 && !!chosen;
-      set("night", used || (picked && night === picked) ? night : null);
-      set("place", used ? chosen!.slug : place && chosen?.slug === place ? place : null);
+      // The night and place join the address once their step is open: the landing and the first
+      // step only explore, so a reload there never jumps ahead.
+      const later = view >= 2;
+      set("night", later && (used || (picked && night === picked)) ? night : null);
+      set("place", !later ? null : used ? chosen!.slug : place && chosen?.slug === place ? place : null);
       // The city is always spelled out, so Back and reload restore it; a used plan also pins the group.
       set("city", tune.city);
       set("group", used || groupSize !== DEFAULT_PREFS.groupSize ? String(groupSize) : null);
@@ -194,8 +203,6 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       set("wind", tune.windTolerance !== DEFAULT_TUNE.windTolerance ? tune.windTolerance : null);
       set("pri", tune.priorities.length ? tune.priorities.join(",") : null);
     }
-    // An older link with a night or place and no step opens later on, so the first step says so.
-    if (view === 1 && (url.searchParams.has("night") || url.searchParams.has("place"))) url.searchParams.set("step", "1");
     url.hash = "";
     const add = push.current;
     push.current = false;
@@ -233,6 +240,33 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     setReached((r) => (to > r ? to : r));
     if (focus) setFocusTick((n) => n + 1);
   };
+  /** "Plan your trip" (or the header's Plan link): the steps start, nothing finished yet. What was
+   *  explored on the landing (activity, city, night) stays as each step's default. */
+  const startPlan = () => {
+    setReached(1);
+    goTo(1);
+  };
+  /** Back to the landing; the choices stay, the steps start again next time. */
+  const toLanding = () => {
+    push.current = true;
+    setView(0);
+    setReached(1);
+    setFocusTick((n) => n + 1);
+  };
+  // The header and footer links ("Nights", "Plan", the logo) switch views in place on this page.
+  const navRef = useRef({ startPlan, toLanding });
+  useEffect(() => { navRef.current = { startPlan, toLanding }; });
+  useEffect(() => {
+    const onGo = (e: Event) => ((e as CustomEvent<HomeView>).detail === 0 ? navRef.current.toLanding() : navRef.current.startPlan());
+    window.addEventListener(HOME_GO, onGo);
+    return () => window.removeEventListener(HOME_GO, onGo);
+  }, []);
+  // Tell the header which view is open, so "Nights" or "Plan" is marked.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent<HomeView>(HOME_VIEW, { detail: view }));
+  }, [view]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent<HomeView>(HOME_VIEW, { detail: 0 })); }, []);
+
   /** Next on the night step: the night on screen becomes the visitor's night, pinned in the address. */
   const nightDone = () => {
     if (night) setPicked(night);
@@ -304,13 +338,16 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
     if (nightGiven || retune) setPlace(null);
     if (c.groupSize) changeGroup(c.groupSize);
     const startSet = !!c.experience || (!!c.tune && ("city" in c.tune || "origin" in c.tune));
-    let to: Step = view;
-    if (nightGiven && c.night) to = 3;
-    else if (nightGiven || startSet) to = 2;
-    else if (retune) to = view > 2 ? 2 : view;
-    if (nightGiven || retune) {
+    // On the landing the visitor is still exploring: the chat's changes show there, and no step opens.
+    let to: View = view;
+    if (view > 0) {
+      if (nightGiven && c.night) to = 3;
+      else if (nightGiven || startSet) to = 2;
+      else if (retune) to = view > 2 ? 2 : view;
+    }
+    if (view > 0 && to > 0 && (nightGiven || retune)) {
       setView(to);
-      setReached(to);
+      setReached(to as Step);
     }
     void load(m, t);
   };
@@ -378,7 +415,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
           {need > tune.maxDriveHours && (
             <button type="button" className="btn-main" onClick={() => applyChanges({ tune: { maxDriveHours: need } })}>{t.allowDrive(need)}</button>
           )}
-          {back(1)}
+          {view > 0 && back(1)}
         </div>
       </div>
     );
@@ -407,31 +444,44 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
 
   return (
     <div className="home-journey" data-mode={mode} data-view={view}>
-      {/* Where the visitor is in the four steps. Finished steps open again with a tap. */}
-      <PlanRail variant="night" steps={railSteps} step={view} reached={reached} onStep={(n) => goTo(n)} label={t.journey} navigate />
+      {/* Where the visitor is in the four steps, once planning starts. Finished steps open again with a tap. */}
+      {view > 0 && <PlanRail variant="night" steps={railSteps} step={view as Step} reached={reached} onStep={(n) => goTo(n)} label={t.journey} navigate />}
 
-      {/* One step at a time. */}
+      {/* The landing, or one step at a time. */}
       <div ref={flowRef} id="flow" className="flow">
-        {view <= 2 && (
-          <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby={view === 1 ? "hero-title" : "week-title"}>
-            {view === 1 ? (
-              <div key="head-1" className="frame flow-one flow-in">
+        {view === 1 && (
+          <section key="step-1" id="activity" className="step-one flow-in on-dark" aria-labelledby="hero-title">
+            <div className="frame">
+              <div className="step-one-col">
                 <StepKicker n={1} label={dict.plan.steps.activity} />
+                <h1 id="hero-title" className="step-one-q" tabIndex={-1} data-step-focus>{t.question}</h1>
+                <p className="step-one-sub">{t.heroByMode[mode].h1.replace("\n", " ")}</p>
+                <ActivityCards value={mode} onChange={chooseMode} labelledBy="hero-title" />
+                <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} className="flow-city" />
+                <div className="flow-act">
+                  <button type="button" className="btn-main" onClick={() => goTo(2)}>
+                    {t.toNight}
+                    <Forward aria-hidden size={18} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {(view === 0 || view === 2) && (
+          <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby={view === 0 ? "hero-title" : "week-title"}>
+            {view === 0 ? (
+              <div key="head-0" className="frame sky-top">
                 <h1 id="hero-title" className="sky-title" tabIndex={-1} data-step-focus>
                   {(() => {
                     const [first, ...rest] = t.heroByMode[mode].h1.split("\n");
                     return <><b>{first}</b>{rest.length > 0 && <span>{rest.join(" ")}</span>}</>;
                   })()}
                 </h1>
-                <div className="flow-choices">
-                  <ModeSwitch value={mode} onChange={chooseMode} legend={t.modeLegend} className="flow-mode" />
-                  <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} className="flow-city" />
-                </div>
-                <div className="flow-act">
-                  <button type="button" className="btn-main" onClick={() => goTo(2)}>
-                    {t.toNight}
-                    <Forward aria-hidden size={18} />
-                  </button>
+                <div className="sky-controls">
+                  <ModeSwitch value={mode} onChange={chooseMode} />
+                  <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
                 </div>
               </div>
             ) : (
@@ -449,8 +499,8 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
               </div>
             )}
 
-            {/* The week as one sky of seven nights: a dim promise on the first step, alive on the second. */}
-            <div id="week" className="sky-section sky-stage" data-dim={view === 1 || undefined} inert={view === 1}>
+            {/* The week as one sky of seven nights. On the night step it lights up as it opens. */}
+            <div id="week" className={`sky-section ${view === 2 ? "sky-wake" : ""}`}>
               {data ? (
                 <SevenNights
                   mode={mode}
@@ -466,57 +516,60 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
             </div>
 
             {/* The answer for the selected night, on the ground under the sky. */}
-            {view === 2 && (
-              <div key="foot-2" className="ground flow-in">
-                <div className="ground-answer" style={{ "--i": nightIndex } as CSSProperties} aria-live="polite" aria-busy={state.s === "loading"}>
-                  {nightIndex >= 0 && <span className="answer-notch" aria-hidden />}
-                  <div className="frame">
-                    {state.s === "loading" && (
-                      <div className="answer answer--loading" aria-hidden>
-                        <div className="answer-main"><Skeleton className="h-4 w-40" /><Skeleton className="mt-3 h-8 w-64 max-w-full" /><Skeleton className="mt-2 h-4 w-32" /></div>
-                        <div className="answer-why"><Skeleton className="h-5 w-28" /><Skeleton className="mt-3 h-4 w-56 max-w-full" /></div>
-                        <div className="answer-act"><Skeleton className="h-12 w-44 rounded-full" /></div>
-                        <p className="sr-only">{dict.common.loading}</p>
-                      </div>
-                    )}
-                    {state.s === "error" && (
-                      <>
-                        <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="answer-error" />
-                        <div className="flow-act">{back(1)}</div>
-                      </>
-                    )}
-                    {data && chosen && night && (
-                      <NightAnswer
-                        key={`${mode}-${chosen.slug}-${chosen.date}`}
-                        city={tune.city}
-                        origin={tune.origin}
-                        row={chosen}
-                        metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
-                        experience={mode}
-                        isBest={night === bestTag}
-                        kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (chosenPoor ? t.noGood : t.best) : t.nightPick}
-                        action={canGoBest ? (
-                          <button type="button" className="btn-main" onClick={() => chooseNight(bestTag!)}>
-                            {t.sky.goBest}
-                            <Forward aria-hidden size={18} />
-                          </button>
-                        ) : (
-                          <button type="button" className="btn-main" onClick={nightDone}>
-                            <MapPin aria-hidden size={17} />
-                            {t.toPlaces}
-                          </button>
-                        )}
-                        extra={<>
-                          {canGoBest && <button type="button" className="quiet-link" onClick={nightDone}>{t.toPlaces}</button>}
-                          {back(1)}
-                        </>}
-                      />
-                    )}
-                    {noPlaces}
-                  </div>
+            <div key={`foot-${view}`} className="ground flow-in">
+              <div className="ground-answer" style={{ "--i": nightIndex } as CSSProperties} aria-live="polite" aria-busy={state.s === "loading"}>
+                {nightIndex >= 0 && <span className="answer-notch" aria-hidden />}
+                <div className="frame">
+                  {state.s === "loading" && (
+                    <div className="answer answer--loading" aria-hidden>
+                      <div className="answer-main"><Skeleton className="h-4 w-40" /><Skeleton className="mt-3 h-8 w-64 max-w-full" /><Skeleton className="mt-2 h-4 w-32" /></div>
+                      <div className="answer-why"><Skeleton className="h-5 w-28" /><Skeleton className="mt-3 h-4 w-56 max-w-full" /></div>
+                      <div className="answer-act"><Skeleton className="h-12 w-44 rounded-full" /></div>
+                      <p className="sr-only">{dict.common.loading}</p>
+                    </div>
+                  )}
+                  {state.s === "error" && (
+                    <>
+                      <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="answer-error" />
+                      {view === 2 && <div className="flow-act">{back(1)}</div>}
+                    </>
+                  )}
+                  {data && chosen && night && (
+                    <NightAnswer
+                      key={`${mode}-${chosen.slug}-${chosen.date}`}
+                      city={tune.city}
+                      origin={tune.origin}
+                      row={chosen}
+                      metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
+                      experience={mode}
+                      isBest={night === bestTag}
+                      kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (chosenPoor ? t.noGood : t.best) : t.nightPick}
+                      action={view === 0 ? (
+                        <button type="button" className="btn-main" onClick={startPlan}>
+                          {t.planTrip}
+                          <Forward aria-hidden size={18} />
+                        </button>
+                      ) : canGoBest ? (
+                        <button type="button" className="btn-main" onClick={() => chooseNight(bestTag!)}>
+                          {t.sky.goBest}
+                          <Forward aria-hidden size={18} />
+                        </button>
+                      ) : (
+                        <button type="button" className="btn-main" onClick={nightDone}>
+                          <MapPin aria-hidden size={17} />
+                          {t.toPlaces}
+                        </button>
+                      )}
+                      extra={view === 2 && <>
+                        {canGoBest && <button type="button" className="quiet-link" onClick={nightDone}>{t.toPlaces}</button>}
+                        {back(1)}
+                      </>}
+                    />
+                  )}
+                  {noPlaces}
                 </div>
               </div>
-            )}
+            </div>
           </section>
         )}
 
@@ -576,7 +629,13 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
             openSignal={openSignal}
             onApply={applyChanges}
             onUse={placeDone}
-            onPick={(slug, date) => { push.current = true; setPicked(date); setPlace(slug); setView(3); setReached(3); }}
+            onPick={(slug, date) => {
+              push.current = true;
+              setPicked(date);
+              setPlace(slug);
+              // On the landing it just shows that night and place; inside the steps the places open.
+              if (view > 0) { setView(3); setReached(3); }
+            }}
           />
         </div>
       </section>
