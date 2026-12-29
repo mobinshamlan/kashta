@@ -9,8 +9,8 @@ import { approxHours, formatNight } from "@/lib/i18n";
 import { nightReasons } from "@/lib/reasons";
 import { rating } from "@/lib/score";
 import type { CityId, Experience, LatLon } from "@/lib/types";
+import { LandMap, LandMapKey } from "./land-map";
 import { useI18n } from "./locale-provider";
-import { PlacesMap } from "./places-map";
 import { ReasonList } from "./recommendation-card";
 import { RATING_COLOR } from "./ui";
 
@@ -18,8 +18,8 @@ const SHORT = 4;
 
 /**
  * Step 3 on the homepage: the chosen night's places on the night map, ranked the same way as the
- * answer above (rankNight). The map and the list share one selected place; its essentials sit in
- * a compact panel on the map, with one action that carries it into the plan.
+ * answer above (rankNight). The map and the list share one selected place, picked from either; its
+ * essentials open in the list, with one action that carries it into the plan.
  */
 export function HomePlaces({ mode, data, night, ranked, selected, onSelect, onPlan, carry = "", city = "riyadh", origin = null }: {
   city?: CityId;
@@ -50,7 +50,7 @@ export function HomePlaces({ mode, data, night, ranked, selected, onSelect, onPl
     onSelect(slug);
     if (ranked.findIndex((r) => r.slug === slug) >= SHORT) setAll(true);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Only scroll on phones, where the map sits below the list; keep keyboard focus on the map.
+    // Only scroll on phones, where the list sits below the map; keep keyboard focus on the map.
     if (window.matchMedia("(max-width: 1023px)").matches)
       requestAnimationFrame(() => document.getElementById("place-panel")?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }));
   };
@@ -61,20 +61,20 @@ export function HomePlaces({ mode, data, night, ranked, selected, onSelect, onPl
 
       <div className="home-places-grid mt-5">
         <div className="home-places-map min-w-0">
-          <PlacesMap
-            key={`${mode}-${night}`}
+          <LandMap
+            near
+            scoredOnly
             city={city}
-            start={origin}
-            mode={mode}
-            scores={Object.fromEntries(ranked.map((r) => [r.slug, r.score]))}
-            numbered={rows.map((r) => r.slug)}
-            ranks={Object.fromEntries(ranked.map((r, i) => [r.slug, i + 1]))}
+            origin={origin}
+            scores={new Map(ranked.map((r) => [r.slug, r.score!]))}
+            numbers={new Map(rows.map((r) => [r.slug, ranked.indexOf(r) + 1]))}
             selected={row.slug}
             hovered={hovered}
             onSelect={pickFromMap}
             onHover={setHovered}
             label={t.placesHeading}
           />
+          <LandMapKey>{t.landMap.keyNight}</LandMapKey>
         </div>
 
         <ol className="home-places-list grid gap-2" aria-label={t.placesBasis(formatNight(night, locale))}>

@@ -970,22 +970,9 @@
   .home-v4-places .frame { position: relative; padding-top: clamp(3rem, 6vw, 4.5rem); }
 
   .home-places-grid { display: grid; gap: 1.25rem; }
-  /* Phones: the list (and its "Use this place") comes first, the map follows as context. */
-  @media (max-width: 1023px) { .home-places-list { order: -1; } }
   @media (min-width: 1024px) {
     .home-places-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.25rem; align-items: start; }
-    .home-places-map { position: sticky; top: 9.5rem; }
   }
-  /* The map as ground: no box, edges fade into the night around it. */
-  .home-places .places-map { background: transparent; box-shadow: none; border-radius: 22px; }
-  .home-places .places-map svg {
-    max-height: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
-    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
-    mask-composite: intersect;
-  }
-  .home-places .places-map .pm-bg { fill: transparent; }
-  .home-places .pm-key { border-top: 0; padding-inline: 0; }
   .places-map[data-mode="kashta"] .pm-glow { opacity: 1.6; }
   .places-map .pm-specks circle { fill: #dfe7f7; }
   .places-map .pm-focus { fill: none; stroke: none; }
@@ -1058,10 +1045,8 @@
   @keyframes rail-lantern { 50% { opacity: 0.25; transform: scale(1.15); } }
 
   /* Places: map and its panel on one side, the short list on the other. */
-  .home-places-map { position: static !important; }
   .home-places-grid { align-items: start; }
   @media (min-width: 1024px) { .home-places-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
-  .home-places .places-map svg { max-height: min(30rem, 62vh); margin-inline: auto; }
   .places-map .pm-pin { animation: pm-in 520ms ease both; }
   @keyframes pm-in { from { opacity: 0; } }
 
@@ -1114,20 +1099,13 @@
 
 /* ——— The assistant beside the trail; concise place pages ——— */
 @layer components {
-  /* The trail: steps on one side, the assistant on the other (wide screens). */
-  .home-trail-grid { display: grid; }
-  @media (min-width: 1200px) {
-    .home-trail-grid { grid-template-columns: minmax(0, 1fr) 24rem; }
-    .home-trail-main .frame { padding-inline-end: clamp(1rem, 2vw, 2rem); }
-  }
-
   .trip-chat { --chat-bg: #0d1324; color: var(--color-star); }
-  .trip-chat-panel { display: flex; flex-direction: column; min-height: 0; background: var(--chat-bg); }
+  .trip-chat-panel { flex-direction: column; min-height: 0; background: var(--chat-bg); }
   .trip-chat-mark { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
   .trip-chat-head { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.1rem 0.85rem; border-bottom: 1px solid rgb(255 255 255 / 8%); }
   .trip-chat-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--color-star-2); }
   .trip-chat-close:hover { background: rgb(255 255 255 / 8%); }
-  .trip-chat-log { flex: 1 1 auto; min-height: 8rem; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; scroll-behavior: smooth; }
+  .trip-chat-log { scrollbar-width: thin; scrollbar-color: rgb(239 230 214 / 22%) transparent; flex: 1 1 auto; min-height: 8rem; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; scroll-behavior: smooth; }
   .chat-msg { max-width: 92%; overflow-wrap: anywhere; padding: 0.65rem 0.85rem; border-radius: 14px; font-size: 0.95rem; line-height: 1.6; animation: chat-in 260ms var(--ease-out-soft, ease) both; }
   .chat-msg--bot { align-self: flex-start; background: rgb(255 255 255 / 6%); border: 1px solid rgb(255 255 255 / 8%); border-start-start-radius: 4px; }
   .chat-msg--user { align-self: flex-end; background: color-mix(in srgb, var(--accent) 24%, #1a2340); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-start-end-radius: 4px; }
@@ -1156,22 +1134,27 @@
   .trip-chat-send:disabled { opacity: 0.45; }
   .trip-chat :focus-visible { outline-color: var(--color-star); }
 
-  /* Wide screens: a persistent column, sticky under the header, as tall as the screen allows. */
+  /* A button in the corner while the page scrolls; it rests above the footer, never on it. */
+  .trip-chat { position: sticky; bottom: 0; z-index: 30; display: flex; justify-content: flex-end; padding: 0.75rem clamp(1rem, 3.2vw, 3rem) calc(0.75rem + env(safe-area-inset-bottom)); pointer-events: none; }
+  .trip-chat > * { pointer-events: auto; }
+  .trip-chat-dock { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.15rem; border-radius: 999px; background: var(--color-raised-2); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 14px 34px -12px rgb(0 0 0 / 85%); color: var(--color-star); font-weight: 500; transition: border-color 160ms ease; }
+  .trip-chat-dock:hover { border-color: var(--accent); }
+  .trip-chat-dock svg { flex: none; color: var(--accent); }
+  .trip-chat-panel { display: none; }
+  .trip-chat[data-open="true"] .trip-chat-dock { display: none; }
+  .trip-chat[data-open="true"] .trip-chat-panel { display: flex; }
+
+  /* Wide screens: the open chat is a column beside the step, so the plan stays in view. */
   @media (min-width: 1200px) {
-    .trip-chat { position: sticky; top: 4.5rem; align-self: start; height: calc(100svh - 4.5rem); border-inline-start: 1px solid rgb(255 255 255 / 8%); }
-    /* Room below the plan, so scrolling it to the top doesn't push the sticky chat under the header. */
-    .home-v4-plan { min-height: calc(100svh - 4.5rem); }
-    .trip-chat-panel { height: 100%; }
-    .trip-chat-dock, .trip-chat-close { display: none; }
+    .home-body:has(> .trip-chat[data-open="true"]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 23rem); }
+    .home-main { min-width: 0; }
+    .trip-chat[data-open="true"] { top: calc(var(--head-h) + var(--rail-h)); bottom: auto; align-self: start; height: calc(100svh - var(--head-h) - var(--rail-h)); padding: 0; border-inline-start: 1px solid var(--color-line); }
+    .home-journey[data-view="0"] .trip-chat[data-open="true"] { top: var(--head-h); height: calc(100svh - var(--head-h)); }
+    .trip-chat[data-open="true"] .trip-chat-panel { width: 100%; animation: chat-in 220ms var(--ease-out-soft, ease) both; }
   }
-  /* Smaller screens: a dock pinned to the bottom while the trail is on screen; it opens as a sheet. */
+  /* Smaller screens: it opens as a sheet over the page. */
   @media (max-width: 1199px) {
-    .trip-chat { position: sticky; bottom: 0; z-index: 30; padding: 0.5rem clamp(0.75rem, 3vw, 1.5rem) calc(0.5rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(8 11 22 / 85%) 40%); }
-    .home-trail-main { padding-block-end: 1.5rem; }
-    .trip-chat-dock { display: flex; width: 100%; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.9rem; border-radius: 16px; background: var(--chat-bg); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 70%); color: var(--color-star); }
-    .trip-chat-panel { display: none; }
-    .trip-chat[data-open="true"] .trip-chat-dock { display: none; }
-    .trip-chat[data-open="true"] .trip-chat-panel { display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 60; max-height: 82svh; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / 55%); animation: sheet-in 260ms var(--ease-out-soft, ease) both; padding-bottom: env(safe-area-inset-bottom); }
+    .trip-chat[data-open="true"] .trip-chat-panel { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; max-height: 82svh; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / 55%); animation: sheet-in 260ms var(--ease-out-soft, ease) both; padding-bottom: env(safe-area-inset-bottom); }
     @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
   }
 
@@ -1184,11 +1167,6 @@
 @layer components {
   /* Dimmed text inside the chat sits on dark: use the night's secondary ink, not the sand one. */
   .trip-chat .muted, .trip-chat .rec-reasons .muted, .trip-chat .text-ink-2 { color: var(--color-star-2); }
-}
-
-@layer components {
-  /* Wide screens show the chat beside the plan, with its own "explain" action. */
-  /* The chat sits below the steps on every screen, so "explain" stays on wide screens too. */
 }
 
 /* ——— Carry the night through the plan; keep examples compact ——— */
@@ -1538,13 +1516,7 @@
   .trip-chat-form textarea { background: rgb(0 0 0 / 20%); border-color: var(--color-line); border-radius: 14px; }
   .trip-chat-form textarea:focus-visible { outline-color: var(--accent); }
   .trip-chat-send { border-radius: 999px; color: var(--on-accent); }
-  .trip-chat-dock .font-semibold, .trip-chat-head .font-semibold { font-weight: 500; }
-  @media (min-width: 1200px) { .trip-chat { border-inline-start-color: var(--color-line); } }
-  @media (max-width: 1199px) {
-    .trip-chat { background: linear-gradient(transparent, rgb(21 18 26 / 88%) 40%); }
-    .trip-chat-dock { border-color: var(--color-line); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 80%); }
-  }
-
+  .trip-chat-head .font-semibold { font-weight: 500; }
   /* ——— Home: rules assistant ——— */
   .rules { padding-block: 4.5rem 5rem; border-top: 1px solid var(--color-line); color: var(--color-star); }
   .rules-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 52rem; }
@@ -1895,7 +1867,6 @@
   .home-journey #night { scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
   .home-journey section[id]:not(#night), .home-journey [id="week"] { scroll-margin-top: calc(var(--head-h) + var(--rail-h) + 0.75rem); }
   @media (min-width: 1200px) {
-    .home-journey .trip-chat { top: calc(var(--head-h) + var(--rail-h)); height: calc(100svh - var(--head-h) - var(--rail-h)); }
     .home-journey .home-v4-plan { min-height: calc(100svh - var(--head-h) - var(--rail-h)); }
   }
 
@@ -2029,10 +2000,14 @@
   @media (min-width: 1200px) { .home-journey .home-v4-plan { min-height: 0; } }
 
   /* Help, well apart: a woven edge, then space. */
-  .home-help { margin-top: clamp(3.5rem, 8vw, 7rem); scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
+  .home-help { margin-top: clamp(1.5rem, 3vw, 2.5rem); scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
   .home-help .rules { padding-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 0; }
-  @media (min-width: 1200px) {
-    .home-help .trip-chat { margin-top: 1.25rem; height: min(44rem, calc(100svh - var(--head-h) - var(--rail-h) - 2rem)); border: 1px solid var(--color-line); border-radius: 20px; overflow: hidden; margin-inline-end: clamp(1.25rem, 3vw, 2rem); margin-bottom: 3rem; }
+  @media (min-width: 1024px) {
+    /* The title on one side, the questions and their answer on the other: no empty half. */
+    .home-help .rules { padding-block: 3rem 1rem; }
+    .home-help .rules-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2.5rem; max-width: none; align-items: start; }
+    .home-help .chips { flex-wrap: wrap; margin-top: 0.25rem; }
+    .home-help .rules-answer { margin-top: 1rem; }
   }
 
   @media (max-width: 639px) {
@@ -2123,12 +2098,14 @@
   font-family: inherit;
 }
 /* Night falls on the daylight image: the land shows half through the navy behind it. */
-.hm-land .leaflet-tile-pane { opacity: 0.5; }
+.hm-land .leaflet-tile-pane { opacity: 0.4; }
+/* Tiles overlap by a hair, so no seams show at in-between zooms. */
+.hm-land.leaflet-container img.leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal; }
 .hm-land::after {
   content: ""; position: absolute; inset: 0; z-index: 450; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(11 16 32 / 70%)), linear-gradient(rgb(21 29 58 / 22%), rgb(21 29 58 / 22%));
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(11 16 32 / 70%));
 }
-.hm-land.leaflet-container { background: var(--color-night); outline-offset: 3px; }
+.hm-land.leaflet-container { font-family: inherit; background: var(--color-night); outline-offset: 3px; }
 .hm-land .leaflet-marker-pane, .hm-land .leaflet-control-container { position: relative; z-index: 600; }
 .hm-land .leaflet-control-container { z-index: 800; }
 
@@ -2139,8 +2116,10 @@
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
 .hm-dot[data-rating="unknown"] { width: 9px; height: 9px; background: rgb(11 16 32 / 55%); box-shadow: none; }
-.hm-pin:hover .hm-dot { transform: scale(1.25); }
-.hm-dot[data-on="true"] { transform: scale(1.35); box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4.5px var(--color-ember), 0 0 18px 4px color-mix(in srgb, var(--color-ember) 55%, transparent); }
+/* A place in the list beside the map carries the list's number. */
+.hm-dot--num { display: grid; place-items: center; width: 25px; height: 25px; font-size: 0.8125rem; font-weight: 600; line-height: 1; color: var(--color-sky); }
+.hm-pin:is(:hover, [data-hover="true"]) .hm-dot { transform: scale(1.25); }
+.hm-pin[data-on="true"] .hm-dot { transform: scale(1.35); box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4.5px var(--color-ember), 0 0 18px 4px color-mix(in srgb, var(--color-ember) 55%, transparent); }
 .hm-pin:focus-visible { outline: none; }
 .hm-pin:focus-visible .hm-dot { box-shadow: 0 0 0 2px var(--color-night), 0 0 0 5px var(--color-star); }
 
@@ -2186,3 +2165,16 @@
 .hm-card > .hm-none:only-child { margin-top: 0; }
 .hm-card .quiet-link { margin-top: 0.5rem; }
 @media (prefers-reduced-motion: reduce) { .hm-dot, .hm-hint { transition: none; } }
+
+/* A place opened from the map stops above the assistant button, not under it. */
+.home-places .place-panel { scroll-margin-bottom: 5.5rem; }
+
+/* Step 3: the same map, opened on the night's places, beside (phones: above) the list. */
+.home-places-map .hm-frame { margin-top: 0; }
+.home-places-map .hm-land { height: clamp(24rem, calc(100svh - 18rem), 44rem); }
+/* Up close the sand is pale and flat: deepen it so the dunes and the dots both read. */
+.home-places-map .leaflet-tile-pane { opacity: 0.55; filter: brightness(0.72) contrast(1.35) saturate(1.25); }
+.home-places-map .hm-pin[data-on="true"] .hm-dot--num { transform: scale(1.15); }
+.home-places-map .hm-key { margin-top: 0.75rem; }
+.home-places-map .hm-pin:not([tabindex]) { cursor: default; }
+@media (max-width: 1023px) { .home-places-map .hm-land { height: clamp(16rem, 38svh, 24rem); } }

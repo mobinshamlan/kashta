@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, MessageCircle, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
@@ -43,7 +43,8 @@ type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : ne
 export type ChatApply = { experience?: Experience; night?: string | null; groupSize?: number; tune?: Partial<Tune> };
 
 /**
- * مساعد الطلعة: a persistent chat beside the place and plan steps. It answers questions about the
+ * مساعد الطلعة: a button that stays in reach on every step and opens the chat beside the plan
+ * (over it on small screens). It answers questions about the
  * plan on screen from the server's numbers, and only when asked clearly reads plain words into the
  * planner's own settings (activity, night, group, drive limit, warmth, wind, priorities). Recommendations always come from the app's scoring:
  * after a change, the reply quotes the app's new pick, never the model's.
@@ -232,17 +233,18 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [explainSignal]);
 
-  // Phones open the chat as a sheet: move focus into it, let Escape close it, and hand focus back
-  // to whatever opened it. On desktops the panel is always shown, so none of this applies.
+  // Opening moves focus into the chat, Escape closes it, and closing hands focus back to whatever
+  // opened it. Phones show it as a sheet over the page, so the page behind also goes inert.
   const opener = useRef<HTMLElement | null>(null);
   const dockRef = useRef<HTMLButtonElement>(null);
   // True while the chat covers the page as a sheet (phones): it is then a modal dialog.
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
   const sheet = open && narrow;
   useEffect(() => {
-    if (!open || !window.matchMedia(NARROW).matches) return;
+    if (!open) return;
     if (!opener.current) opener.current = document.activeElement as HTMLElement | null;
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })));
+    if (!window.matchMedia(NARROW).matches) return () => cancelAnimationFrame(raf);
     // Everything outside the sheet goes inert (no clicks, taps or focus) until it closes.
     const inerted: HTMLElement[] = [];
     for (let el: HTMLElement | null = document.getElementById(`${id}-panel`); el && el !== document.body; el = el.parentElement) {
@@ -273,18 +275,12 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
   }, [open]);
 
   const disabled = ai !== true || busy !== null;
-  const last = [...msgs].reverse().find((m) => m.from === "bot");
 
   return (
-    <aside className="trip-chat" data-open={open} data-mode={mode} aria-labelledby={`${id}-title`}>
-      {/* Phones: a docked bar that opens the conversation; desktops always show it. */}
+    <aside className="trip-chat" data-open={open} data-mode={mode} aria-labelledby={`${id}-title`} onKeyDown={(e) => { if (e.key === "Escape" && open) setOpen(false); }}>
       <button ref={dockRef} type="button" className="trip-chat-dock" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(true)}>
-        <span className="trip-chat-mark" aria-hidden><Sparkles size={16} /></span>
-        <span className="min-w-0 flex-1 text-start">
-          <span className="block font-semibold">{t.title}</span>
-          <span className="block truncate small muted">{busy ? t.thinking : last && last.kind === "result" ? t.resultShort(getDestination(last.slug)?.name[locale] ?? "") : t.dockHint}</span>
-        </span>
-        <MessageCircle aria-hidden size={20} />
+        <Sparkles aria-hidden size={18} />
+        {busy ? t.thinking : t.title}
       </button>
 
       <div id={`${id}-panel`} className="trip-chat-panel" {...(sheet ? { role: "dialog", "aria-modal": true, "aria-labelledby": `${id}-title` } : {})}>
