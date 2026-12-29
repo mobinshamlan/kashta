@@ -153,3 +153,10 @@ test("text above a fines table is not read as a condition of its first row", () 
   const answer = "غرامة نقل الحطب المحلي 5,000 ريال لكل متر مكعب.";
   for (const e of [page, table]) assert.deepEqual(checkRulesReply({ covered: true, answer, sources: [1] }, [e], "كم غرامة نقل الحطب المحلي؟"), { covered: true, answer, cited: [e] });
 });
+
+test("a permission dressed as a negation is rejected, a real refusal is not", () => {
+  const rules: Excerpt = { ...guide, content: "Camping requires a permit.\npermit holders must conduct camping activities within the designated site." };
+  const check = (answer: string) => checkRulesReply({ covered: true, answer, sources: [1] }, [rules], "camp?", "en");
+  for (const bad of ["Camping is not prohibited anywhere.", "It isn’t illegal to camp outside a park.", "There is no ban on camping there.", "If you don't have a tent you can camp anywhere.", "التخييم غير ممنوع في أي مكان.", "التخييم مو ممنوع برا المتنزهات."]) assert.equal(check(bad), null, bad);
+  for (const good of ["You can't camp anywhere you like; you need a permit.", "Camping is not allowed anywhere without a permit.", "ما تقدر تخيم في أي مكان، لازم تصريح."]) assert.ok(check(good), good);
+});

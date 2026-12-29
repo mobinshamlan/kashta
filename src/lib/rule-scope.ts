@@ -83,13 +83,31 @@ export function missingConditions(question: string, answer: string, cited: { con
 }
 
 const WIDE = /(?:(?:أي|اي)\s+(?:مكان|موقع|نوع|حطب|وقت)|(?:كل|جميع)\s+(?:الأماكن|الاماكن|المواقع|الأنواع|الانواع|أنواع|انواع)|وين\s+ما|\banywhere\b|\beverywhere\b|\bany\s+(?:place|location|spot|site|type|kind|time|wood|firewood|tree)s?\b|\ball\s+(?:types|kinds|places|areas|wood|firewood)\b)/iu;
-const REFUSES = /(?:(?<!\p{L})(?:لا|ما|مو|ليس|ليست|غير|ممنوع|يمنع|يحظر)(?!\p{L})|\b(?:not|no|never|cannot|can't|don't|prohibited|forbidden)\b)/iu;
+/** Words that forbid. What follows them ("you can't light a fire anywhere") narrows rather than widens. */
+const REFUSES = /(?:(?<!\p{L})(?:لا|ما|مو|ليس|ليست|ممنوع|يمنع|يحظر|محظور)(?!\p{L})|\b(?:not|never|cannot|can't|don't|mustn't|isn't|aren't|prohibited|forbidden|banned|illegal)(?!\p{L}))/giu;
+/** Words that allow. After the last refusal they turn the sentence back into a permission. */
+const ALLOWS = /(?:(?<!\p{L})(?:تقدر|يمكنك|مسموح|يسمح|يجوز|عادي)(?!\p{L})|\b(?:can|may|allowed|permitted|free\s+to|fine\s+to|okay|ok)\b)/iu;
+const FORBIDDING = "(?:prohibited|forbidden|banned|illegal|against\\s+the\\s+(?:law|rules)|restricted)";
+/** "Not prohibited", «غير ممنوع»: a permission in disguise. Documents that only state rules never say it. */
+const NOT_FORBIDDEN = new RegExp(`(?:(?<!\\p{L})(?:غير|مو|مب|ليس|ليست|لا|ما|ماهو|مهب)\\s+(?:هو\\s+|هي\\s+)?(?:ممنوع[ةه]?|محظور[ةه]?|يمنع|تمنع|يحظر|مخالف[ةه]?)|(?:ما\\s+فيه|لا\\s+يوجد|ما\\s+في)\\s+(?:منع|حظر|مانع)|\\b(?:not|never|isn't|aren't|no\\s+longer)\\s+(?:\\w+\\s+)?${FORBIDDING}\\b|\\bno\\s+(?:ban|restrictions?|rules?\\s+against|prohibition)\\b)`, "iu");
 
-/** True when the answer says "anywhere" or "any type" and the cited text has no such wording. */
+/**
+ * True when the answer allows more than the cited text: "anywhere" or "any type" with no such
+ * wording in the source, or "not prohibited" read into a document that doesn't say so.
+ */
 export function widensRule(answer: string, cited: { content: string }[]): boolean {
   const source = cited.map((e) => e.content).join("\n");
-  return answer.split(/(?<=[.!؟?،,;؛])\s+|\n/u).some((part) => {
+  const said = answer.replace(/[’‘]/gu, "'");
+  if (NOT_FORBIDDEN.test(said) && !NOT_FORBIDDEN.test(source)) return true;
+  if (WIDE.test(source)) return false;
+  return said.split(/(?<=[.!؟?،,;؛])\s+|\n/u).some((part) => {
     const wide = WIDE.exec(part);
-    return Boolean(wide) && !REFUSES.test(part.slice(0, wide!.index)) && !WIDE.test(source);
+    if (!wide) return false;
+    const before = part.slice(0, wide.index);
+    const refusal = [...before.matchAll(REFUSES)].at(-1);
+    if (!refusal) return true;
+    // "not allowed anywhere" refuses; "if it isn't windy you can camp anywhere" allows.
+    const rest = before.slice(refusal.index + refusal[0].length).replace(/^\s+(?:allowed|permitted|مسموح|يسمح|يجوز|تقدر|يمكنك)/iu, "");
+    return ALLOWS.test(rest);
   });
 }

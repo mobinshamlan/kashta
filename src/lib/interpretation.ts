@@ -260,9 +260,22 @@ export function hasExplicitPlanChange(text: string, prefs: InterpretedPrefs): bo
   return true;
 }
 
+/**
+ * The sentences of a mixed message that state something rather than ask: "We should go Friday, six
+ * of us" in "Why this place? We should go Friday, six of us". The whole text when it has none.
+ */
+export function statedPart(text: string): string {
+  const stated = text.split(/(?<=[؟?!.؛;،,\n])\s*/u).filter((c) => !/[؟?]\s*$/u.test(c) && !ASKS_QUESTION.test(normalizeText(c)));
+  return stated.join(" ").trim() || text;
+}
+
 /** A question about the plan («ليش هالمكان؟ وخلها ليلة السبت») changes it only when a change is asked for in so many words. */
 export function asksForChangeToo(text: string, prefs: InterpretedPrefs): boolean {
-  return hasPlanChange(prefs) && CHANGE_REQUEST.test(normalizeText(text));
+  if (!hasPlanChange(prefs)) return false;
+  if (CHANGE_REQUEST.test(normalizeText(text))) return true;
+  // Beside the question: a planning sentence, or how many are going.
+  const stated = statedPart(text);
+  return stated !== text && (PLAN_CHANGE_COMMAND.test(normalizeText(stated)) || extractGroupSize(stated) !== null);
 }
 
 /** An activity named as a rule topic does not by itself request an activity change. */

@@ -49,12 +49,23 @@ const URGENT_TEXT: Record<Exclude<Urgent, "number">, Record<Locale, string>> = {
   },
 };
 
-/** Fixed guidance for someone in trouble right now; it never waits for a search or a model. */
+/** "I'm not bleeding", «حنا مو تايهين»: a denial right before the words. */
+const DENIED = /(?:(?<!\p{L})(?:مو|مب|ماني|مانا|ماحنا|ماهو|محد|لا|ما|بدون|ما\s+(?:فيه|في|عندي|عندنا))|\b(?:not|never|no|without|nobody\s+is|no\s+one\s+is)|n't)\s+(?:(?:feeling|really|getting|actually|any|أحس|احس|حاس)\s+)?$/iu;
+/** Planning ahead or an old story, not something happening now. */
+const PREVENTING = /(?:كيف\s+(?:أتجنب|اتجنب|نتجنب|أحمي|احمي|نحمي|أمنع|امنع|نمنع)|(?:تجنب|الوقاية|نتفادى|أتفادى)|\b(?:avoid|prevent|protect\s+(?:us|me|against|from))\w*\b|\blast\s+(?:year|month|week|time|trip|winter)\b|\byears?\s+ago\b|(?:السنة|المرة|الطلعة|الشهر)\s+(?:الماضي[ةه]?|اللي\s+(?:فاتت|فات|راحت)))/iu;
+/** "What if someone gets bitten?": the same steps help, but nobody is told it is happening. */
+const WHAT_IF = /(?:(?<!\p{L})(?:لو|اذا|إذا|في\s+حال)(?!\p{L})|\b(?:if|in\s+case)\b)/iu;
+const IF_IT_HAPPENS: Record<Locale, string> = { ar: "إذا صار هالشي:", en: "If that happens:" };
+
+/** Fixed guidance for someone in trouble; it never waits for a search or a model. */
 export function urgentReply(text: string, locale: Locale): string | null {
   const t = plain(text);
-  const kind = URGENT.find(([, re]) => re.test(t))?.[0];
+  const happens = (re: RegExp) => [...t.matchAll(new RegExp(re.source, `${re.flags}g`))].some((m) => !DENIED.test(t.slice(0, m.index)));
+  const kind = URGENT.find(([, re]) => happens(re))?.[0];
   if (!kind) return null;
-  return kind === "number" ? CALL[locale] : URGENT_TEXT[kind][locale];
+  if (kind === "number") return CALL[locale];
+  if (PREVENTING.test(t)) return null;
+  return WHAT_IF.test(t) ? `${IF_IT_HAPPENS[locale]} ${URGENT_TEXT[kind][locale]}` : URGENT_TEXT[kind][locale];
 }
 
 /* ---------------------------------------------------------------- leave the plan alone */
@@ -83,7 +94,7 @@ export const KEPT: Record<Locale, string> = { ar: "تمام، خطتك مثل م
 
 const PLAN_NOUN = "(?:ال|لل)?(?:خط[ةه]|رحل[ةه]|طلع[ةه]|مشوار|كشت[ةه])";
 const EXPLAIN = new RegExp(`(?:اشرح|إشرح|شرح|فص{1,2}ل|تفصيل|تفاصيل|لخص|ملخص|علمني|قل\\s*لي).{0,30}${PLAN_NOUN}|\\b(?:explain|explanation|describe|summar\\w+|details?|walk\\s+me\\s+through|tell\\s+me\\s+(?:more\\s+)?about)\\b.{0,30}\\b(?:plan|trip|outing)\\b`, "iu");
-const DISTANCE = /(?:كم\s+(?:\p{L}+\s+)?(?:يبعد|تبعد|بعد|بعيد|المساف|مساف|كيلو|كم(?!\p{L}))|المساف[ةه]|(?<!\p{L})[وف]?(?:يبعد|تبعد)(?!\p{L})|\bhow\s+far\b(?!\s+(?:ahead|in\s+advance))|\bdistance\b|\bhow\s+many\s+(?:km|kilomet))/iu;
+const DISTANCE = /(?:كم\s+(?:\p{L}+\s+)?(?:يبعد|تبعد|بعد|بعيد|المساف|مساف|كيلو|كم(?!\p{L}))|المساف[ةه]|(?<!\p{L})[وف]?(?:يبعد|تبعد)(?!\p{L})|\bhow\s+far\b(?!\s+(?:ahead|in\s+advance))|\bdistance\b|\bhow\s+many\s+(?:km|kilomet)|(?:المشوار|الطريق|المكان)\s+(?:\p{L}+\s+)?\d+\s*(?:كم(?!\s*\/)|كيلو)|\b(?:drive|trip|road|place|it)\b.{0,15}\b\d+\s*(?:km\b(?!\s*\/)|kilomet))/iu;
 const DURATION = /(?:كم\s+(?:ياخذ|يأخذ|تاخذ|تأخذ|الطريق|المشوار|ساع[ةه])|كم\s+مد[ةه]\s+(?:الطريق|المشوار|السواق[ةه])|\bhow\s+long\b.{0,20}\b(?:drive|driving|trip|road|get\s+there|journey)\b|\bdrive\s+time\b|\bhow\s+many\s+hours\b)/iu;
 const LEAVE = /(?:(?:متى|أي\s+ساعة|اي\s+ساعة|كم\s+الساعة|الساعة\s+كم|وقت).{0,20}(?:نطلع|أطلع|اطلع|نمشي|أمشي|امشي|نتحرك|أتحرك|اتحرك|الطلعة|الطلعه|نوصل|أوصل|اوصل|نروح|أروح|اروح)|(?:أطلع|اطلع|نطلع|نمشي|نتحرك)\s+(?:بدري|مبكر)|\b(?:when|what\s+time|how\s+early)\b.{0,25}\b(?:leave|set\s+off|set\s+out|depart|head\s+out|get\s+going|start\s+driving|arrive|get\s+there)\b|\bleav(?:e|ing)\s+(?:so\s+|this\s+)?early\b)/iu;
 const PACK = /(?:(?:وش|ايش|إيش|ماذا|شنو|اللي).{0,20}(?:آخذ|اخذ|ناخذ|نأخذ|أجيب|اجيب|نجيب|أجهز|اجهز|نجهز|أحتاج|احتاج|نحتاج|أحط|احط)|\bwhat\s+(?:should|do|must|to|else)\b.{0,20}\b(?:bring|pack|take|prepare|need)\b|\bpacking\b|\bchecklist\b)/iu;

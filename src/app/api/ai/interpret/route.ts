@@ -2,13 +2,13 @@ import { extractJson, hasInternalKey, isGroundedByUnit, normaliseDigits, quantit
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig, LlamaError } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
-import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, settleNight } from "@/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, settleNight, statedPart } from "@/lib/interpretation";
 import { isRulesFollowUp, isRulesQuestion, isRulesTopic, UNAVAILABLE } from "@/lib/rag-answer";
 import { asksForChange, KEPT, otherCity, readQuestion, urgentReply, WEATHER, withoutRefusedChange } from "@/lib/question";
 import { planSummary, planText, type PlanSummary } from "@/lib/plan-answer";
 import { answerRulesQuestion, type RulesAnswer } from "@/lib/rules-assistant";
 import { answerFacts, scorePlan } from "@/lib/plan-facts";
-import { chatAnswerSchema, interpretRequestSchema, interpretedPrefsSchema } from "@/lib/schemas";
+import { chatAnswerSchema, interpretRequestSchema, interpretedPrefsSchema, type InterpretedPrefs } from "@/lib/schemas";
 import { WeatherError } from "@/lib/weather";
 import type { ScoreRow } from "@/lib/api-types";
 import { CITY_IDS } from "@/lib/types";
@@ -155,13 +155,14 @@ export async function POST(request: Request) {
     }
     // «ليش هالمكان؟ وخلها ليلة السبت»: answer it, and pass the change along as well.
     if (intent === "question" && !hasExplicitActivityChoice(message)) prefs.experience = null;
-    const change = intent === "question" && asksForChangeToo(message, prefs) ? { prefs, unsupported: guarded.unsupported } : {};
+    const changesToo = intent === "question" && asksForChangeToo(message, prefs);
+    const change = changesToo ? { prefs: statedPrefs(message, result.data, prefs, nights), unsupported: guarded.unsupported } : {};
     if (intent === "redirect") {
       const redirect = result.data.redirect!;
       return privateJson({ redirect: inLanguage(redirect, lang) ? redirect : REDIRECT[lang] });
     }
     if (intent === "question") {
-      if (planPart && !asked.other) return privateJson({ answer: planPart, ...change });
+      if (planPart && (changesToo || !asked.other)) return privateJson({ answer: planPart, ...change });
       // "Why this place" is answered from the app's own reasons (the same ones the plan card shows), not prose.
       if (context && (asked.whyPlace || (asked.bare === "why" && !previous))) return privateJson({ answer: null, why: true, ...change });
       const { facts, summary } = await getPlan();
@@ -176,6 +177,15 @@ export async function POST(request: Request) {
   } catch (err) {
     return fromException(err);
   }
+}
+
+/** The settings from the sentences that ask for the change, not from a day or a wish the question mentions. */
+function statedPrefs(text: string, model: InterpretedPrefs, whole: InterpretedPrefs, nights: string[]): InterpretedPrefs {
+  const stated = statedPart(text);
+  if (stated === text) return whole;
+  const prefs = applyInterpretationGuards(stated, model).prefs;
+  if (!hasExplicitActivityChoice(stated)) prefs.experience = null;
+  return { ...prefs, summary: null, date: settleNight(stated, prefs.date, nights) };
 }
 
 /** The plan on screen, recomputed on the server; the browser's numbers are never trusted. */
@@ -288,7 +298,8 @@ ${JSON.stringify(facts)}`;
   const result = chatAnswerSchema.safeParse(raw);
   if (!result.success) return null;
   const out = result.data.answer;
-  // A number must be in the facts (or the user's own message) as the same kind of measurement.
-  if (hasInternalKey(out) || !inLanguage(out, locale) || !isGroundedByUnit(out, quantitiesIn(facts, text))) return null;
+  // A number must be in the facts as the same kind of measurement. The visitor's own numbers don't
+  // count, or "it's 999 km, right?" could be confirmed.
+  if (hasInternalKey(out) || !inLanguage(out, locale) || !isGroundedByUnit(out, quantitiesIn(facts))) return null;
   return out;
 }

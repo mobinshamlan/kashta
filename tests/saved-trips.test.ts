@@ -3,12 +3,18 @@ import { test } from "node:test";
 import { parseTrips, withTrip, type SavedTrip } from "../src/lib/saved-trips";
 import { tripCalendar } from "../src/lib/trip-calendar";
 
-const trip = (night: string, slug = "saad-national-park"): SavedTrip => ({ slug, night, mode: "kashta", query: `place=${slug}&night=${night}`, items: ["permit"] });
+const trip = (night: string, slug = "saad-national-park"): SavedTrip => ({ slug, night, mode: "kashta", query: `mode=kashta&place=${slug}&night=${night}`, items: ["permit"] });
 
 test("saved trips: past nights and broken entries go, the soonest comes first", () => {
   const raw = JSON.stringify([trip("2026-12-31"), trip("2026-12-30"), trip("2026-12-28"), { slug: "nowhere", night: "2026-12-30" }, null]);
   assert.deepEqual(parseTrips(raw, "2026-12-29").map((t) => t.night), ["2026-12-30", "2026-12-31"]);
   for (const bad of [null, "", "{}", "not json"]) assert.deepEqual(parseTrips(bad, "2026-12-29"), []);
+});
+
+test("a date that doesn't exist, or a link that opens another plan, is dropped", () => {
+  const good = trip("2026-12-30");
+  const bad = [trip("2026-99-99"), trip("2027-02-30"), { ...good, mode: "stars" }, { ...good, query: "mode=kashta&place=saad-national-park&night=2026-12-31" }, { ...good, query: "" }];
+  assert.deepEqual(parseTrips(JSON.stringify([...bad, good]), "2026-12-29"), [good]);
 });
 
 test("saving the same place and night again updates it instead of adding a second", () => {

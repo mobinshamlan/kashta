@@ -137,3 +137,15 @@ test("«متأكد؟» and \"are you sure?\" are about the answer before them", 
     assert.equal(asked.other, false, text);
   }
 });
+
+test("a denied, prevented or past emergency is not one, and a what-if says so", () => {
+  for (const text of ["I'm not bleeding; what should I pack for the trip?", "حنا مو تايهين، بس كيف نرجع للطريق؟", "How do we avoid snake bites?", "كيف نتجنب لدغة عقرب؟", "A scorpion stung me last year, where is safer?", "ما فيه نزيف الحمد لله"]) assert.equal(urgentReply(text, "en"), null, text);
+  assert.match(urgentReply("What should we do if someone gets bitten by a snake?", "en")!, /^If that happens:.*997/);
+  assert.match(urgentReply("وش نسوي لو لدغت أحد عقرب؟", "ar")!, /^إذا صار هالشي:.*997/);
+  for (const text of ["He is not breathing", "My friend is bleeding and we have no signal", "No signal and we are lost", "ما يتنفس", "مو عارف وش أسوي، ضعنا", "I'm not sure what's wrong but I feel dizzy"]) assert.match(urgentReply(text, "en")!, /^(?!If that).*99[78]/, text);
+});
+
+test("a distance the visitor suggests is answered with the plan's own", () => {
+  for (const text of ["The drive is 999 km, is that right?", "المشوار 999 كم صح؟"]) assert.deepEqual(readQuestion(text).topics, ["distance"], text);
+  assert.ok(!isGroundedByUnit("Yes, the drive is 999 km.", quantitiesIn({ estimatedDriveFromStart: { roadKm: 179 } })));
+});

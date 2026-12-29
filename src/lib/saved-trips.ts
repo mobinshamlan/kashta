@@ -24,6 +24,16 @@ const MAX_TRIPS = 6;
 /** Shared with the place page's checklist, so a tick made in one place shows in the other. */
 export const checklistKey = (slug: string, night: string) => `kashta:checklist:${slug}:${night}`;
 
+const isDate = (s: string) => {
+  const d = new Date(`${s}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
+/** The plan link opens what the card says: the same place, night and activity. */
+const matchesLink = (t: Pick<SavedTrip, "slug" | "night" | "mode" | "query">) => {
+  const q = new URLSearchParams(t.query);
+  return q.get("place") === t.slug && q.get("night") === t.night && q.get("mode") === t.mode;
+};
+
 /** Valid trips whose night hasn't passed, soonest first. Anything unreadable is dropped. */
 export function parseTrips(raw: string | null, today = riyadhToday()): SavedTrip[] {
   try {
@@ -33,8 +43,9 @@ export function parseTrips(raw: string | null, today = riyadhToday()): SavedTrip
       .filter((x): x is SavedTrip => {
         const t = x as Partial<SavedTrip> | null;
         return !!t && typeof t.slug === "string" && !!getDestination(t.slug)
-          && typeof t.night === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.night) && t.night >= today
+          && typeof t.night === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.night) && isDate(t.night) && t.night >= today
           && (t.mode === "kashta" || t.mode === "stars") && typeof t.query === "string"
+          && matchesLink(t as SavedTrip)
           && Array.isArray(t.items) && t.items.every((i) => typeof i === "string");
       })
       .sort((a, b) => a.night.localeCompare(b.night));

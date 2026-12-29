@@ -32,9 +32,16 @@ export async function answerRulesQuestion(question: string, locale: Locale, prev
   if (!ragConfigured()) return unavailable;
   let chunks;
   try {
-    chunks = await retrieve(searchText, MAX_EXCERPTS);
+    chunks = await retrieve(searchText, MAX_EXCERPTS).catch((err: unknown) => {
+      // A dropped connection usually works the second time; a timeout or a spent limit won't.
+      if (err instanceof RagError && err.code === "ai_failed") return retrieve(searchText, MAX_EXCERPTS);
+      throw err;
+    });
   } catch (err) {
-    if (err instanceof RagError) return unavailable;
+    if (err instanceof RagError) {
+      console.error(`rules search unavailable: ${err.code}`);
+      return unavailable;
+    }
     throw err;
   }
   const retrieved = chunks.map((c) => ({ id: c.id, similarity: Math.round(c.similarity * 1000) / 1000 }));

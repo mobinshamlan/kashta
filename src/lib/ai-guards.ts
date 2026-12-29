@@ -99,8 +99,8 @@ function readNumbers(text: string): { value: number; unit: Unit | null }[] {
 const timesIn = (text: string) =>
   [...normaliseDigits(text.replace(INVISIBLE, "")).matchAll(/(\d{1,2}):(\d{2})/g)].map((m) => (Number(m[1]) % 12) * 60 + Number(m[2]));
 
-/** Sorts every number in the facts (and in extra text such as the visitor's message) by its unit. */
-export function quantitiesIn(facts: unknown, ...texts: string[]): Quantities {
+/** Sorts every number in the facts by its unit. */
+export function quantitiesIn(facts: unknown): Quantities {
   const out: Quantities = { byUnit: {}, plain: [], times: [] };
   const add = (unit: Unit | null, value: number) => {
     if (unit) (out.byUnit[unit] ??= []).push(value);
@@ -119,7 +119,6 @@ export function quantitiesIn(facts: unknown, ...texts: string[]): Quantities {
     else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => walk(v, k, drive || /drive/i.test(k)));
   };
   walk(facts, "", false);
-  texts.forEach(addText);
   return out;
 }
 
