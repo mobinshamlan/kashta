@@ -26,6 +26,7 @@ import { NightScene } from "./night-scene";
 import { PlanRail, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
+import { SavedTrips } from "./saved-trips";
 import { TripChat } from "./trip-chat";
 import { ErrorState, Skeleton } from "./ui";
 
@@ -238,6 +239,17 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const startPlan = () => {
     setReached(1);
     goTo(1);
+  };
+  /** A saved trip opens as its own link would, in place: the plan, with a fresh forecast. */
+  const openTrip = (query: string) => {
+    window.history.pushState(null, "", `/?${query}`);
+    const saved = loadPrefs();
+    const { view: to, tuned } = readUrl(saved.groupSize, saved);
+    const m = new URLSearchParams(query).get("mode") === "stars" ? "stars" : "kashta";
+    setMode(m);
+    if (to > 0) setReached(to as Step);
+    setFocusTick((n) => n + 1);
+    void load(m, tuned);
   };
   /** Back to the landing; the choices stay, the steps start again next time. */
   const toLanding = () => {
@@ -479,6 +491,7 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
                         {t.seeWeek}
                       </button>
                     </div>
+                    <SavedTrips onOpen={openTrip} />
                   </div>
                 </section>
 

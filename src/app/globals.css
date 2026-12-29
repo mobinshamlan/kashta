@@ -1864,6 +1864,8 @@
   @media (min-width: 640px) { .home-journey { --rail-h: 3.85rem; } }
   @media (min-width: 1024px) { .home-journey { --head-h: 4.5rem; } }
   .home-journey > .plan-rail--night { position: sticky; top: var(--head-h); z-index: 25; }
+  /* At the page's end the open chat scrolls up with it: under the steps bar, not over it. */
+  @media (min-width: 1200px) { .home-journey > .plan-rail--night { z-index: 31; } }
   .home-journey #night { scroll-margin-top: calc(var(--head-h) + var(--rail-h)); }
   .home-journey section[id]:not(#night), .home-journey [id="week"] { scroll-margin-top: calc(var(--head-h) + var(--rail-h) + 0.75rem); }
   @media (min-width: 1200px) {
@@ -2050,6 +2052,22 @@
   :lang(en) .lead-sub { max-width: 38rem; line-height: 1.5; margin-top: clamp(1rem, 2vw, 1.75rem); }
   .lead-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); animation: lead-in 700ms 180ms var(--ease-out-soft) both; }
   .lead-act .btn-main { min-height: 3.5rem; padding-inline: 1.875rem; font-size: 1.0625rem; }
+  /* Saved trips: a quiet way back in, under the one main action. */
+  .saved-trips { width: min(100%, 26rem); margin-top: 1.75rem; text-align: start; }
+  .saved-trips-title { margin: 0 0 0.5rem; font-size: var(--text-small); font-weight: 500; color: var(--color-star-2); }
+  .saved-trips ul { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .saved-trip { display: flex; align-items: center; border-radius: 16px; background: rgb(11 16 32 / 78%); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .saved-trip-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-radius: 16px; color: var(--color-star); }
+  .saved-trip-open svg { flex: none; color: var(--accent); }
+  .saved-trip-name { display: block; font-weight: 500; line-height: 1.5; }
+  .saved-trip-meta { display: block; font-size: 0.8125rem; line-height: 1.6; color: var(--color-star-2); }
+  .saved-trip-remove { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-star-3); }
+  .saved-trip-remove:hover { color: var(--color-star); }
+  /* Ways to keep the plan: four equal buttons, two by two. */
+  .plan-keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; max-width: 30rem; }
+  .plan-keep > * { justify-content: center; min-height: 3rem; padding-inline: 0.5rem; white-space: nowrap; }
+  .plan-saved { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; color: var(--color-good); }
+
   @keyframes lead-in { from { opacity: 0; transform: translateY(10px); } }
 
   .lead-steps { background: var(--color-sand); padding-block: clamp(4rem, 9vw, 8rem); }
