@@ -72,6 +72,12 @@ const CITY_NAMES: [CityId, RegExp][] = [
 ];
 const FROM_PHRASE = /(?:من|طالع(?:ين)?\s+من|ساكن(?:ين)?\s+(?:في|ب)|في|from|in|based in|leaving)\s*$/iu;
 
+/** Every start city the text names, wherever it appears. */
+export function namedCities(text: string): CityId[] {
+  const normalized = normalizeText(text);
+  return [...new Set(CITY_NAMES.filter(([, re]) => re.test(normalized)).map(([id]) => id))];
+}
+
 /** The start city, only when the text says where they set out from ("من جدة", "from Dammam"). */
 export function extractCity(text: string): CityId | null {
   const normalized = normalizeText(text);
@@ -86,7 +92,7 @@ export function extractCity(text: string): CityId | null {
   return best?.id ?? null;
 }
 
-function normalizeText(value: string) {
+export function normalizeText(value: string) {
   return value.normalize("NFKC").replace(/[\u064B-\u065F\u0670]/gu, "").replace(/\s+/gu, " ").trim();
 }
 
@@ -196,7 +202,7 @@ export function applyInterpretationGuards(
 }
 
 // "Why", "what does … mean", "what should I bring", "how far": the user is asking, not changing the plan.
-const ASKS_QUESTION = /(?:هل|متى|ليش|ليه|لماذا|لمَ|وش\s+يعني|ايش\s+يعني|إيش\s+يعني|يعني\s+(?:وش|ايش|إيش)|وش\s+معنى|ما\s+معنى|معنى|(?:وش|ايش|إيش)\s+(?:أحتاج|احتاج|نحتاج|آخذ|اخذ|ناخذ|أجيب|اجيب|أحط|احط|أجهز|اجهز|نجهز)|كم\s+(?:يبعد|تبعد|المسافة|المشوار|ساعة)|(?:هل\s+)?(?:ينطبق|تنطبق|يسري|تسري)|متأكد(?:ة|ين)?|متاكد|متاكدة|صح\s*[؟?]|(?:طيب\s*)?(?:و)?(?:الثاني|الثانية|الثانيه|الثالث|الثالثة|المرة\s+(?:الثانية|الثانيه))\s*[؟?]|(?:و)?المرة\s+الثانية\s*[؟?]|اشرح|\bwhy\b|\bwhen\b|\bwhat\s+(?:does|do|is|are|'s)\b|\bwhat's\b|\bhow\s+(?:far|long|cold|windy|much)\b|\bdo\s+(?:i|we)\s+need\b|\bwhat\s+should\s+(?:i|we)\s+(?:bring|pack|take)\b|\b(?:and\s+)?if\s+(?:i|we)\s+(?:want|need)\s+(?:more|longer)\b|\bare\s+you\s+sure\b|\bis\s+that\s+right\b|\breally\s*[?]?|\b(?:and\s+)?(?:the\s+)?(?:first|second|third|next)\s+time\s*[?]?|\bexplain\b)/iu;
+const ASKS_QUESTION = /(?:هل|متى|كيف|ليش|ليه|لماذا|لمَ|وش\s+يعني|ايش\s+يعني|إيش\s+يعني|يعني\s+(?:وش|ايش|إيش)|وش\s+معنى|ما\s+معنى|معنى|(?:وش|ايش|إيش)\s+(?:أحتاج|احتاج|نحتاج|آخذ|اخذ|ناخذ|أجيب|اجيب|أحط|احط|أجهز|اجهز|نجهز)|كم\s+(?:يبعد|تبعد|المسافة|المشوار|ساعة)|(?:هل\s+)?(?:ينطبق|تنطبق|يسري|تسري)|متأكد(?:ة|ين)?|متاكد|متاكدة|صح\s*[؟?]|(?:طيب\s*)?(?:و)?(?:الثاني|الثانية|الثانيه|الثالث|الثالثة|المرة\s+(?:الثانية|الثانيه))\s*[؟?]|(?:و)?المرة\s+الثانية\s*[؟?]|اشرح|\bwhy\b|\bwhen\b|\bhow\s+(?:do|can|should|does|is)\b|\bwhat\s+(?:does|do|is|are|'s)\b|\bwhat's\b|\bhow\s+(?:far|long|cold|windy|much)\b|\bdo\s+(?:i|we)\s+need\b|\bwhat\s+should\s+(?:i|we)\s+(?:bring|pack|take)\b|\b(?:and\s+)?if\s+(?:i|we)\s+(?:want|need)\s+(?:more|longer)\b|\bare\s+you\s+sure\b|\bis\s+that\s+right\b|\breally\s*[?]?|\b(?:and\s+)?(?:the\s+)?(?:first|second|third|next)\s+time\s*[?]?|\bexplain\b)/iu;
 const SECOND_TIME_QUESTION = /\b(?:and\s+(?:for\s+)?|what\s+about\s+)?(?:the\s+)?(?:first|second|third|next|2nd|3rd)\s+time\b/iu;
 const RULES_EXTENSION_QUESTION = /(?:و)?(?:اذا|إذا|لو)\s+(?:ابي|أبي|ابغى|أبغى|نبي|نبغى)\s+(?:اكثر|أكثر|اطول|أطول|مدة)/iu;
 const RULES_QUESTION = /(?:كم\s+(?:غرام|مدة|مده|أقصى|اقصى|مخالفة|مخالفه)|(?:غرامة|غرامه|مخالفة|مخالفه).{0,24}[؟?]|(?:هل|ينفع|أقدر|اقدر|مسموح|يجوز|يحق)\s*.{0,60}(?:تصريح|ترخيص|غرام|مخالفة|حطب|نار|وادي|مخيم|تخييم)|\b(?:can\s+(?:i|we)|am\s+i\s+allowed\s+to|is\s+it\s+legal\s+to)\b.{0,100}\b(?:rent|camp|permit|licen[cs]e|fine|firewood|fire|camping)\b)/iu;
@@ -204,6 +210,8 @@ const RULE_APPLICABILITY_QUESTION = /(?:هل\s+.*(?:ينطبق|تنطبق|يسر
 /** "Make it …", «خلها …»: words that only ever ask for a change. */
 const CHANGE_REQUEST = /(?:\b(?:let's|lets|make\s+it|(?:set|switch|change|move)\s+(?:it|the\s+(?:plan|date|night|trip)))\b|(?<!\p{L})[وف]?(?:خلنا|خلينا|خلها|خليها|خله|خليه|حطها|حطه|غيرها|غيره|بدلها|اختار|(?:حط|غير|بدل)\s+(?:الموعد|الليلة|الخطة|الطلعة|اليوم|التاريخ))(?!\p{L}))/iu;
 const PLAN_CHANGE_COMMAND = /(?:\b(?:let's|lets|set|change|switch|move|choose|pick|go\s+with|we\s+should|we(?:'re|\s+are)\s+going|we(?:'ll|\s+will)\s+go|plan\s+for)\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا)\s+(?:نطلع|نروح|نكشت|نخيم|نرصد|ليلة|الليلة|الخطة|الطلعة|الموعد|الجمع[ةه]|الخميس|السبت|ال[أا]حد|ال[أإا]ثنين|الثلاثا|ال[أا]ربعا))/iu;
+/** Words that ask for a change to the plan. */
+export const CHANGE_WORDS = [CHANGE_REQUEST, PLAN_CHANGE_COMMAND];
 const EXPLICIT_ACTIVITY_CHOICE = /(?:\b(?:let's|lets|we\s+should|i\s+want\s+to|we\s+want\s+to|we(?:'re|\s+are)\s+going\s+to|plan\s+to\s+go)\s+(?:go\s+|do\s+)?(?:camp(?:ing)?|stargaz(?:e|ing))\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا|خلنا|خلينا)\s+(?:نكشت|نخيم|نتخيم|نرصد|نشوف\s+(?:ال)?نجوم|كشتة|كشته|تخييم|ليلة\s+(?:نجوم|رصد)))/iu;
 // Words that tie a message to KASHTA's plan, forecast, places or activities.
 const KASHTA_TOPIC = /(?:مكان|المكان|موقع|ليلة|الليلة|خطة|الخطة|تقييم|توقع|طقس|جو|غيم|غيوم|سحاب|هوا|هواء|رياح|حرارة|برد|مطر|غبار|قمر|نجوم|درب\s+التبانة|كشت|تخييم|تصريح|نباتي|مشوار|قيادة|أغراض|اغراض|قائمة|place|spot|site|night|plan|score|forecast|weather|cloud|wind|temperature|cold|rain|dust|moon|stars?|stargaz|milky\s+way|kashta|camp|permit|drive|checklist|pack|bring)/iu;
@@ -252,9 +260,22 @@ export function hasExplicitPlanChange(text: string, prefs: InterpretedPrefs): bo
   return true;
 }
 
+/**
+ * The sentences of a mixed message that state something rather than ask: "We should go Friday, six
+ * of us" in "Why this place? We should go Friday, six of us". The whole text when it has none.
+ */
+export function statedPart(text: string): string {
+  const stated = text.split(/(?<=[؟?!.؛;،,\n])\s*/u).filter((c) => !/[؟?]\s*$/u.test(c) && !ASKS_QUESTION.test(normalizeText(c)));
+  return stated.join(" ").trim() || text;
+}
+
 /** A question about the plan («ليش هالمكان؟ وخلها ليلة السبت») changes it only when a change is asked for in so many words. */
 export function asksForChangeToo(text: string, prefs: InterpretedPrefs): boolean {
-  return hasPlanChange(prefs) && CHANGE_REQUEST.test(normalizeText(text));
+  if (!hasPlanChange(prefs)) return false;
+  if (CHANGE_REQUEST.test(normalizeText(text))) return true;
+  // Beside the question: a planning sentence, or how many are going.
+  const stated = statedPart(text);
+  return stated !== text && (PLAN_CHANGE_COMMAND.test(normalizeText(stated)) || extractGroupSize(stated) !== null);
 }
 
 /** An activity named as a rule topic does not by itself request an activity change. */

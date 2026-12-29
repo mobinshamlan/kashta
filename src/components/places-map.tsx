@@ -316,14 +316,24 @@ export function PlacesMap({
           </g>
         )}
       </svg>
+      {/* One line: the colour scale. The rarer marks and the map's limits open on request. */}
       <figcaption className="pm-key small">
-        <span><i style={{ background: "var(--map-good)" }} />{dict.rating.excellent} / {dict.rating.good}</span>
-        <span><i style={{ background: "var(--map-fair)" }} />{dict.rating.fair}</span>
-        <span><i style={{ background: "var(--map-poor)" }} />{dict.rating.poor}</span>
-        <span><i className="pm-key-none" />{ar ? "بدون تقييم" : "No score"}</span>
-        <span><i className="pm-key-site" />{ar ? "مواقع أخرى" : "Other sites"}</span>
+        <span className="sr-only">{dict.map.legendScore}</span>
+        <span aria-hidden>
+          {dict.rating.excellent}
+          <span className="pm-scale-dots">
+            <i style={{ background: "var(--map-good)" }} />
+            <i style={{ background: "var(--map-fair)" }} />
+            <i style={{ background: "var(--map-poor)" }} />
+          </span>
+          {dict.rating.poor}
+        </span>
         <details className="pm-key-details">
           <summary>{dict.map.details}</summary>
+          <p className="pm-key-more">
+            <span><i className="pm-key-none" />{ar ? "بدون تقييم" : "No score"}</span>
+            <span><i className="pm-key-site" />{ar ? "مواقع أخرى" : "Other sites"}</span>
+          </p>
           <p>{note ?? dict.map.note}</p>
         </details>
       </figcaption>

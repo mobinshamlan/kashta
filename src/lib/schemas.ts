@@ -45,8 +45,9 @@ export const interpretRequestSchema = z.object({
   locale: z.enum(["ar", "en"]).default("ar"),
   /** The plan on screen, so a question about it can be answered from the app's own data. */
   context: z.object({ slug: z.string().min(1).max(80), date: dateString, prefs: planPrefsSchema }).nullish(),
-  /** The last camping-rules question and its answer, so a follow-up ("why only that?") stays on it. */
+  /** The last question and its answer, so a follow-up ("why only that?") stays on it. */
   previous: z.object({
+    kind: z.enum(["rules", "plan"]).default("rules"),
     question: z.string().trim().min(1).max(600),
     answer: z.string().trim().min(1).max(1500),
     status: z.enum(["answered", "not_covered", "unchecked"]).optional(),

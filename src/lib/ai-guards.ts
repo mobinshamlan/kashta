@@ -55,3 +55,81 @@ export function collectNumbers(value: unknown, out: number[] = []): number[] {
 export function hasInternalKey(text: string): boolean {
   return /\b[a-z]+[A-Z][A-Za-z0-9]*\b|\b[a-z]+_[a-z_]+\b/u.test(text);
 }
+
+export type Unit = "km" | "kmh" | "hours" | "driveHours" | "degrees" | "percent" | "dust" | "mm";
+/** What may be quoted, by what it measures: a wind gust of 22 km/h doesn't make "22 km away" true. */
+export interface Quantities {
+  byUnit: Partial<Record<Unit, number[]>>;
+  /** Numbers with no unit we know (counts, days of the month). */
+  plain: number[];
+  /** Clock times as minutes in a 12-hour day, so "15:45" and "3:45" match. */
+  times: number[];
+}
+
+const UNIT_AFTER: [Unit | "minutes", RegExp][] = [
+  ["kmh", /^\s*(?:كم\s*\/\s*(?:س|ساعة)|كيلو(?:متر)?\s*(?:في|ب|\/)\s*ال?ساعة|km\s*\/\s*h|kph|kmh)/iu],
+  ["km", /^\s*(?:كم(?!\p{L})|كيلو|km\b|kilomet)/iu],
+  ["mm", /^\s*(?:ملم|مم|mm\b|millimet)/iu],
+  ["hours", /^\s*(?:ساع|h\b|hrs?\b|hours?\b|-hour)/iu],
+  ["minutes", /^\s*(?:دقيق|دقائق|دقايق|min(?:ute)?s?\b)/iu],
+  ["degrees", /^\s*(?:°|درج|degree)/iu],
+  ["percent", /^\s*(?:%|٪|percent|ب?المئة|ب?المية|في المئة)/iu],
+  ["dust", /^\s*(?:[µμ]g|ug\b|ميكرو)/iu],
+];
+const UNIT_OF_KEY: [Unit, RegExp][] = [
+  ["kmh", /Kmh$|^gust$/],
+  ["km", /Km$/],
+  ["mm", /Mm$/],
+  ["hours", /[hH]ours?$|^free$|^dark$/],
+  ["degrees", /(?:TempC|LikeC)$|^evening$|^coldest$/],
+  ["percent", /Pct$|^chance$|^cloud$|^lit$/],
+  ["dust", /[uU]gm3$|^dust$/],
+];
+const ABOUT_DRIVE = /(?:مشوار|سيارة|السيار|قياد|سواق|توصل|يبعد|تبعد|طريق|\bdriv|\bcar\b|\broad\b|\btrip takes\b|\baway\b)/iu;
+const INVISIBLE = /[‎‏⁦-⁩]/gu;
+
+function readNumbers(text: string): { value: number; unit: Unit | null }[] {
+  const t = normaliseDigits(text.replace(INVISIBLE, "")).replace(/\d{1,2}:\d{2}/g, " ").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
+  return [...t.matchAll(/(?<![\d.])-?\d+(?:\.\d+)?/g)].map((m) => {
+    const unit = UNIT_AFTER.find(([, re]) => re.test(t.slice(m.index + m[0].length)))?.[0] ?? null;
+    return unit === "minutes" ? { value: Number(m[0]) / 60, unit: "hours" as const } : { value: Number(m[0]), unit };
+  });
+}
+
+const timesIn = (text: string) =>
+  [...normaliseDigits(text.replace(INVISIBLE, "")).matchAll(/(\d{1,2}):(\d{2})/g)].map((m) => (Number(m[1]) % 12) * 60 + Number(m[2]));
+
+/** Sorts every number in the facts by its unit. */
+export function quantitiesIn(facts: unknown): Quantities {
+  const out: Quantities = { byUnit: {}, plain: [], times: [] };
+  const add = (unit: Unit | null, value: number) => {
+    if (unit) (out.byUnit[unit] ??= []).push(value);
+    else out.plain.push(value);
+  };
+  const addText = (text: string) => {
+    out.times.push(...timesIn(text));
+    readNumbers(text).forEach((n) => add(n.unit, n.value));
+  };
+  const walk = (value: unknown, key: string, drive: boolean) => {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      const unit = UNIT_OF_KEY.find(([, re]) => re.test(key))?.[0] ?? null;
+      add(unit === "hours" && drive ? "driveHours" : unit, value);
+    } else if (typeof value === "string") addText(value);
+    else if (Array.isArray(value)) value.forEach((v) => walk(v, key, drive));
+    else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => walk(v, k, drive || /drive/i.test(k)));
+  };
+  walk(facts, "", false);
+  return out;
+}
+
+/** True when every number in `text` is in the facts as the same kind of measurement. Small bare counts (0–10) pass. */
+export function isGroundedByUnit(text: string, allowed: Quantities): boolean {
+  if (!timesIn(text).every((t) => allowed.times.includes(t))) return false;
+  return text.split(/(?<=[.!؟?])\s+|\n/u).every((sentence) =>
+    readNumbers(sentence).every(({ value, unit }) => {
+      if (!unit) return (Number.isInteger(value) && value >= 0 && value <= 10) || allowed.plain.some((a) => Math.abs(a - value) <= 0.01);
+      const pool = unit !== "hours" ? allowed.byUnit[unit] : ABOUT_DRIVE.test(sentence) ? allowed.byUnit.driveHours : [...(allowed.byUnit.hours ?? []), ...(allowed.byUnit.driveHours ?? [])];
+      return (pool ?? []).some((a) => Math.abs(a - value) <= 0.5);
+    }),
+  );
+}

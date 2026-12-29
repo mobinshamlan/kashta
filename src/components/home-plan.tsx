@@ -1,22 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { Car, Check, Clock, ExternalLink, Flame, Link2, Minus, Plus, RotateCcw, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, CalendarPlus, Car, Check, Clock, ExternalLink, Flame, Link2, Minus, Plus, RotateCcw, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { buildChecklist } from "@/lib/checklist";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
+import { leaveBy } from "@/lib/plan-answer";
+import { checklistKey, removeTrip, saveTrip, type SavedTrip } from "@/lib/saved-trips";
 import { rating } from "@/lib/score";
 import type { CityId, Experience, LatLon } from "@/lib/types";
 import { useI18n } from "./locale-provider";
+import { useSavedTrips } from "./saved-trips";
 import { RATING_COLOR } from "./ui";
 
-/** Same key as the place page's checklist, so ticks made here are still ticked there. */
-const checklistKey = (slug: string, date: string) => `kashta:checklist:${slug}:${date}`;
-
 /**
- * The finished plan: what, when, where, why, how far and the permit, then a short list to tick.
+ * The finished plan: what, when, where, why, how far and the permit; ways to keep it (save on this
+ * device, calendar, link); then a short list to tick.
  * Everything else (full checklist, hourly forecast, sources) is on the place page.
  */
 export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver, onChangePlace, onExplain, carry = "", city = "riyadh", origin = null }: {
@@ -53,17 +54,10 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
   const ModeIcon = mode === "kashta" ? Flame : Sparkles;
   const placeHref = `/destinations/${row.slug}?night=${row.date}&exp=${mode}${carry ? `&${carry}` : ""}`;
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [saveFailed, setSaveFailed] = useState(false);
   const [share, setShare] = useState<"idle" | "copied" | "failed">("idle");
 
-  // Leave-by: sunset minus the same rounded drive estimate the card shows, down to a quarter hour.
-  const leaveBy = (() => {
-    if (!m?.sunset) return null;
-    const [h, min] = m.sunset.split(":").map(Number);
-    const total = h * 60 + min - Math.max(0.5, Math.round(drive.hours * 2) / 2) * 60;
-    if (!Number.isFinite(total) || total < 0) return null;
-    const q = Math.floor(total / 15) * 15;
-    return `${String(Math.floor(q / 60)).padStart(2, "0")}:${String(q % 60).padStart(2, "0")}`;
-  })();
+  const leave = leaveBy(m?.sunset, drive.hours);
 
   useEffect(() => {
     try {
@@ -75,6 +69,22 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
       /* storage unavailable: ticks last for this visit */
     }
   }, [row.slug, row.date]);
+
+  // The plan as an address: activity, night, place, group and tuned preferences, at step 4. City and
+  // group are always spelled out, so the reader's own saved preferences can't swap in others.
+  const plan = new URLSearchParams(carry);
+  for (const [k, v] of Object.entries({ mode, night: row.date, place: row.slug, step: "4", city, group: String(groupSize) })) plan.set(k, v);
+  const query = plan.toString();
+  const calendarHref = `/api/calendar?${query}${leave ? `&leave=${leave}` : ""}&lang=${locale}`;
+
+  const saved = useSavedTrips().find((s) => s.slug === row.slug && s.night === row.date);
+  const trip: SavedTrip = { slug: row.slug, night: row.date, mode, query, items: checkRows.map((i) => i.id) };
+  const tripKey = JSON.stringify(trip);
+  // A saved trip follows later changes to it (the group size, or a list the new forecast changed).
+  const stale = !!saved && (saved.query !== query || saved.mode !== mode || saved.items.join() !== trip.items.join());
+  useEffect(() => {
+    if (stale) saveTrip(JSON.parse(tripKey) as SavedTrip);
+  }, [stale, tripKey]);
 
   const toggle = (id: string) =>
     setTicked((prev) => {
@@ -90,19 +100,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
     });
 
   const copy = async () => {
-    // The page the sender sees: its address pins the plan (mode, night, place, group, tuned
-    // preferences) at step 4. Older /plan share links still work.
-    const url = new URL(window.location.href);
-    url.searchParams.set("mode", mode);
-    url.searchParams.set("night", row.date);
-    url.searchParams.set("place", row.slug);
-    url.searchParams.set("step", "4");
-    // Always spell out city and group, even at their defaults, so the recipient's own saved
-    // preferences can't swap in a different start city or group size.
-    url.searchParams.set("city", city);
-    url.searchParams.set("group", String(groupSize));
-    url.hash = "plan";
-    const link = url.href;
+    const link = new URL(`/?${query}#plan`, window.location.origin).href;
     try {
       if (!navigator.clipboard?.writeText) throw new Error("unavailable");
       await navigator.clipboard.writeText(link);
@@ -116,7 +114,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
     <div className="plan-done plan-step-in grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
       <div className="min-w-0">
         <article className="rec-card on-night plan-result" data-mode={mode} aria-labelledby="plan-place">
-          <p className="plan-result-state small"><Check aria-hidden size={15} />{t.journeyEnd}<span className="rec-kicker">{ModeIcon && <ModeIcon aria-hidden size={15} />}{dict.experience[mode]} · {formatNight(row.date, locale)}</span></p>
+          <p className="rec-kicker small"><ModeIcon aria-hidden size={15} />{dict.experience[mode]} · {formatNight(row.date, locale)}</p>
           <div className="mt-2 flex items-start justify-between gap-4">
             <h3 id="plan-place" className="rec-place">{d.name[locale]}</h3>
             <span className="rec-rating" style={{ ["--rating" as string]: RATING_COLOR[rt] }}>{dict.rating[rt]}</span>
@@ -132,12 +130,18 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
             </li>
           </ul>
         </article>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-accent" onClick={copy}><Link2 aria-hidden size={17} />{dict.plan.shareLink}</button>
+        <div className="plan-keep mt-4">
+          {saved ? (
+            <span className="plan-saved"><BookmarkCheck aria-hidden size={18} />{t.trips.saved}</span>
+          ) : (
+            <button type="button" className="btn btn-accent" onClick={() => setSaveFailed(!saveTrip(trip))}><BookmarkPlus aria-hidden size={18} />{t.trips.save}</button>
+          )}
+          <a className="btn-quiet plan-explain" href={calendarHref} download="kashta.ics"><CalendarPlus aria-hidden size={16} />{t.trips.calendar}</a>
+          <button type="button" className="btn-quiet plan-explain" onClick={copy}><Link2 aria-hidden size={16} />{dict.plan.shareLink}</button>
           <button type="button" className="btn-quiet plan-explain" onClick={onExplain}><Sparkles aria-hidden size={16} />{dict.home.chat.explain}</button>
         </div>
         <p role="status" className="small mt-2 min-h-5 text-ink-2">
-          {share === "copied" ? dict.plan.shareCopied : share === "failed" ? dict.plan.shareCopyFailed : ""}
+          {share === "copied" ? dict.plan.shareCopied : share === "failed" ? dict.plan.shareCopyFailed : saved ? t.trips.savedNote : saveFailed ? t.trips.saveFailed : ""}
         </p>
         <div className="flex flex-wrap gap-x-5">
           {onChangePlace && <button type="button" className="link small inline-flex min-h-11 items-center" onClick={onChangePlace}>{t.changePlace}</button>}
@@ -145,6 +149,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
           <button type="button" className="link small inline-flex min-h-11 items-center gap-1.5" onClick={onStartOver}>
             <RotateCcw aria-hidden size={15} />{t.startOver}
           </button>
+          {saved && <button type="button" className="link small inline-flex min-h-11 items-center" onClick={() => removeTrip(row.slug, row.date)}>{t.trips.remove}</button>}
         </div>
       </div>
 
@@ -160,10 +165,10 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
               <button type="button" aria-label={ar ? "زد شخص" : "One more person"} disabled={groupSize >= 40} onClick={() => onGroupSize(groupSize + 1)}><Plus aria-hidden size={16} /></button>
             </div>
           </div>
-          {leaveBy && (
+          {leave && (
             <p className="before-go-time mt-3">
               <Clock aria-hidden size={18} className="shrink-0" />
-              <span>{t.leaveBy} <bdi dir="ltr" className="num font-semibold">{leaveBy}</bdi><span className="small block before-go-note">{t.leaveByNote}</span></span>
+              <span>{t.leaveBy} <bdi dir="ltr" className="num font-semibold">{leave}</bdi><span className="small block before-go-note">{t.leaveByNote}</span></span>
             </p>
           )}
           <ul className="before-go-list mt-3">

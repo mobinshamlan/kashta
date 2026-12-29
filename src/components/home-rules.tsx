@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ExternalLink, MessageCircle, RotateCcw } from "lucide-react";
+import { ExternalLink, MessageCircle, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { sourceLink, type SourceRef } from "@/lib/rag-answer";
@@ -22,7 +22,8 @@ type Answer =
  * Three ready camping-rules questions in one sideways row. A tap sends the question through the
  * trip chat's own path (/api/ai/interpret: official documents, checked citations), with no plan
  * context, and shows the real answer with its sources and the "not official advice" note.
- * Answers are kept for the visit, so asking again costs nothing.
+ * The answer's box appears with the first question. Answers are kept for the visit, so asking
+ * again costs nothing.
  */
 export function HomeRules({ onAskMore }: { onAskMore: () => void }) {
   const { locale, dict } = useI18n();
@@ -58,9 +59,11 @@ export function HomeRules({ onAskMore }: { onAskMore: () => void }) {
     <section id="rules" className="rules frame" aria-labelledby="rules-title">
       <div className="rules-grid">
         <div className="min-w-0">
-          <p className="eyebrow"><BookOpen aria-hidden size={15} />{t.eyebrow}</p>
           <h2 id="rules-title" className="sec-title">{t.title}</h2>
           <p className="sec-sub">{t.sub}</p>
+        </div>
+
+        <div className="min-w-0">
           <div className="chips" role="group" aria-label={t.label}>
             {t.questions.map((q, i) => (
               <button
@@ -75,59 +78,59 @@ export function HomeRules({ onAskMore }: { onAskMore: () => void }) {
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="rules-answer" aria-live="polite" aria-busy={busy}>
-          {offline ? (
-            <p className="rules-empty">{dict.errors.ai_not_configured}</p>
-          ) : picked === null || !current ? (
-            <p className="rules-empty">{t.empty}</p>
-          ) : (
-            <div className="rules-body" key={`${key}-${current.s}`}>
-              <p className="rules-q">{t.questions[picked]}</p>
-              {current.s === "loading" && (
-                <div className="rules-loading">
-                  <p className="small">{t.loading}</p>
-                  <span className="rules-line" />
-                  <span className="rules-line rules-line--short" />
-                </div>
-              )}
-              {current.s === "error" && (
-                <div role="alert" className="rules-error" data-code={current.code}>
-                  <p>{dict.errors[current.code] ?? dict.errors.internal}</p>
-                  {current.code !== "ai_busy" && current.code !== "ai_not_configured" && (
-                    <button type="button" className="quiet-link" onClick={() => ask(picked, true)}>
-                      <RotateCcw aria-hidden size={15} />{dict.common.retry}
-                    </button>
-                  )}
-                </div>
-              )}
-              {current.s === "ok" && (
-                <>
-                  <p className="rules-lead" dir="auto">{current.text ?? t.fallback}</p>
-                  {current.sources.length > 0 && (
-                    <div className="rules-src">
-                      <p className="rules-src-label">{dict.home.chat.sources}</p>
-                      <ul>
-                        {current.sources.map((s) => (
-                          <li key={`${s.url}|${s.page}`}>
-                            <a href={sourceLink(s.url, s.page)} target="_blank" rel="noopener" dir="auto">
-                              <ExternalLink aria-hidden size={13} />
-                              <span>{s.title}{s.page ? ` · ${dict.home.chat.page(s.page)}` : ""}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+          <div aria-live="polite" aria-busy={busy}>
+            {offline ? (
+              <div className="rules-answer"><p className="rules-empty">{dict.errors.ai_not_configured}</p></div>
+            ) : picked !== null && current ? (
+              <div className="rules-answer">
+                <div className="rules-body" key={`${key}-${current.s}`}>
+                  <p className="rules-q">{t.questions[picked]}</p>
+                  {current.s === "loading" && (
+                    <div className="rules-loading">
+                      <p className="small">{t.loading}</p>
+                      <span className="rules-line" />
+                      <span className="rules-line rules-line--short" />
                     </div>
                   )}
-                  <p className="rules-note">{dict.home.chat.rulesNote}</p>
-                </>
-              )}
-            </div>
-          )}
-          <button type="button" className="quiet-link rules-more" onClick={onAskMore}>
-            <MessageCircle aria-hidden size={15} />{t.askOwn}
-          </button>
+                  {current.s === "error" && (
+                    <div role="alert" className="rules-error" data-code={current.code}>
+                      <p>{dict.errors[current.code] ?? dict.errors.internal}</p>
+                      {current.code !== "ai_busy" && current.code !== "ai_not_configured" && (
+                        <button type="button" className="quiet-link" onClick={() => ask(picked, true)}>
+                          <RotateCcw aria-hidden size={15} />{dict.common.retry}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {current.s === "ok" && (
+                    <>
+                      <p className="rules-lead" dir="auto">{current.text ?? t.fallback}</p>
+                      {current.sources.length > 0 && (
+                        <div className="rules-src">
+                          <p className="rules-src-label">{dict.home.chat.sources}</p>
+                          <ul>
+                            {current.sources.map((s) => (
+                              <li key={`${s.url}|${s.page}`}>
+                                <a href={sourceLink(s.url, s.page)} target="_blank" rel="noopener" dir="auto">
+                                  <ExternalLink aria-hidden size={13} />
+                                  <span>{s.title}{s.page ? ` · ${dict.home.chat.page(s.page)}` : ""}</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <p className="rules-note">{dict.home.chat.rulesNote}</p>
+                    </>
+                  )}
+                </div>
+                <button type="button" className="quiet-link rules-more" onClick={onAskMore}>
+                  <MessageCircle aria-hidden size={15} />{t.askOwn}
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

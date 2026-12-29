@@ -1,27 +1,37 @@
-export interface PreviousRulesExchange {
+export interface PreviousExchange {
+  /** What was answered: a camping rule, or something about the plan on screen. */
+  kind: "rules" | "plan";
   question: string;
   answer: string;
-  status: "answered" | "not_covered" | "unchecked";
+  status?: "answered" | "not_covered" | "unchecked";
 }
 
-/** Keep checked and non-covered rules replies available to the next follow-up. */
-export function nextRulesExchange(
-  current: PreviousRulesExchange | null,
+/**
+ * The exchange sent along with the next message, so "why?" or "are you sure?" has something to be
+ * about. `shown` is what the page wrote itself when the reply carried no text.
+ */
+export function nextExchange(
+  current: PreviousExchange | null,
   question: string,
   response: {
     answer?: string | null;
-    why?: boolean;
     redirect?: string;
-    rules?: { status?: "answered" | "not_covered" | "unchecked"; followUp?: boolean };
+    urgent?: boolean;
+    /** The reply was about the exchange before it ("why?"), so its question stays the subject. */
+    followUp?: boolean;
+    rules?: { status?: "answered" | "not_covered" | "unchecked" | "unavailable"; followUp?: boolean };
   },
-): PreviousRulesExchange | null {
-  if (!response.rules || !response.answer) return null;
-  const previousQuestion = response.rules.followUp && current
-    ? `${current.question} / ${question}`.slice(0, 600)
-    : question;
+  shown?: string,
+): PreviousExchange | null {
+  const answer = (response.answer || shown || "").slice(0, 1500);
+  if (!answer || response.redirect || response.urgent) return null;
+  if (!response.rules) return { kind: "plan", question: response.followUp && current?.kind === "plan" ? current.question : question.slice(0, 600), answer };
+  // Nothing was found out about the rule, so there is nothing to follow up on.
+  if (response.rules.status === "unavailable") return null;
   return {
-    question: previousQuestion,
-    answer: response.answer.slice(0, 1500),
+    kind: "rules",
+    question: response.rules.followUp && current?.kind === "rules" ? `${current.question} / ${question}`.slice(0, 600) : question,
+    answer,
     status: response.rules.status ?? "answered",
   };
 }

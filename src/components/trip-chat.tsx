@@ -1,16 +1,17 @@
 "use client";
 
-import { ChevronDown, ExternalLink, MessageCircle, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ExternalLink, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
 import { DRIVE_MAX_HOURS, DRIVE_MIN_HOURS, getDestination } from "@/lib/destinations";
 import { formatNight } from "@/lib/i18n";
-import { nextRulesExchange, type PreviousRulesExchange } from "@/lib/chat-context";
+import { nextExchange, type PreviousExchange } from "@/lib/chat-context";
 import { hasPlanChange } from "@/lib/interpretation";
+import { planSummary, planText } from "@/lib/plan-answer";
 import { sourceLink, type SourceRef } from "@/lib/rag-answer";
 import { nightReasons, type NightPick } from "@/lib/reasons";
-import type { Explanation, InterpretedPrefs } from "@/lib/schemas";
+import type { InterpretedPrefs } from "@/lib/schemas";
 import { rating } from "@/lib/score";
 import type { Experience, PlanPrefs } from "@/lib/types";
 import { tuneKey, type Tune } from "@/lib/tune";
@@ -27,15 +28,13 @@ const subscribeNarrow = (cb: () => void) => {
   return () => mq.removeEventListener("change", cb);
 };
 
-type ExplainData = { explanation: Omit<Explanation, "summary"> & { summary: string | null }; droppedForUngroundedNumbers: number };
 type Msg =
   | { id: number; from: "user"; text: string }
   | { id: number; from: "bot"; kind: "text"; text: string; notes?: string[] }
-  | { id: number; from: "bot"; kind: "answer"; text: string | null; why?: boolean; slug?: string; date?: string; sources?: SourceRef[] }
+  | { id: number; from: "bot"; kind: "answer"; text: string | null; slug?: string; date?: string; sources?: SourceRef[] }
   | { id: number; from: "bot"; kind: "set"; changed: string[]; notes: string[] }
   | { id: number; from: "bot"; kind: "result"; slug: string; date: string; key: string }
-  | { id: number; from: "bot"; kind: "explain"; slug: string; date: string; data: ExplainData }
-  | { id: number; from: "bot"; kind: "error"; code: ClientErrorCode; retry?: string };
+  | { id: number; from: "bot"; kind: "error"; code: ClientErrorCode; retry: string };
 
 /** A message without its id (distributes Omit over the union so each kind keeps its fields). */
 type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : never;
@@ -43,7 +42,8 @@ type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : ne
 export type ChatApply = { experience?: Experience; night?: string | null; groupSize?: number; tune?: Partial<Tune> };
 
 /**
- * مساعد الطلعة: a persistent chat beside the place and plan steps. It answers questions about the
+ * مساعد الطلعة: a button that stays in reach on every step and opens the chat beside the plan
+ * (over it on small screens). It answers questions about the
  * plan on screen from the server's numbers, and only when asked clearly reads plain words into the
  * planner's own settings (activity, night, group, drive limit, warmth, wind, priorities). Recommendations always come from the app's scoring:
  * after a change, the reply quotes the app's new pick, never the model's.
@@ -74,13 +74,13 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
   const id = useId();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState<null | "interpret" | "explain">(null);
+  const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   // Long examples lead an empty chat; once it's going they fold behind one button.
   const [showExamples, setShowExamples] = useState(true);
   const waiting = useRef<{ key: string } | null>(null);
-  // The last answered rules question, sent with the next message so a follow-up stays on it.
-  const lastRules = useRef<PreviousRulesExchange | null>(null);
+  // The last question and its answer, sent with the next message so a follow-up stays on it.
+  const last = useRef<PreviousExchange | null>(null);
   const planSettingsKey = JSON.stringify([
     mode, prefs.experience, prefs.city, prefs.origin, prefs.date, prefs.groupSize, prefs.maxDriveHours,
     prefs.tempPref, prefs.windTolerance, prefs.priorities,
@@ -100,13 +100,13 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     if (log) log.scrollTop = log.scrollHeight;
   }, [msgs, busy]);
 
-  // A changed plan ends the old rules thread. The first plan load isn't a user change.
+  // A changed plan ends the old thread. The first plan load isn't a user change.
   useEffect(() => {
     const previous = previousPlanState.current;
     previousPlanState.current = { settings: planSettingsKey, chosen: chosenKey };
     const settingsChanged = previous.settings !== planSettingsKey;
     const selectionChanged = Boolean(previous.chosen && chosenKey && previous.chosen !== chosenKey);
-    if (settingsChanged || selectionChanged) lastRules.current = null;
+    if (settingsChanged || selectionChanged) last.current = null;
   }, [planSettingsKey, chosenKey]);
 
   // After a change, report the app's re-ranked pick once the matching data has arrived.
@@ -121,17 +121,18 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     if (msg.length < 4 || busy) return;
     push({ from: "user", text: msg });
     setText("");
-    setBusy("interpret");
+    setBusy(true);
     // The plan on screen goes along, so a question is answered from it (the server recomputes the numbers).
     const context = chosen ? { slug: chosen.slug, date: chosen.date, prefs: { ...prefs, date: chosen.date } } : null;
-    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; rules?: { sources: SourceRef[]; status?: "answered" | "not_covered" | "unchecked"; followUp?: boolean } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context, previous: lastRules.current }) });
-    setBusy(null);
+    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null; why?: boolean; urgent?: boolean; followUp?: boolean; rules?: { sources: SourceRef[]; status?: "answered" | "not_covered" | "unchecked" | "unavailable"; followUp?: boolean } }>("/api/ai/interpret", { method: "POST", body: JSON.stringify({ text: msg, locale, context, previous: last.current }) });
+    setBusy(false);
     if (!res.ok) return push({ from: "bot", kind: "error", code: res.code, retry: msg });
-    lastRules.current = nextRulesExchange(lastRules.current, msg, res.data);
+    const shown = res.data.why && chosen ? t.whyPicked(getDestination(chosen.slug)?.name[locale] ?? "", formatNight(chosen.date, locale, { short: true })) : undefined;
+    last.current = nextExchange(last.current, msg, res.data, shown);
     if (res.data.redirect) return push({ from: "bot", kind: "text", text: res.data.redirect });
     // Show the answer first; a combined rules question and plan change may also carry prefs.
     if ("answer" in res.data) {
-      push({ from: "bot", kind: "answer", text: res.data.answer ?? null, why: res.data.why, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });
+      push({ from: "bot", kind: "answer", text: res.data.answer ?? null, slug: chosen?.slug, date: chosen?.date, sources: res.data.rules?.sources });
       if (!res.data.prefs || !hasPlanChange(res.data.prefs)) return;
     }
     const got = res.data.prefs;
@@ -190,7 +191,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     if (unclear.length) notes.push(`${t.notSet} ${unclear.join(sep)}`);
 
     if (!changed.length) return push({ from: "bot", kind: "text", text: t.nothingChanged, notes });
-    lastRules.current = null;
+    last.current = null;
     push({ from: "bot", kind: "set", changed, notes });
     // Wait for the app to re-rank with the new settings, then quote its pick.
     const key = tuneKey(c.experience ?? mode, { city: prefs.city, origin: prefs.origin ?? null, maxDriveHours: prefs.maxDriveHours, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, priorities: prefs.priorities, ...c.tune });
@@ -199,19 +200,15 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     setApplied((n) => n + 1);
   };
 
-  const explain = async () => {
+  // The explanation is written from the plan's own numbers, so it is instant and never disagrees with the page.
+  const explain = () => {
     if (!chosen || busy) return;
-    lastRules.current = null;
     const place = getDestination(chosen.slug)?.name[locale] ?? "";
     push({ from: "user", text: `${t.explain}: ${place}` });
-    setBusy("explain");
-    const res = await callApi<ExplainData>("/api/ai/explain", {
-      method: "POST",
-      body: JSON.stringify({ slug: chosen.slug, date: chosen.date, prefs: { ...prefs, date: chosen.date }, locale }),
-    });
-    setBusy(null);
-    if (!res.ok) return push({ from: "bot", kind: "error", code: res.code });
-    push({ from: "bot", kind: "explain", slug: chosen.slug, date: chosen.date, data: res.data });
+    const plan = planSummary(chosen, data?.metrics[`${chosen.slug}|${chosen.date}`], prefs, locale);
+    const answer = plan ? planText(plan, ["explain"], locale) : t.answerNoPlan;
+    last.current = nextExchange(last.current, t.explain, { answer });
+    push({ from: "bot", kind: "answer", text: answer });
   };
 
   const lastOpen = useRef(openSignal);
@@ -228,21 +225,22 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     if (explainSignal === lastSignal.current) return;
     lastSignal.current = explainSignal;
     setOpen(true);
-    void explain();
+    explain();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [explainSignal]);
 
-  // Phones open the chat as a sheet: move focus into it, let Escape close it, and hand focus back
-  // to whatever opened it. On desktops the panel is always shown, so none of this applies.
+  // Opening moves focus into the chat, Escape closes it, and closing hands focus back to whatever
+  // opened it. Phones show it as a sheet over the page, so the page behind also goes inert.
   const opener = useRef<HTMLElement | null>(null);
   const dockRef = useRef<HTMLButtonElement>(null);
   // True while the chat covers the page as a sheet (phones): it is then a modal dialog.
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
   const sheet = open && narrow;
   useEffect(() => {
-    if (!open || !window.matchMedia(NARROW).matches) return;
+    if (!open) return;
     if (!opener.current) opener.current = document.activeElement as HTMLElement | null;
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })));
+    if (!window.matchMedia(NARROW).matches) return () => cancelAnimationFrame(raf);
     // Everything outside the sheet goes inert (no clicks, taps or focus) until it closes.
     const inerted: HTMLElement[] = [];
     for (let el: HTMLElement | null = document.getElementById(`${id}-panel`); el && el !== document.body; el = el.parentElement) {
@@ -272,19 +270,14 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
     back?.focus({ preventScroll: true });
   }, [open]);
 
-  const disabled = ai !== true || busy !== null;
-  const last = [...msgs].reverse().find((m) => m.from === "bot");
+  // Without the AI provider the plan's own questions are still answered, so the box stays open.
+  const disabled = busy;
 
   return (
-    <aside className="trip-chat" data-open={open} data-mode={mode} aria-labelledby={`${id}-title`}>
-      {/* Phones: a docked bar that opens the conversation; desktops always show it. */}
+    <aside className="trip-chat" data-open={open} data-mode={mode} aria-labelledby={`${id}-title`} onKeyDown={(e) => { if (e.key === "Escape" && open) setOpen(false); }}>
       <button ref={dockRef} type="button" className="trip-chat-dock" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(true)}>
-        <span className="trip-chat-mark" aria-hidden><Sparkles size={16} /></span>
-        <span className="min-w-0 flex-1 text-start">
-          <span className="block font-semibold">{t.title}</span>
-          <span className="block truncate small muted">{busy ? t.thinking : last && last.kind === "result" ? t.resultShort(getDestination(last.slug)?.name[locale] ?? "") : t.dockHint}</span>
-        </span>
-        <MessageCircle aria-hidden size={20} />
+        <Sparkles aria-hidden size={18} />
+        {busy ? t.thinking : t.title}
       </button>
 
       <div id={`${id}-panel`} className="trip-chat-panel" {...(sheet ? { role: "dialog", "aria-modal": true, "aria-labelledby": `${id}-title` } : {})}>
@@ -308,13 +301,12 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
               {m.notes.map((n) => <p key={n} className="small muted mt-1.5">{n}</p>)}
             </div>
           ) : m.kind === "error" ? (
-            <ErrorState key={m.id} code={m.code} className="chat-error" onRetry={m.retry ? () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void send(m.retry!); } : () => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void explain(); }} />
+            <ErrorState key={m.id} code={m.code} className="chat-error" onRetry={() => { setMsgs((list) => list.filter((x) => x.id !== m.id)); void send(m.retry); }} />
           ) : (
             <div key={m.id} className="chat-msg chat-msg--bot">
               {m.kind === "text" && <><p dir="auto">{m.text}</p>{m.notes?.map((n) => <p key={n} className="small muted mt-1">{n}</p>)}</>}
-              {m.kind === "answer" && <AnswerMsg text={m.text} why={m.why} slug={m.slug} date={m.date} sources={m.sources} plan={data} />}
+              {m.kind === "answer" && <AnswerMsg text={m.text} slug={m.slug} date={m.date} sources={m.sources} plan={data} />}
               {m.kind === "result" && <ResultMsg slug={m.slug} date={m.date} current={chosen?.slug === m.slug && chosen.date === m.date} data={data} onUse={onUse} onPick={onPick} />}
-              {m.kind === "explain" && <ExplainMsg slug={m.slug} date={m.date} data={m.data} plan={data} />}
             </div>
           )))}
           {busy && (
@@ -324,7 +316,7 @@ export function TripChat({ mode, prefs, data, dataKey, perNight, chosen, explain
           )}
         </div>
 
-        {ai === false && <p className="notice small mx-4 mb-2">{dict.errors.ai_not_configured}</p>}
+        {ai === false && <p className="notice small mx-4 mb-2">{t.planOnly}</p>}
 
         <div className="trip-chat-foot">
           <div className="trip-chat-examples" role="group" aria-label={t.examplesLabel}>
@@ -390,60 +382,24 @@ function ResultMsg({ slug, date, current, data, onUse, onPick }: { slug: string;
   );
 }
 
-/** A short explanation: the main reason, one caution, and the forecast facts behind it; the rest on request. */
-function ExplainMsg({ slug, date, data, plan }: { slug: string; date: string; data: ExplainData; plan: PlanResponse | null }) {
-  const { locale, dict } = useI18n();
-  const t = dict.home.chat;
-  const [more, setMore] = useState(false);
-  const e = data.explanation;
-  const row = plan?.results.find((r) => r.slug === slug && r.date === date);
-  // The main reason leads (the first grounded reason if the summary was dropped); the checklist,
-  // not the model, covers packing, so only reasons and preparations sit behind "more".
-  // A night the app rates "not suitable" leads with the app's own verdict; the model's prose could
-  // contradict the numbers, so it isn't shown for such a pick.
-  const poor = row ? rating(row.score) === "poor" : false;
-  const main = poor ? null : e.summary ?? e.reasons[0] ?? null;
-  const extra = poor ? [] : [...e.reasons.filter((r) => r !== main).slice(0, 3), ...e.preparations.slice(0, 2)];
-  return (
-    <div lang={locale}>
-      {poor && <p className="font-medium">{t.poorVerdict}</p>}
-      {main && <p>{main}</p>}
-      {!poor && e.cautions[0] && <p className="chat-caution mt-2"><span className="font-medium">{t.caution}</span> {e.cautions[0]}</p>}
-      {row && plan && (
-        <div className="mt-2">
-          <p className="small muted">{t.factsUsed}</p>
-          <ReasonList className="small mt-1" reasons={nightReasons(row, plan.metrics[`${slug}|${date}`], 3)} />
-        </div>
-      )}
-      {extra.length > 0 && (
-        <>
-          <button type="button" className="chat-more mt-2" aria-expanded={more} onClick={() => setMore((v) => !v)}>
-            {more ? t.less : t.more}
-            <ChevronDown aria-hidden size={15} className={more ? "rotate-180" : ""} />
-          </button>
-          {more && <ul className="chat-list small mt-1.5">{extra.map((x) => <li key={x}>{x}</li>)}</ul>}
-        </>
-      )}
-    </div>
-  );
-}
-
-/** A grounded answer; if the model's reply didn't pass the checks, the app's own reasons stand in. */
-function AnswerMsg({ text, why, slug, date, sources, plan }: { text: string | null; why?: boolean; slug?: string; date?: string; sources?: SourceRef[]; plan: PlanResponse | null }) {
+/** An answer in words, or the app's own reasons for "why this place". */
+function AnswerMsg({ text, slug, date, sources, plan }: { text: string | null; slug?: string; date?: string; sources?: SourceRef[]; plan: PlanResponse | null }) {
   const { locale, dict } = useI18n();
   const t = dict.home.chat;
   const row = slug && date ? plan?.results.find((r) => r.slug === slug && r.date === date) : undefined;
   if (text) {
     return (
       <>
-        <p dir="auto" lang={/[\u0600-\u06FF]/u.test(text) ? "ar" : "en"}>{text}</p>
+        <div className="grid gap-2" lang={/[\u0600-\u06FF]/u.test(text) ? "ar" : "en"}>
+          {text.split(/\n+/).map((line) => <p key={line} dir="auto">{line}</p>)}
+        </div>
         {sources && sources.length > 0 && <SourceList sources={sources} />}
       </>
     );
   }
   return (
     <div lang={locale}>
-      <p>{row ? (why ? t.whyPicked : t.answerFallback)(getDestination(row.slug)?.name[locale] ?? "", formatNight(row.date, locale, { short: true })) : t.answerNoPlan}</p>
+      <p>{row ? t.whyPicked(getDestination(row.slug)?.name[locale] ?? "", formatNight(row.date, locale, { short: true })) : t.answerNoPlan}</p>
       {row && plan && <ReasonList className="small mt-1.5" reasons={nightReasons(row, plan.metrics[`${row.slug}|${row.date}`], 3)} />}
     </div>
   );

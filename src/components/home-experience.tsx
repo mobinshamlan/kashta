@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, LoaderCircle, MapPin, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, MapPin } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlanResponse } from "@/lib/api-types";
 import { callApi, type ClientErrorCode } from "@/lib/client-api";
@@ -14,6 +14,7 @@ import type { CityId, Experience, LatLon } from "@/lib/types";
 import { sameOrigin, startOf } from "@/lib/origin";
 import { DEFAULT_TUNE, tuneFromParams, tuneKey, type Tune } from "@/lib/tune";
 import { HOME_GO, HOME_VIEW, type HomeView } from "@/lib/home-nav";
+import { HomeMap } from "./home-map";
 import { HomePlaces } from "./home-places";
 import { HomePlan } from "./home-plan";
 import { SaduBand } from "./sadu-band";
@@ -21,9 +22,11 @@ import { useI18n } from "./locale-provider";
 import { CityPicker } from "./city-picker";
 import { ActivityCards, ModeSwitch } from "./mode-switch";
 import { HomeRules } from "./home-rules";
-import { PlanRail, StepKicker, nightBrief, type RailStep } from "./plan-rail";
+import { NightScene } from "./night-scene";
+import { PlanRail, nightBrief, type RailStep } from "./plan-rail";
 import { NightAnswer } from "./recommendation-card";
 import { SevenNights, SevenNightsLoading, WeekLegend } from "./seven-nights";
+import { SavedTrips } from "./saved-trips";
 import { TripChat } from "./trip-chat";
 import { ErrorState, Skeleton } from "./ui";
 
@@ -34,8 +37,9 @@ type View = HomeView;
 const isStep = (n: number): n is Step => n === 1 || n === 2 || n === 3 || n === 4;
 
 /**
- * The homepage: first a landing to explore (the seven-night sky and the best night's answer, with
- * the activity and city to play with), then, on "Plan your trip", four steps one at a time: the
+ * The homepage: first a landing that says what KASHTA does (one question under a wide sky, the four
+ * steps in a line, then the seven-night sky and the best night's answer, with the activity and city
+ * to play with), then, on "Plan your trip", four steps one at a time: the
  * activity and start city, the night, the place (map and list), then the plan. `view` is what is on
  * screen (0 = landing); `reached` is the furthest step opened, so every step before it is
  * finished. Exploring the landing finishes nothing: its choices only become the steps' defaults.
@@ -162,16 +166,6 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const [explainSignal, setExplainSignal] = useState(0);
   const [openSignal, setOpenSignal] = useState(0);
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Wide screens show the chat below the steps: bring it into view. Phones open it as a sheet.
-  const showChat = () => {
-    if (window.matchMedia("(min-width: 1200px)").matches)
-      requestAnimationFrame(() => document.getElementById("help")?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" }));
-  };
-  const askAssistant = () => {
-    showChat();
-    setOpenSignal((n) => n + 1);
-  };
-
   // Keep the address in step with the plan. Decisions and steps that move on add a history entry,
   // so Back steps back through the plan; everything else replaces the current entry.
   const push = useRef(false);
@@ -245,6 +239,17 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
   const startPlan = () => {
     setReached(1);
     goTo(1);
+  };
+  /** A saved trip opens as its own link would, in place: the plan, with a fresh forecast. */
+  const openTrip = (query: string) => {
+    window.history.pushState(null, "", `/?${query}`);
+    const saved = loadPrefs();
+    const { view: to, tuned } = readUrl(saved.groupSize, saved);
+    const m = new URLSearchParams(query).get("mode") === "stars" ? "stars" : "kashta";
+    setMode(m);
+    if (to > 0) setReached(to as Step);
+    setFocusTick((n) => n + 1);
+    void load(m, tuned);
   };
   /** Back to the landing; the choices stay, the steps start again next time. */
   const toLanding = () => {
@@ -448,197 +453,230 @@ export function HomeExperience({ initialMode }: { initialMode?: Experience }) {
       {view > 0 && <PlanRail variant="night" steps={railSteps} step={view as Step} reached={reached} onStep={(n) => goTo(n)} label={t.journey} navigate />}
 
       {/* The landing, or one step at a time. */}
-      <div ref={flowRef} id="flow" className="flow">
-        {view === 1 && (
-          <section key="step-1" id="activity" className="step-one flow-in on-dark" aria-labelledby="hero-title">
-            <div className="frame">
-              <div className="step-one-col">
-                <StepKicker n={1} label={dict.plan.steps.activity} />
-                <h1 id="hero-title" className="step-one-q" tabIndex={-1} data-step-focus>{t.question}</h1>
-                <p className="step-one-sub">{t.heroByMode[mode].h1.replace("\n", " ")}</p>
-                <ActivityCards value={mode} onChange={chooseMode} labelledBy="hero-title" />
-                <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} className="flow-city" />
-                <div className="flow-act">
-                  <button type="button" className="btn-main" onClick={() => goTo(2)}>
-                    {t.toNight}
-                    <Forward aria-hidden size={18} />
-                  </button>
+      <div className="home-body">
+        <div className="home-main">
+          <div ref={flowRef} id="flow" className="flow">
+            {view === 1 && (
+              <section key="step-1" id="activity" className="step-one flow-in on-dark" aria-labelledby="hero-title">
+                <div className="frame">
+                  <div className="step-one-col">
+                    <h1 id="hero-title" className="step-one-q" tabIndex={-1} data-step-focus>{t.question}</h1>
+                    <ActivityCards value={mode} onChange={chooseMode} labelledBy="hero-title" />
+                    <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} className="flow-city" />
+                    <div className="flow-act">
+                      <button type="button" className="btn-main" onClick={() => goTo(2)}>
+                        {t.toNight}
+                        <Forward aria-hidden size={18} />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {(view === 0 || view === 2) && (
-          <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby={view === 0 ? "hero-title" : "week-title"}>
-            {view === 0 ? (
-              <div key="head-0" className="frame sky-top">
-                <h1 id="hero-title" className="sky-title" tabIndex={-1} data-step-focus>
-                  {(() => {
-                    const [first, ...rest] = t.heroByMode[mode].h1.split("\n");
-                    return <><b>{first}</b>{rest.length > 0 && <span>{rest.join(" ")}</span>}</>;
-                  })()}
-                </h1>
-                <div className="sky-controls">
-                  <ModeSwitch value={mode} onChange={chooseMode} />
-                  <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
-                </div>
-              </div>
-            ) : (
-              <div key="head-2" className="frame sky-head flow-in">
-                <div className="min-w-0">
-                  <StepKicker n={2} label={dict.plan.steps.night} />
-                  <h2 id="week-title" className="home-h2" tabIndex={-1} data-step-focus>{t.nightStep}</h2>
-                </div>
-                <p className="sky-head-meta">
-                  <span className="sky-legend">{t.sky.legend[mode]}</span>
-                  {updatedAt && data?.forecastFetchedAt && (
-                    <span>{dict.common.updated} <time className="num" dateTime={data.forecastFetchedAt}>{updatedAt}</time></span>
-                  )}
-                </p>
-              </div>
+              </section>
             )}
 
-            {/* The week as one sky of seven nights. On the night step it lights up as it opens. */}
-            <div id="week" className={`sky-section ${view === 2 ? "sky-wake" : ""}`}>
-              {data ? (
-                <SevenNights
-                  mode={mode}
-                  nights={nights}
-                  metricsFor={(n) => { const r = nights.find((x) => x.night === n)?.best; return r ? data.metrics[`${r.slug}|${n}`] : undefined; }}
-                  moonFor={moonFor}
-                  selected={night}
-                  bestNight={bestTag}
-                  onSelect={chooseNight}
-                />
-              ) : <SevenNightsLoading mode={mode} />}
-              {data && view === 2 && <div className="frame"><WeekLegend className="sky-missing" nights={nights} /></div>}
-            </div>
-
-            {/* The answer for the selected night, on the ground under the sky. */}
-            <div key={`foot-${view}`} className="ground flow-in">
-              <div className="ground-answer" style={{ "--i": nightIndex } as CSSProperties} aria-live="polite" aria-busy={state.s === "loading"}>
-                {nightIndex >= 0 && <span className="answer-notch" aria-hidden />}
-                <div className="frame">
-                  {state.s === "loading" && (
-                    <div className="answer answer--loading" aria-hidden>
-                      <div className="answer-main"><Skeleton className="h-4 w-40" /><Skeleton className="mt-3 h-8 w-64 max-w-full" /><Skeleton className="mt-2 h-4 w-32" /></div>
-                      <div className="answer-why"><Skeleton className="h-5 w-28" /><Skeleton className="mt-3 h-4 w-56 max-w-full" /></div>
-                      <div className="answer-act"><Skeleton className="h-12 w-44 rounded-full" /></div>
-                      <p className="sr-only">{dict.common.loading}</p>
+            {view === 0 && (
+              <>
+                {/* The idea first: one question under a wide sky, and one way in. */}
+                <section key="lead" className="lead on-dark" aria-labelledby="hero-title">
+                  <NightScene mode="stars" className="lead-scene" />
+                  <div className="frame lead-copy">
+                    <h1 id="hero-title" className="lead-q" tabIndex={-1} data-step-focus>{t.intro[mode].q}</h1>
+                    <p className="lead-sub">{t.intro[mode].sub}</p>
+                    <div className="lead-act">
+                      <button type="button" className="btn-main" onClick={startPlan}>
+                        {t.planTrip}
+                        <Forward aria-hidden size={18} />
+                      </button>
+                      <button type="button" className="quiet-link" onClick={() => document.getElementById("night")?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" })}>
+                        {t.seeWeek}
+                      </button>
                     </div>
-                  )}
-                  {state.s === "error" && (
+                    <SavedTrips onOpen={openTrip} />
+                  </div>
+                </section>
+
+                {/* The same four steps the plan walks through, in one line. */}
+                <section className="lead-steps" aria-labelledby="steps-title">
+                  <div className="frame">
+                    <h2 id="steps-title" className="lead-h2">{t.fourSteps}</h2>
+                    <ol className="lead-steps-list">
+                      {(["activity", "night", "place", "plan"] as const).map((k, i) => (
+                        <li key={k}>
+                          <span className="num" aria-hidden>{i + 1}</span>
+                          <span className="lead-step-name">{dict.plan.steps[k]}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </section>
+
+                {/* Every place on the land at night; the dots carry this week's scores. */}
+                <section className="lead-map on-dark" aria-labelledby="map-title">
+                  <div className="frame">
+                    <h2 id="map-title" className="lead-h2">{t.landMap.title}</h2>
+                    <HomeMap mode={mode} data={data} pick={ranked[0]?.slug} city={tune.city} origin={tune.origin} maxDriveHours={tune.maxDriveHours} carry={carry} />
+                  </div>
+                </section>
+              </>
+            )}
+
+            {(view === 0 || view === 2) && (
+              <section id="night" className="sky-hero on-dark" data-view={view} aria-labelledby="week-title">
+                {view === 0 ? (
+                  <div key="head-0" className="frame sky-top">
+                    <h2 id="week-title" className="lead-h2">{t.weekTitle}</h2>
+                    <div className="sky-controls">
+                      <ModeSwitch value={mode} onChange={chooseMode} />
+                      <CityPicker value={tune.city} origin={tune.origin} onChange={chooseCity} experience={mode} maxDriveHours={tune.maxDriveHours} />
+                    </div>
+                  </div>
+                ) : (
+                  <div key="head-2" className="frame sky-head flow-in">
+                    <h2 id="week-title" className="home-h2 min-w-0" tabIndex={-1} data-step-focus>{t.nightStep}</h2>
+                    <p className="sky-head-meta">
+                      <span className="sky-legend">{t.sky.legend[mode]}</span>
+                      {updatedAt && data?.forecastFetchedAt && (
+                        <span>{dict.common.updated} <time className="num" dateTime={data.forecastFetchedAt}>{updatedAt}</time></span>
+                      )}
+                    </p>
+                  </div>
+                )}
+
+                {/* The week as one sky of seven nights. On the night step it lights up as it opens. */}
+                <div id="week" className={`sky-section ${view === 2 ? "sky-wake" : ""}`}>
+                  {data ? (
+                    <SevenNights
+                      mode={mode}
+                      nights={nights}
+                      metricsFor={(n) => { const r = nights.find((x) => x.night === n)?.best; return r ? data.metrics[`${r.slug}|${n}`] : undefined; }}
+                      moonFor={moonFor}
+                      selected={night}
+                      bestNight={bestTag}
+                      onSelect={chooseNight}
+                    />
+                  ) : <SevenNightsLoading mode={mode} />}
+                  {data && view === 2 && <div className="frame"><WeekLegend className="sky-missing" nights={nights} /></div>}
+                </div>
+
+                {/* The answer for the selected night, on the ground under the sky. */}
+                <div key={`foot-${view}`} className="ground flow-in">
+                  <div className="ground-answer" style={{ "--i": nightIndex } as CSSProperties} aria-live="polite" aria-busy={state.s === "loading"}>
+                    {nightIndex >= 0 && <span className="answer-notch" aria-hidden />}
+                    <div className="frame">
+                      {state.s === "loading" && (
+                        <div className="answer answer--loading" aria-hidden>
+                          <div className="answer-main"><Skeleton className="h-4 w-40" /><Skeleton className="mt-3 h-8 w-64 max-w-full" /><Skeleton className="mt-2 h-4 w-32" /></div>
+                          <div className="answer-why"><Skeleton className="h-5 w-28" /><Skeleton className="mt-3 h-4 w-56 max-w-full" /></div>
+                          <div className="answer-act"><Skeleton className="h-12 w-44 rounded-full" /></div>
+                          <p className="sr-only">{dict.common.loading}</p>
+                        </div>
+                      )}
+                      {state.s === "error" && (
+                        <>
+                          <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="answer-error" />
+                          {view === 2 && <div className="flow-act">{back(1)}</div>}
+                        </>
+                      )}
+                      {data && chosen && night && (
+                        <NightAnswer
+                          key={`${mode}-${chosen.slug}-${chosen.date}`}
+                          city={tune.city}
+                          origin={tune.origin}
+                          row={chosen}
+                          metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
+                          experience={mode}
+                          isBest={night === bestTag}
+                          kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (chosenPoor ? t.noGood : t.best) : t.nightPick}
+                          action={view === 0 ? (
+                            <button type="button" className="btn-main" onClick={startPlan}>
+                              {t.planTrip}
+                              <Forward aria-hidden size={18} />
+                            </button>
+                          ) : canGoBest ? (
+                            <button type="button" className="btn-main" onClick={() => chooseNight(bestTag!)}>
+                              {t.sky.goBest}
+                              <Forward aria-hidden size={18} />
+                            </button>
+                          ) : (
+                            <button type="button" className="btn-main" onClick={nightDone}>
+                              <MapPin aria-hidden size={17} />
+                              {t.toPlaces}
+                            </button>
+                          )}
+                          extra={view === 2 && <>
+                            {canGoBest && <button type="button" className="quiet-link" onClick={nightDone}>{t.toPlaces}</button>}
+                            {back(1)}
+                          </>}
+                        />
+                      )}
+                      {noPlaces}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {view === 3 && (
+              <section key="step-3" id="places" className="home-v4-places flow-step flow-in on-night on-dark" aria-labelledby="places-title">
+                <div className="frame">
+                  {data && night && chosen ? (
+                    <HomePlaces carry={carry} city={tune.city} origin={tune.origin} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={placeDone} />
+                  ) : (
                     <>
-                      <ErrorState code={state.code} onRetry={() => load(mode, tune, true)} className="answer-error" />
-                      {view === 2 && <div className="flow-act">{back(1)}</div>}
+                      <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
+                      {noPlaces ?? pending}
                     </>
                   )}
-                  {data && chosen && night && (
-                    <NightAnswer
-                      key={`${mode}-${chosen.slug}-${chosen.date}`}
-                      city={tune.city}
-                      origin={tune.origin}
-                      row={chosen}
-                      metrics={data.metrics[`${chosen.slug}|${chosen.date}`]}
-                      experience={mode}
-                      isBest={night === bestTag}
-                      kicker={night === bestNight && chosen.slug === ranked[0]?.slug ? (chosenPoor ? t.noGood : t.best) : t.nightPick}
-                      action={view === 0 ? (
-                        <button type="button" className="btn-main" onClick={startPlan}>
-                          {t.planTrip}
-                          <Forward aria-hidden size={18} />
-                        </button>
-                      ) : canGoBest ? (
-                        <button type="button" className="btn-main" onClick={() => chooseNight(bestTag!)}>
-                          {t.sky.goBest}
-                          <Forward aria-hidden size={18} />
-                        </button>
-                      ) : (
-                        <button type="button" className="btn-main" onClick={nightDone}>
-                          <MapPin aria-hidden size={17} />
-                          {t.toPlaces}
-                        </button>
-                      )}
-                      extra={view === 2 && <>
-                        {canGoBest && <button type="button" className="quiet-link" onClick={nightDone}>{t.toPlaces}</button>}
-                        {back(1)}
-                      </>}
-                    />
-                  )}
-                  {noPlaces}
+                  <div className="flow-act flow-act--end">{back(2)}</div>
                 </div>
-              </div>
-            </div>
-          </section>
-        )}
+              </section>
+            )}
 
-        {view === 3 && (
-          <section key="step-3" id="places" className="home-v4-places flow-step flow-in on-night on-dark" aria-labelledby="places-title">
-            <div className="frame">
-              {data && night && chosen ? (
-                <HomePlaces carry={carry} city={tune.city} origin={tune.origin} mode={mode} data={data} night={night} ranked={ranked} selected={chosen.slug} onSelect={choosePlace} onPlan={placeDone} />
-              ) : (
-                <>
-                  <StepKicker n={3} label={dict.plan.steps.place} />
-                  <h2 id="places-title" className="home-h2" tabIndex={-1} data-step-focus>{t.placesHeading}</h2>
-                  {noPlaces ?? pending}
-                </>
-              )}
-              <div className="flow-act flow-act--end">{back(2)}</div>
-            </div>
-          </section>
-        )}
-
-        {view === 4 && (
-          <section key="step-4" id="plan" className="home-v4-plan flow-step flow-in on-night on-dark" aria-labelledby="plan-title">
-            <div className="frame">
-              <StepKicker n={4} label={dict.plan.steps.plan} />
-              <h2 id="plan-title" className="home-h2" tabIndex={-1} data-step-focus>{t.summaryTitle}</h2>
-              {linkNote && <p role="status" className="plan-note small mt-3">{t.linkChanged}</p>}
-              <div className="mt-5">
-                {data && chosen ? (
-                  <HomePlan carry={carry} city={tune.city} origin={tune.origin} key={`${chosen.slug}-${chosen.date}`} mode={mode} row={chosen} data={data} groupSize={groupSize} onGroupSize={changeGroup} onStartOver={startOver} onExplain={() => { showChat(); setExplainSignal((n) => n + 1); }} />
-                ) : (noPlaces ?? pending)}
-              </div>
-              <div className="flow-act flow-act--end">{back(3)}</div>
-            </div>
-          </section>
-        )}
-      </div>
-
-      {/* Apart from the steps: camping rules and the trip assistant, the same on every step. */}
-      <section id="help" className="home-help" aria-labelledby="help-title">
-        <SaduBand className="home-trail-sadu" />
-        <div className="frame">
-          <h2 id="help-title" className="help-title"><Sparkles aria-hidden size={15} />{t.helpTitle}</h2>
-        </div>
-        <div className="home-trail-grid">
-          <div className="home-trail-main min-w-0">
-            <HomeRules onAskMore={askAssistant} />
+            {view === 4 && (
+              <section key="step-4" id="plan" className="home-v4-plan flow-step flow-in on-night on-dark" aria-labelledby="plan-title">
+                <div className="frame">
+                  <h2 id="plan-title" className="home-h2" tabIndex={-1} data-step-focus>{t.summaryTitle}</h2>
+                  {linkNote && <p role="status" className="plan-note small mt-3">{t.linkChanged}</p>}
+                  <div className="mt-5">
+                    {data && chosen ? (
+                      <HomePlan carry={carry} city={tune.city} origin={tune.origin} key={`${chosen.slug}-${chosen.date}`} mode={mode} row={chosen} data={data} groupSize={groupSize} onGroupSize={changeGroup} onStartOver={startOver} onExplain={() => setExplainSignal((n) => n + 1)} />
+                    ) : (noPlaces ?? pending)}
+                  </div>
+                  <div className="flow-act flow-act--end">{back(3)}</div>
+                </div>
+              </section>
+            )}
           </div>
-          <TripChat
-            mode={mode}
-            prefs={prefs}
-            data={data}
-            dataKey={tuneKey(mode, tune)}
-            perNight={nights}
-            chosen={chosen}
-            night={night}
-            explainSignal={explainSignal}
-            openSignal={openSignal}
-            onApply={applyChanges}
-            onUse={placeDone}
-            onPick={(slug, date) => {
-              push.current = true;
-              setPicked(date);
-              setPlace(slug);
-              // On the landing it just shows that night and place; inside the steps the places open.
-              if (view > 0) { setView(3); setReached(3); }
-            }}
-          />
+
+          {/* Apart from the steps: camping rules, the same on every step. */}
+          <section id="help" className="home-help" aria-label={t.helpTitle}>
+            <SaduBand className="home-trail-sadu" />
+            <HomeRules onAskMore={() => setOpenSignal((n) => n + 1)} />
+          </section>
         </div>
-      </section>
+
+        {/* The trip assistant: one button away on every step, and beside the plan once open. */}
+        <TripChat
+          mode={mode}
+          prefs={prefs}
+          data={data}
+          dataKey={tuneKey(mode, tune)}
+          perNight={nights}
+          chosen={chosen}
+          night={night}
+          explainSignal={explainSignal}
+          openSignal={openSignal}
+          onApply={applyChanges}
+          onUse={placeDone}
+          onPick={(slug, date) => {
+            push.current = true;
+            setPicked(date);
+            setPlace(slug);
+            // On the landing it just shows that night and place; inside the steps the places open.
+            if (view > 0) { setView(3); setReached(3); }
+          }}
+        />
+      </div>
     </div>
   );
 }

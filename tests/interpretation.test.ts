@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyInterpretationGuards, asksForChangeToo, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale, settleNight } from "../src/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale, settleNight, statedPart } from "../src/lib/interpretation";
 import type { InterpretedPrefs } from "../src/lib/schemas";
 
 const parsed: InterpretedPrefs = {
@@ -196,4 +196,13 @@ test("a question about the plan changes it only when a change is asked for", () 
     assert.equal(asksForChangeToo(text, { date: FRIDAY }), true, text);
   for (const text of ["ليش اخترت ليلة السبت؟", "Why did you pick Friday?", "كيف الجو ليلة الجمعة؟"])
     assert.equal(asksForChangeToo(text, { date: FRIDAY }), false, text);
+});
+
+test("a planning sentence or a headcount beside a question is applied, from that sentence only", () => {
+  for (const text of ["Why was this place recommended? We should go stargazing Friday, six of us.", "حنا ستة، متى نطلع؟", "ليش هالمكان؟ نبي نطلع الجمعة"])
+    assert.equal(asksForChangeToo(text, { date: FRIDAY, groupSize: 6 }), true, text);
+  assert.equal(statedPart("Why was this place recommended? We should go stargazing Friday, six of us."), "We should go stargazing Friday, six of us.");
+  assert.equal(statedPart("Why Friday? Six of us."), "Six of us.");
+  for (const text of ["Why did you choose Friday?", "ليش اخترت الجمعة؟", "How far is it for six people?"])
+    assert.equal(asksForChangeToo(text, { date: FRIDAY, groupSize: 6 }), false, text);
 });
