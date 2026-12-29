@@ -4,6 +4,7 @@ import { DICTS, startName } from "./i18n";
 import { startOf } from "./origin";
 import { DESTINATIONS, DRIVE_MAX_HOURS, estimateDrive, getDestination, isRecommendable } from "./destinations";
 import { eligibleDestinations, scoreDestinations } from "./planner";
+import { keyItems, leaveBy } from "./plan-answer";
 import { NEARBY_TIE_POINTS, nightReasons } from "./reasons";
 import type { Locale, NightScore, PlanPrefs } from "./types";
 
@@ -67,11 +68,8 @@ export function answerFacts(plan: NonNullable<Awaited<ReturnType<typeof scorePla
   const { dest, chosen, isPick, better } = plan;
   const drive = estimateDrive(dest, startOf(prefs));
   const name = (slug: string) => DESTINATIONS.find((d) => d.slug === slug)!.name[locale];
-  // A chat answer names a few items; the plan keeps the full list. The permit and this night's
-  // weather or sky items lead, then the basics.
+  // A chat answer names a few items; the place page keeps the full list.
   const checklist = buildChecklist({ experience: prefs.experience, groupSize: prefs.groupSize, metrics: chosen.metrics, permitStatus: dest.permit.status });
-  const rank = (i: (typeof checklist)[number]) => (i.id === "permit" ? 0 : i.group === "weather" || i.group === "stars" ? 1 : ["water", "fuelwood", "firstaid"].includes(i.id) ? 2 : 3);
-  const keyItems = [...checklist].sort((a, b) => rank(a) - rank(b)).slice(0, 5);
   // The same reasons the plan card shows, so the chat never disagrees with the page.
   const reasons = nightReasons(chosen, chosen.metrics, 3).map((r) => ({ condition: r.factor, verdict: r.tone === "good" ? "helped" : "held it back", measured: r.values }));
   const rounded = Object.fromEntries(Object.entries(factsFor(chosen).forecast).map(([k, v]) => [k, typeof v === "number" ? Math.round(v) : v]));
@@ -80,7 +78,7 @@ export function answerFacts(plan: NonNullable<Awaited<ReturnType<typeof scorePla
       name: dest.name[locale],
       governorate: dest.governorate[locale],
       terrain: dest.terrain,
-      estimatedDriveFromStart: { startCity: startName(DICTS[locale], prefs),  hours: drive.hours, roadKm: drive.roadKm, note: "rough estimate, not a routed travel time" },
+      estimatedDriveFromStart: { startCity: startName(DICTS[locale], prefs), hours: drive.hours, roadKm: drive.roadKm, leaveStartBefore: leaveBy(chosen.metrics.sunset, drive.hours), note: "rough estimate, not a routed travel time" },
       permit: { status: dest.permit.status, notes: dest.permit.notes[locale], checkedOn: dest.permit.checkedOn },
     },
     group: { people: prefs.groupSize, activity: prefs.experience, tempPref: prefs.tempPref, windTolerance: prefs.windTolerance, maxDriveHours: prefs.maxDriveHours, priorities: prefs.priorities },
@@ -98,6 +96,6 @@ export function answerFacts(plan: NonNullable<Awaited<ReturnType<typeof scorePla
       scoredHigherThatNight: better.map((s) => name(s.slug)),
     },
     howKashtaChooses: "Every place within the drive limit is scored per night from the forecast (temperature, wind, rain, dust, clouds and, for stargazing, moonlight), weighted by the group's preferences. The highest score is recommended.",
-    packingChecklist: { keyItems: keyItems.map((i) => i.label[locale]), totalItemsInPlan: checklist.length },
+    packingChecklist: { keyItems: keyItems(checklist, 5).map((i) => i.label[locale]), totalItemsInPlan: checklist.length },
   };
 }

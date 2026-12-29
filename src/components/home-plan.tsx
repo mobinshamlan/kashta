@@ -7,6 +7,7 @@ import type { PlanResponse, ScoreRow } from "@/lib/api-types";
 import { buildChecklist } from "@/lib/checklist";
 import { estimateDrive, getDestination } from "@/lib/destinations";
 import { approxHours, formatNight } from "@/lib/i18n";
+import { leaveBy } from "@/lib/plan-answer";
 import { checklistKey, removeTrip, saveTrip, type SavedTrip } from "@/lib/saved-trips";
 import { rating } from "@/lib/score";
 import type { CityId, Experience, LatLon } from "@/lib/types";
@@ -56,15 +57,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
   const [saveFailed, setSaveFailed] = useState(false);
   const [share, setShare] = useState<"idle" | "copied" | "failed">("idle");
 
-  // Leave-by: sunset minus the same rounded drive estimate the card shows, down to a quarter hour.
-  const leaveBy = (() => {
-    if (!m?.sunset) return null;
-    const [h, min] = m.sunset.split(":").map(Number);
-    const total = h * 60 + min - Math.max(0.5, Math.round(drive.hours * 2) / 2) * 60;
-    if (!Number.isFinite(total) || total < 0) return null;
-    const q = Math.floor(total / 15) * 15;
-    return `${String(Math.floor(q / 60)).padStart(2, "0")}:${String(q % 60).padStart(2, "0")}`;
-  })();
+  const leave = leaveBy(m?.sunset, drive.hours);
 
   useEffect(() => {
     try {
@@ -82,7 +75,7 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
   const plan = new URLSearchParams(carry);
   for (const [k, v] of Object.entries({ mode, night: row.date, place: row.slug, step: "4", city, group: String(groupSize) })) plan.set(k, v);
   const query = plan.toString();
-  const calendarHref = `/api/calendar?${query}${leaveBy ? `&leave=${leaveBy}` : ""}&lang=${locale}`;
+  const calendarHref = `/api/calendar?${query}${leave ? `&leave=${leave}` : ""}&lang=${locale}`;
 
   const saved = useSavedTrips().find((s) => s.slug === row.slug && s.night === row.date);
   const trip: SavedTrip = { slug: row.slug, night: row.date, mode, query, items: checkRows.map((i) => i.id) };
@@ -172,10 +165,10 @@ export function HomePlan({ mode, row, data, groupSize, onGroupSize, onStartOver,
               <button type="button" aria-label={ar ? "زد شخص" : "One more person"} disabled={groupSize >= 40} onClick={() => onGroupSize(groupSize + 1)}><Plus aria-hidden size={16} /></button>
             </div>
           </div>
-          {leaveBy && (
+          {leave && (
             <p className="before-go-time mt-3">
               <Clock aria-hidden size={18} className="shrink-0" />
-              <span>{t.leaveBy} <bdi dir="ltr" className="num font-semibold">{leaveBy}</bdi><span className="small block before-go-note">{t.leaveByNote}</span></span>
+              <span>{t.leaveBy} <bdi dir="ltr" className="num font-semibold">{leave}</bdi><span className="small block before-go-note">{t.leaveByNote}</span></span>
             </p>
           )}
           <ul className="before-go-list mt-3">

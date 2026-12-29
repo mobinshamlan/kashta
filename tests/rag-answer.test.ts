@@ -114,3 +114,42 @@ test("after a rules answer, a why or what-if follow-up stays on the rule", () =>
   assert.ok(!isRulesFollowUp("Friday night, six of us"));
   assert.ok(!isRulesFollowUp("Thanks, that's helpful."));
 });
+
+const forests: Excerpt = { ...fines, content: "إشعال النار في غير الأماكن المخصصة لها في الغابات أو المتنزهات\nالوطنية\nالعقوبة الأولى:\n1,000 ر.س\nالعقوبة الثانية:\n2,000 ر.س\nالتخييم في الغابات أو المتنزهات الوطنية دون ترخيص\nالعقوبة الأولى:\n500 ر.س\nالعقوبة الثانية:\n1,000 ر.س\nالعقوبة الثالثة:\n3,000 ر.س\nلكل مخيم / يلزم المخالف بإزالة" };
+const wood: Excerpt = { ...fines, content: "نقل حطب محلي\nجسيمة\n5.000\n10.000\n16.000\nلكل متر مكعب(2)\nبيع حطب محلي\nجسيمة\n5.000\n10.000\n16.000\nلكل متر مكعب(2)" };
+
+test("a fine quoted without its condition gets the document's condition back", () => {
+  const out = checkRulesReply({ covered: true, answer: "The fine is 500 SAR the first time, 1,000 SAR the second and 3,000 SAR the third.", sources: [1] }, [forests], "What's the fine for camping without a permit?", "en");
+  assert.ok(out && out.covered);
+  assert.match(out.answer, /forests or national parks/);
+  assert.match(out.answer, /per camp/);
+  const transport = checkRulesReply({ covered: true, answer: "غرامة نقل الحطب 5000 ريال أول مرة.", sources: [1] }, [wood], "كم غرامة نقل الحطب؟");
+  assert.ok(transport && transport.covered);
+  assert.match(transport.answer, /الحطب المحلي/);
+  assert.match(transport.answer, /متر مكعب/);
+});
+
+test("a complete answer is left as it is, and a condition is never borrowed from another rule", () => {
+  const full = "الغرامة 5000 ريال لكل متر مكعب من الحطب المحلي.";
+  assert.deepEqual(checkRulesReply({ covered: true, answer: full, sources: [1] }, [wood], "كم الغرامة؟"), { covered: true, answer: full, cited: [wood] });
+  const camping = checkRulesReply({ covered: true, answer: "غرامة التخييم بدون ترخيص في المتنزهات 1000 ريال ثاني مرة لكل مخيم.", sources: [1] }, [forests], "كم الغرامة؟");
+  assert.ok(camping && camping.covered && !/المخصصة/.test(camping.answer));
+});
+
+test("an answer wider than its source is rejected", () => {
+  assert.equal(checkRulesReply({ covered: true, answer: "The fine is 5,000 SAR for any type of wood.", sources: [1] }, [wood], "wood fine?", "en"), null);
+  assert.equal(checkRulesReply({ covered: true, answer: "Yes, you may light a fire anywhere.", sources: [1] }, [forests], "fire?", "en"), null);
+  assert.ok(checkRulesReply({ covered: true, answer: "No, you can't light a fire anywhere you like, only in designated places.", sources: [1] }, [forests], "fire?", "en"));
+});
+
+test("distances a camp must keep from roads and power lines are a rule", () => {
+  assert.ok(isRulesQuestion("How far does my camp need to be from the highway and the high-voltage power lines?"));
+  assert.ok(isRulesQuestion("كم لازم يبعد المخيم عن الطريق السريع وخطوط الكهرباء؟"));
+});
+
+test("text above a fines table is not read as a condition of its first row", () => {
+  const page: Excerpt = { ...fines, content: "ارتكاب أي فعل دون ترخيص، وفقًا لأحكام اللائحة التنفيذية\nلنظام البيئة.\nمخالفات الحطب والفحم المحلي:\n" + wood.content };
+  const table: Excerpt = { ...fines, content: "المخالفة غير الجسيمة: أي فعل دون ترخيص\nالمخالفة\nتصنيف المخالفة\nملاحظات\nمخالفات الحطب والفحم المحلي\n1\n" + wood.content };
+  const answer = "غرامة نقل الحطب المحلي 5,000 ريال لكل متر مكعب.";
+  for (const e of [page, table]) assert.deepEqual(checkRulesReply({ covered: true, answer, sources: [1] }, [e], "كم غرامة نقل الحطب المحلي؟"), { covered: true, answer, cited: [e] });
+});
