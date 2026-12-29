@@ -86,7 +86,9 @@ test("a why follow-up needs a stated reason rather than a repeated rule", () => 
 test("everyday Arabic spelling is matched to the documents' spelling", () => {
   assert.equal(matchDocumentSpelling("كم غرامه التخييم بدون تصريح"), "كم غرامة التخييم بدون تصريح");
   assert.equal(matchDocumentSpelling("كم الغرامه على اشعال النار"), "كم الغرامة على إشعال النار");
-  for (const same of ["كم غرامة التخييم بدون تصريح؟", "أهلي معي في خيمته", "camping permit"]) assert.equal(matchDocumentSpelling(same), same);
+  assert.equal(matchDocumentSpelling("وين أقدر أشب النار؟"), "وين مسموح إشعال النار؟");
+  assert.equal(matchDocumentSpelling("كيف نشب نار بأمان"), "كيف إشعال النار بأمان");
+  for (const same of ["شباب عند النار", "كم غرامة التخييم بدون تصريح؟", "أهلي معي في خيمته", "camping permit"]) assert.equal(matchDocumentSpelling(same), same);
 });
 
 test("after a rules answer, a why or what-if follow-up stays on the rule", () => {
