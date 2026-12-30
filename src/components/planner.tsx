@@ -365,6 +365,16 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     setSelected(null);
     void submit(next);
   };
+  /** Moving on from the activity or the night. Settings a description filled in but nobody applied
+   *  are scored first, so a stars plan never shows the camping rating. */
+  const moveOn = (next: 1 | 2 | 3 | 4) => {
+    if (step < 3 && next > step && plan.s === "ok" && !plan.refreshing && !resultSettingsMatch) {
+      savePrefs(prefs);
+      setPlan({ s: "loading" });
+      void submit(prefs);
+    }
+    goTo(next);
+  };
   const pickMode = (experience: Experience) => {
     if (experience !== prefs.experience) {
       setSelected(null);
@@ -464,7 +474,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
           variant="night"
           label={t.title}
           step={step}
-          onStep={goTo}
+          onStep={moveOn}
           steps={[
             { n: 1, label: t.steps.activity, value: STEPS[0].value, brief: dict.experience[prefs.experience], reachable: true },
             { n: 2, label: t.steps.night, value: STEPS[1].value, brief: chosenNight ? nightBrief(chosenNight, locale) : undefined, reachable: true },
@@ -589,7 +599,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               <div className="grid grid-cols-2 gap-3 md:gap-4">
                 {(["kashta", "stars"] as const).map((x) => (
                   <label key={x} className="mode-tile" data-mode={x}>
-                    <input type="radio" name="plan-activity" value={x} checked={prefs.experience === x} onChange={() => pickMode(x)} onClick={() => prefs.experience === x && goTo(2)} />
+                    <input type="radio" name="plan-activity" value={x} checked={prefs.experience === x} onChange={() => pickMode(x)} onClick={() => prefs.experience === x && moveOn(2)} />
                     <span className="mode-tile-art" aria-hidden><NightScene mode={x} tile /></span>
                     <span className="mode-tile-text">
                       <span className="mode-tile-name">
@@ -603,8 +613,8 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               <CityPicker className="mt-5" tone="sand" value={prefs.city} origin={prefs.origin} onChange={changeCity} experience={prefs.experience} maxDriveHours={prefs.maxDriveHours} />
               {/* The main way forward comes first; the helper is optional. */}
               <div className="plan-actions">
-                <button type="button" className="btn-main" onClick={() => goTo(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
-                {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="quiet-link" onClick={() => goTo(4)}>{t.takeBest}</button>}
+                <button type="button" className="btn-main" onClick={() => moveOn(2)}>{t.toNight}<Forward aria-hidden size={18} /></button>
+                {data && pickForNight && rating(pickForNight.score) !== "poor" && <button type="button" className="quiet-link" onClick={() => moveOn(4)}>{t.takeBest}</button>}
               </div>
               {helper}
             </fieldset>
@@ -636,7 +646,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
               {/* Same legend as the homepage: what "incomplete" means. */}
               <WeekLegend className="sky-missing" nights={perNight} />
               {!data.airQuality.available && <p className="small muted mt-3">{t.airDown}</p>}
-              <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => goTo(3) } : undefined} />
+              <StepNav onBack={() => goTo(1)} backLabel={t.back} next={chosenNight ? { label: t.toPlace, onClick: () => moveOn(3) } : undefined} />
               {helper}
               <details className="disclosure mt-8">
                 <summary>{t.matrixToggle}</summary>
