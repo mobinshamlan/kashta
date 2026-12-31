@@ -190,7 +190,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     if (got.windTolerance) parts.push(t.windLabel + ": " + dict.wind[got.windTolerance]);
     if (got.priorities?.length) parts.push(t.prioritiesLabel + ": " + got.priorities.map((factor) => dict.factor[factor]).join(locale === "ar" ? "، " : ", "));
     return parts.length
-      ? t.interpretedSettings + ": " + parts.join(locale === "ar" ? "، " : "; ")
+      ? parts.join(locale === "ar" ? "، " : "; ")
       : t.interpretedNone;
   };
 
