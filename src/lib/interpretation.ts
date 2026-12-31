@@ -12,8 +12,8 @@ const NIGHT_OF = /(?<!\p{L})(?:(ل|(?:الي|ل)\s+)|[وفب])?ليله\s+(?:ي�
 const POSITIVE_MOON_VIEWING = /(?:(?:نبي|نبغى|أبي|ابغى|أبغى|ابي|ودي|أود)\s+)?(?:نشوف|نشاهد|نرى|أشوف|اشوف|أشاهد|اشاهد)\s+(?:القمر|قمر)|\b(?:see|watch|view)\s+(?:the\s+)?moon\b/iu;
 const EXPLICIT_DARK_SKY = /(?:ظلام|سماء\s+(?:مظلمة|داكنة)|بدون\s+(?:ضوء\s+)?القمر|ما\s+نبي\s+(?:ضوء\s+)?القمر|مانبي\s+(?:ضوء\s+)?القمر|moonless|no\s+moon(?:light)?|dark\s+sky|avoid\s+moonlight)/iu;
 const GROUP_SIZE_MENTION = /(?:(?:حنا|احنا|إحنا|نحن|معنا|عددنا)\s*(?:عدد)?\s*(?:[0-9٠-٩]+|واحد|واحدة|أحد|احد|اثنين|اثنتين|ثلاث|ثلاثة|أربع|أربعة|اربع|اربعة|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة)|(?:[0-9٠-٩]+|واحد|واحدة|أحد|احد|اثنين|اثنتين|ثلاث|ثلاثة|أربع|أربعة|اربع|اربعة|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:أشخاص|اشخاص|شخص|نفر|people|persons|of\s+us)|(?:we\s+are|we're|group\s+of|party\s+of)\s+(?:[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))/iu;
-const KASHTA_MENTION = /(?:كشتة|كشته|نكشت|كشت|تخييم|نخيم|مخيم|جلسة|kashta|camp(?:ing|fire)?|bonfire|fire)/iu;
-const STARS_MENTION = /(?:رصد|نجوم|النجوم|درب\s+التبانة|stargaz|\bstars?\b)/iu;
+const KASHTA_MENTION = /(?:كشتة|كشته|نكشت|كشت|تخييم|نخيم|مخيم|جلسة|سواليف|(?<!\p{L})و?(?:ال)?نار(?!\p{L})|kashta|camp(?:ing|fire)?|bonfire|fire)/iu;
+const STARS_MENTION = /(?:رصد|نجوم|النجوم|درب\s+التبانة|stargaz|\bstars?\b|milky\s+way)/iu;
 
 // Longest forms first so "تسعة" is not read as "تسع" + "ة", or "ستة" as "ست".
 const NUMBER_WORDS: [string, number][] = [
@@ -102,6 +102,21 @@ function foldLetters(value: string) {
 }
 
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+
+const ENGLISH_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/**
+ * Llama sometimes writes the day's name («السبت», "Saturday") where a calendar date belongs. A named day
+ * becomes that night; anything else unreadable is left out, so the rest of the reply still counts.
+ */
+export function readModelDate(reply: unknown, nights: string[]): unknown {
+  if (typeof reply !== "object" || reply === null || !("date" in reply) || typeof reply.date !== "string") return reply;
+  const value = reply.date.trim();
+  if (value === "flexible" || /^\d{4}-\d{2}-\d{2}$/.test(value)) return { ...reply, date: value };
+  const words = foldLetters(value).toLowerCase();
+  const day = ENGLISH_DAYS.findIndex((name, i) => words.includes(name) || new RegExp(`(?<!\\p{L})ال${FOLDED_DAYS[i]}ء?(?!\\p{L})`, "u").test(words));
+  return { ...reply, date: nights.find((night) => weekday(night) === day) ?? null };
+}
 
 /**
  * The night the user asked for, as one of the nights we can forecast (or "flexible"/null).
@@ -212,7 +227,7 @@ const CHANGE_REQUEST = /(?:\b(?:let's|lets|make\s+it|(?:set|switch|change|move)\
 const PLAN_CHANGE_COMMAND = /(?:\b(?:let's|lets|set|change|switch|move|choose|pick|go\s+with|we\s+should|we(?:'re|\s+are)\s+going|we(?:'ll|\s+will)\s+go|plan\s+for)\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا)\s+(?:نطلع|نروح|نكشت|نخيم|نرصد|ليلة|الليلة|الخطة|الطلعة|الموعد|الجمع[ةه]|الخميس|السبت|ال[أا]حد|ال[أإا]ثنين|الثلاثا|ال[أا]ربعا))/iu;
 /** Words that ask for a change to the plan. */
 export const CHANGE_WORDS = [CHANGE_REQUEST, PLAN_CHANGE_COMMAND];
-const EXPLICIT_ACTIVITY_CHOICE = /(?:\b(?:let's|lets|we\s+should|i\s+want\s+to|we\s+want\s+to|we(?:'re|\s+are)\s+going\s+to|plan\s+to\s+go)\s+(?:go\s+|do\s+)?(?:camp(?:ing)?|stargaz(?:e|ing))\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا|خلنا|خلينا)\s+(?:نكشت|نخيم|نتخيم|نرصد|نشوف\s+(?:ال)?نجوم|كشتة|كشته|تخييم|ليلة\s+(?:نجوم|رصد)))/iu;
+const EXPLICIT_ACTIVITY_CHOICE = /(?:\b(?:let's|lets|we\s+should|i\s+want\s+to|we\s+want\s+to|we(?:'re|\s+are)\s+going\s+to|plan\s+to\s+go)\s+(?:go\s+|do\s+)?(?:camp(?:ing)?|stargaz(?:e|ing)|(?:see|watch)\s+(?:the\s+)?(?:stars|milky\s+way))\b|(?:نبي|نبيها|نبغى|نبغاها|أبي|أبيها|ابي|ابيها|أبغى|أبغاها|ابغى|ابغاها|ودنا|خلنا|خلينا)\s+(?:نكشت|نخيم|نتخيم|نرصد|[نأا]شوف\s+(?:(?:ال)?نجوم|درب\s+التبانة)|كشتة|كشته|تخييم|ليلة\s+(?:نجوم|رصد)))/iu;
 // Words that tie a message to KASHTA's plan, forecast, places or activities.
 const KASHTA_TOPIC = /(?:مكان|المكان|موقع|ليلة|الليلة|خطة|الخطة|تقييم|توقع|طقس|جو|غيم|غيوم|سحاب|هوا|هواء|رياح|حرارة|برد|مطر|غبار|قمر|نجوم|درب\s+التبانة|كشت|تخييم|تصريح|نباتي|مشوار|قيادة|أغراض|اغراض|قائمة|place|spot|site|night|plan|score|forecast|weather|cloud|wind|temperature|cold|rain|dust|moon|stars?|stargaz|milky\s+way|kashta|camp|permit|drive|checklist|pack|bring)/iu;
 

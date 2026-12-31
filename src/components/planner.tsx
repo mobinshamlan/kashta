@@ -100,7 +100,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     setInterpret({ s: "loading" });
     setInterpretReply(null);
     setUnderstood(null);
-    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string }>("/api/ai/interpret", {
+    const res = await callApi<{ prefs?: InterpretedPrefs; unsupported?: string[]; redirect?: string; answer?: string | null }>("/api/ai/interpret", {
       method: "POST",
       body: JSON.stringify({ text, locale }),
     });
@@ -114,9 +114,11 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
       setInterpret({ s: "idle" });
       return;
     }
+    // A question gets its answer here, with or without settings to fill in.
+    if (res.data.answer) setInterpretReply(res.data.answer);
     const got = res.data.prefs;
     if (!got) {
-      setInterpret({ s: "idle" });
+      setInterpret(res.data.answer ? { s: "idle" } : { s: "error", code: "ai_invalid_output" });
       return;
     }
     const changed = new Set<Field>();
@@ -190,7 +192,7 @@ export function Planner({ initialText = "", initialExperience, initialShare, ini
     if (got.windTolerance) parts.push(t.windLabel + ": " + dict.wind[got.windTolerance]);
     if (got.priorities?.length) parts.push(t.prioritiesLabel + ": " + got.priorities.map((factor) => dict.factor[factor]).join(locale === "ar" ? "، " : ", "));
     return parts.length
-      ? t.interpretedSettings + ": " + parts.join(locale === "ar" ? "، " : "; ")
+      ? parts.join(locale === "ar" ? "، " : "; ")
       : t.interpretedNone;
   };
 

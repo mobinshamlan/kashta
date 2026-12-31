@@ -2,7 +2,7 @@ import { extractJson, hasInternalKey, isGroundedByUnit, normaliseDigits, quantit
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig, LlamaError } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
-import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, settleNight, statedPart } from "@/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, readModelDate, settleNight, statedPart } from "@/lib/interpretation";
 import { isRulesFollowUp, isRulesQuestion, isRulesTopic, UNAVAILABLE } from "@/lib/rag-answer";
 import { asksForChange, KEPT, otherCity, readQuestion, urgentReply, WEATHER, withoutRefusedChange } from "@/lib/question";
 import { planSummary, planText, type PlanSummary } from "@/lib/plan-answer";
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
     } catch {
       return apiError("ai_invalid_output", "Llama did not return JSON");
     }
-    const result = interpretedPrefsSchema.safeParse(raw);
+    const result = interpretedPrefsSchema.safeParse(readModelDate(raw, nights));
     if (!result.success) return apiError("ai_invalid_output", "Llama returned settings in an unexpected shape", result.error.issues);
     const guarded = applyInterpretationGuards(message, result.data);
     const prefs = guarded.prefs;
@@ -132,7 +132,9 @@ export async function POST(request: Request) {
     // Use the model's raw fields to identify a separate change. The guards may infer the activity
     // from a rules question like "Can I rent my camp?"; that mention alone must not change the plan.
     const canApplySettings = hasExplicitPlanChange(message, result.data);
-    const inferredIntent = chatIntent(message, result.data, { hasPlanChange: hasPlanChange(result.data) });
+    // "I want to see the stars" picks an activity even when the model files it as a question.
+    const wish = hasExplicitActivityChoice(message) && !asked.rules && !/[?؟]/u.test(message);
+    const inferredIntent = chatIntent(message, result.data, { hasPlanChange: wish || hasPlanChange(result.data) });
     // Camping rules, permits, fines, fire and safety are answered from the official documents (RAG).
     // Right after a rules answer, a follow-up stays on that rule (with the earlier question for context).
     const followUp = previous?.kind === "rules" && isRulesFollowUp(message, previous.question);

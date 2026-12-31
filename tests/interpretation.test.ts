@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyInterpretationGuards, asksForChangeToo, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale, settleNight, statedPart } from "../src/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, extractGroupSize, extractCity, hasExplicitActivityChoice, hasExplicitPlanChange, messageLocale, readModelDate, settleNight, statedPart } from "../src/lib/interpretation";
 import type { InterpretedPrefs } from "../src/lib/schemas";
 
 const parsed: InterpretedPrefs = {
@@ -173,6 +173,25 @@ test("a day's own evening, a flexible week and dates we cannot forecast are kept
   assert.equal(settleNight("Friday night, six of us", FRIDAY, NIGHTS), FRIDAY);
   assert.equal(settleNight("هالأسبوع", "flexible", NIGHTS), "flexible");
   assert.equal(settleNight("Friday", "2027-01-08", NIGHTS), null);
+});
+
+test("the planner's own examples pick their activity", () => {
+  for (const [text, experience] of [["نبي نار وقهوة وسواليف لين آخر الليل", "kashta"], ["أبي أشوف النجوم ودرب التبانة", "stars"], ["I want to see the stars and the Milky Way", "stars"], ["A fire, coffee and a long chat into the night", "kashta"]])
+    assert.equal(applyInterpretationGuards(text, {}).prefs.experience, experience, text);
+  assert.equal(applyInterpretationGuards("نبي مكان فيه منارة", { experience: "stars" }).prefs.experience, null);
+  for (const text of ["I want to see the stars and the Milky Way", "أبي أشوف النجوم ودرب التبانة"]) assert.equal(hasExplicitActivityChoice(text), true, text);
+  assert.equal(hasExplicitActivityChoice("هل النار مسموحة؟"), false);
+});
+
+test("a day's name in place of a date is read as that night, and an unreadable one is left out", () => {
+  for (const date of ["السبت", "يوم السبت", "Saturday", "saturday night"])
+    assert.deepEqual(readModelDate({ date, experience: "stars" }, NIGHTS), { date: SATURDAY, experience: "stars" }, date);
+  assert.deepEqual(readModelDate({ date: "الأربعاء" }, NIGHTS), { date: "2026-12-30" });
+  assert.deepEqual(readModelDate({ date: "soon", groupSize: 4 }, NIGHTS), { date: null, groupSize: 4 });
+  for (const reply of [{ date: "flexible" }, { date: FRIDAY }, { groupSize: 4 }, null])
+    assert.deepEqual(readModelDate(reply, NIGHTS), reply);
+  // The model names the day itself for «ليلة السبت»; the evening before it is still what was asked for.
+  assert.equal(settleNight("ليلة السبت", SATURDAY, NIGHTS), FRIDAY);
 });
 
 test("with two nights named, the one the user moves to wins", () => {
