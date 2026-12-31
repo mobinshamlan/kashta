@@ -175,6 +175,14 @@ test("a day's own evening, a flexible week and dates we cannot forecast are kept
   assert.equal(settleNight("Friday", "2027-01-08", NIGHTS), null);
 });
 
+test("the planner's own examples pick their activity", () => {
+  for (const [text, experience] of [["نبي نار وقهوة وسواليف لين آخر الليل", "kashta"], ["أبي أشوف النجوم ودرب التبانة", "stars"], ["I want to see the stars and the Milky Way", "stars"], ["A fire, coffee and a long chat into the night", "kashta"]])
+    assert.equal(applyInterpretationGuards(text, {}).prefs.experience, experience, text);
+  assert.equal(applyInterpretationGuards("نبي مكان فيه منارة", { experience: "stars" }).prefs.experience, null);
+  for (const text of ["I want to see the stars and the Milky Way", "أبي أشوف النجوم ودرب التبانة"]) assert.equal(hasExplicitActivityChoice(text), true, text);
+  assert.equal(hasExplicitActivityChoice("هل النار مسموحة؟"), false);
+});
+
 test("a day's name in place of a date is read as that night, and an unreadable one is left out", () => {
   for (const date of ["السبت", "يوم السبت", "Saturday", "saturday night"])
     assert.deepEqual(readModelDate({ date, experience: "stars" }, NIGHTS), { date: SATURDAY, experience: "stars" }, date);

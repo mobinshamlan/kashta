@@ -132,7 +132,9 @@ export async function POST(request: Request) {
     // Use the model's raw fields to identify a separate change. The guards may infer the activity
     // from a rules question like "Can I rent my camp?"; that mention alone must not change the plan.
     const canApplySettings = hasExplicitPlanChange(message, result.data);
-    const inferredIntent = chatIntent(message, result.data, { hasPlanChange: hasPlanChange(result.data) });
+    // "I want to see the stars" picks an activity even when the model files it as a question.
+    const wish = hasExplicitActivityChoice(message) && !asked.rules && !/[?؟]/u.test(message);
+    const inferredIntent = chatIntent(message, result.data, { hasPlanChange: wish || hasPlanChange(result.data) });
     // Camping rules, permits, fines, fire and safety are answered from the official documents (RAG).
     // Right after a rules answer, a follow-up stays on that rule (with the earlier question for context).
     const followUp = previous?.kind === "rules" && isRulesFollowUp(message, previous.question);
