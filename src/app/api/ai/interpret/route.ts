@@ -2,7 +2,7 @@ import { extractJson, hasInternalKey, isGroundedByUnit, normaliseDigits, quantit
 import { apiError, fromException, privateJson, rateLimited, readJson } from "@/lib/http";
 import { chatLlama, llamaConfig, LlamaError } from "@/lib/llm";
 import { upcomingNights } from "@/lib/nights";
-import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, settleNight, statedPart } from "@/lib/interpretation";
+import { applyInterpretationGuards, asksForChangeToo, chatIntent, hasExplicitActivityChoice, hasExplicitPlanChange, hasPlanChange, messageLocale, readModelDate, settleNight, statedPart } from "@/lib/interpretation";
 import { isRulesFollowUp, isRulesQuestion, isRulesTopic, UNAVAILABLE } from "@/lib/rag-answer";
 import { asksForChange, KEPT, otherCity, readQuestion, urgentReply, WEATHER, withoutRefusedChange } from "@/lib/question";
 import { planSummary, planText, type PlanSummary } from "@/lib/plan-answer";
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
     } catch {
       return apiError("ai_invalid_output", "Llama did not return JSON");
     }
-    const result = interpretedPrefsSchema.safeParse(raw);
+    const result = interpretedPrefsSchema.safeParse(readModelDate(raw, nights));
     if (!result.success) return apiError("ai_invalid_output", "Llama returned settings in an unexpected shape", result.error.issues);
     const guarded = applyInterpretationGuards(message, result.data);
     const prefs = guarded.prefs;

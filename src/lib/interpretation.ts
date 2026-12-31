@@ -103,6 +103,21 @@ function foldLetters(value: string) {
 
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
+const ENGLISH_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/**
+ * Llama sometimes writes the day's name («السبت», "Saturday") where a calendar date belongs. A named day
+ * becomes that night; anything else unreadable is left out, so the rest of the reply still counts.
+ */
+export function readModelDate(reply: unknown, nights: string[]): unknown {
+  if (typeof reply !== "object" || reply === null || !("date" in reply) || typeof reply.date !== "string") return reply;
+  const value = reply.date.trim();
+  if (value === "flexible" || /^\d{4}-\d{2}-\d{2}$/.test(value)) return { ...reply, date: value };
+  const words = foldLetters(value).toLowerCase();
+  const day = ENGLISH_DAYS.findIndex((name, i) => words.includes(name) || new RegExp(`(?<!\\p{L})ال${FOLDED_DAYS[i]}ء?(?!\\p{L})`, "u").test(words));
+  return { ...reply, date: nights.find((night) => weekday(night) === day) ?? null };
+}
+
 /**
  * The night the user asked for, as one of the nights we can forecast (or "flexible"/null).
  * Saudi usage: «ليلة الجمعة» is the night before Friday, i.e. the Thursday evening. That is settled
